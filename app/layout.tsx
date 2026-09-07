@@ -6,7 +6,7 @@ import { ReactQueryProvider } from '@/components/providers/ReactQueryProvider';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'Upstairs - Where Workforce Meets Insight',
+  title: 'GreaterHR- Where Workforce Meets Insight',
   description: 'UpsatirsHR is the workforce platform frontend for authentication, operations, and SaaS UX.'
 };
 
