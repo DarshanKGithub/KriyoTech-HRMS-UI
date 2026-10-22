@@ -1,4 +1,5 @@
 'use client';
+import { businessDate } from '@/lib/businessDate';
 import { PageHeader } from '@/components/common/PageHeader';
 
 import { getErrorMessage } from '@/lib/api';
@@ -143,7 +144,7 @@ export default function AttendancePage() {
     if (!auth.token || !auth.user) return;
 
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = businessDate(auth.user?.tenant?.timezone);
       const empId = employeeId;
       const response = await fetch(
         `${API_BASE_URL}/attendance?employee_id=${empId}&start_date=${today}&end_date=${today}`,
@@ -201,9 +202,8 @@ export default function AttendancePage() {
 
     setSummaryLoading(true);
     try {
-      const today = new Date();
-      const startDate = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
-      const endDate = today.toISOString().split('T')[0];
+      const endDate = businessDate(auth.user?.tenant?.timezone);
+      const startDate = `${endDate.slice(0, 7)}-01`;
       const empId = employeeId;
       const response = await fetch(
         `${API_BASE_URL}/attendance/summary/${empId}?start_date=${startDate}&end_date=${endDate}`,
@@ -233,7 +233,7 @@ export default function AttendancePage() {
     setSuccess(null);
 
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = businessDate(auth.user?.tenant?.timezone);
       const now = new Date().toISOString();
       const empId = employeeId;
 
@@ -338,7 +338,7 @@ export default function AttendancePage() {
     setSuccess(null);
 
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = businessDate(auth.user?.tenant?.timezone);
       const now = new Date().toISOString();
       const empId = employeeId;
 
@@ -380,7 +380,7 @@ export default function AttendancePage() {
     setSuccess(null);
 
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = businessDate(auth.user?.tenant?.timezone);
       const now = new Date().toISOString();
       const empId = employeeId;
 
@@ -421,7 +421,7 @@ export default function AttendancePage() {
     setSuccess(null);
 
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = businessDate(auth.user?.tenant?.timezone);
       const now = new Date().toISOString();
       const empId = employeeId;
 

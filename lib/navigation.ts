@@ -35,6 +35,7 @@ export const navigation: RoutePolicy[] = [
   { href: '/payroll', label: 'Payroll overview', icon: 'payroll', section: 'Payroll & compensation', permissions: ['view_payroll', 'view_payslip_own'], entitlement: 'payroll', organizationOnly: true },
   { href: '/payroll/payslips', label: 'Payslips', icon: 'receipt', section: 'Payroll & compensation', permissions: ['view_payroll', 'view_payslip_own'], entitlement: 'payroll', organizationOnly: true },
   { href: '/payroll/financials', label: 'Compensation & claims', icon: 'expense', section: 'Payroll & compensation', permissions: ['view_payroll', 'approve_expenses'], entitlement: 'payroll', organizationOnly: true },
+  { href: '/payroll/run', label: 'Run payroll', icon: 'payroll', section: 'Payroll & compensation', permissions: ['process_payroll'], entitlement: 'payroll', organizationOnly: true },
   { href: '/payroll/settings', label: 'Salary structures', icon: 'settings', section: 'Payroll & compensation', permissions: ['process_payroll'], entitlement: 'payroll', organizationOnly: true },
   { href: '/payroll/reimbursement', label: 'Reimbursements', icon: 'reimbursement', section: 'Payroll & compensation', permissions: ['submit_reimbursement', 'approve_expenses'], entitlement: 'payroll', organizationOnly: true },
   { href: '/payroll/loans', label: 'Loans & advances', icon: 'savings', section: 'Payroll & compensation', permissions: ['view_payroll', 'view_payslip_own'], entitlement: 'payroll', organizationOnly: true },

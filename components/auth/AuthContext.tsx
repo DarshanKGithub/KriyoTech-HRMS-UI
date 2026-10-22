@@ -7,7 +7,7 @@ import { apiRequest, getErrorMessage } from '@/lib/api';
 export type AuthUser = {
   id: string; full_name: string; email: string; role: string;
   employee_id?: string | null; avatar_url?: string | null; tenant_id?: string | null;
-  tenant?: { id: string; name: string; domain?: string | null } | null;
+  tenant?: { id: string; name: string; domain?: string | null; timezone?: string } | null;
   entitlements?: string[];
 };
 export type LoginInput = { email: string; password: string; role?: string };

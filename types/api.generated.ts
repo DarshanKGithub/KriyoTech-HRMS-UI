@@ -82,7 +82,7 @@ export type TeamMemberStatus = { employee_id: string; full_name: string; avatar_
 
 export type TenantFeaturePublic = { id: string; tenant_id: string; feature_key: string; enabled: boolean; created_at: string };
 
-export type TenantPublic = { id: string; name: string; domain: string | null; is_active: boolean };
+export type TenantPublic = { id: string; name: string; domain: string | null; is_active: boolean; timezone: string };
 
 export type TimeLogEntry = { id: string; date: string; check_in_time: string | null; check_out_time: string | null; worked_hours: number | null; status: string; notes: string | null };
 

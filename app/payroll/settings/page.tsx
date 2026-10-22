@@ -65,7 +65,7 @@ export default function PayrollSettingsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const canManageSettings = user?.role === 'Admin' || user?.role === 'HR' || user?.role === 'Super Admin';
+  const canManageSettings = user?.role === 'Admin' || user?.role === 'HR' || user?.role === 'CEO' || user?.role === 'Super Admin';
 
   const loadComponents = async () => {
     if (!token) return;
