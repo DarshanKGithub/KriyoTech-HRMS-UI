@@ -1,7 +1,11 @@
 'use client';
 
+
+
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState, useEffect } from 'react';
-import { Box, Card, CardContent, Typography, Stack, CircularProgress, Alert, Table, TableHead, TableRow, TableCell, TableBody, Tabs, Tab, Button, Chip } from '@mui/material';
+import { Box, Card, Typography, Stack, CircularProgress, Alert, Table, TableHead, TableRow, TableCell, TableBody, Tabs, Tab, Button, Chip } from '@mui/material';
 import ExtensionIcon from '@mui/icons-material/Extension';
 import WebAssetIcon from '@mui/icons-material/WebAsset';
 import AddIcon from '@mui/icons-material/Add';
@@ -20,8 +24,8 @@ export default function WorkflowFormsPage() {
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
-  const [workflows, setWorkflows] = useState<any[]>([]);
-  const [forms, setForms] = useState<any[]>([]);
+  const [workflows, setWorkflows] = useState<{id:string;name:string;trigger_event:string;is_active:boolean;created_at:string}[]>([]);
+  const [forms, setForms] = useState<{id:string;name:string;description:string|null;is_active:boolean;created_at:string}[]>([]);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -49,7 +53,7 @@ export default function WorkflowFormsPage() {
 
       if (wfRes.ok) setWorkflows(await wfRes.json());
       if (formRes.ok) setForms(await formRes.json());
-    } catch (e: any) {
+    } catch  {
       setError('Failed to load workflow data');
     } finally {
       setLoading(false);
@@ -65,7 +69,7 @@ export default function WorkflowFormsPage() {
           Dynamic Workflows & Forms
         </Typography>
         <Stack direction="row" spacing={2}>
-          <Button variant="contained" startIcon={<AddIcon />} sx={{ bgcolor: '#7C3AED', textTransform: 'none' }}>
+          <Button variant="contained" startIcon={<AddIcon />} sx={{ bgcolor: '#17634f', textTransform: 'none' }}>
             New Template
           </Button>
         </Stack>
@@ -73,15 +77,15 @@ export default function WorkflowFormsPage() {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: '1px solid #e5e7eb' }}>
+      <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: '1px solid #e0e7e3' }}>
         <Tab label="Workflow Templates" icon={<ExtensionIcon fontSize="small" />} iconPosition="start" />
         <Tab label="Form Builder" icon={<WebAssetIcon fontSize="small" />} iconPosition="start" />
       </Tabs>
 
       {activeTab === 0 && (
-        <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+        <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
           <Table>
-            <TableHead sx={{ bgcolor: '#f9fafb' }}>
+            <TableHead sx={{ bgcolor: '#f8faf9' }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 600 }}>Workflow Name</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Trigger Event</TableCell>
@@ -114,9 +118,9 @@ export default function WorkflowFormsPage() {
       )}
 
       {activeTab === 1 && (
-        <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+        <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
           <Table>
-            <TableHead sx={{ bgcolor: '#f9fafb' }}>
+            <TableHead sx={{ bgcolor: '#f8faf9' }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 600 }}>Form Name</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Description</TableCell>

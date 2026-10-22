@@ -15,7 +15,7 @@ interface SaaSShellProps {
   subtitle?: string;
 }
 
-export function SaaSShell({ children, title = 'UpsatirsHR', subtitle = 'Where Workforce Meets Insight' }: SaaSShellProps) {
+export function SaaSShell({ children, title = 'KriyoHR', subtitle = 'Where Workforce Meets Insight' }: SaaSShellProps) {
   const pathname = usePathname();
   const isProtectedDashboardRoute = pathname?.startsWith('/dashboard') ?? false;
   const isAuthRoute = (pathname?.startsWith('/login') ?? false) || (pathname?.startsWith('/forgot-password') ?? false);
@@ -30,12 +30,12 @@ export function SaaSShell({ children, title = 'UpsatirsHR', subtitle = 'Where Wo
         <Stack spacing={4}>
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 3, flexWrap: 'wrap' }}>
             <Box sx={{ maxWidth: 760 }}>
-              <Chip label="SaaS Workspace" sx={{ bgcolor: '#0f172a', color: 'background.paper', fontWeight: 800, mb: 1.5 }} />
+              <Chip label="SaaS Workspace" sx={{ bgcolor: '#172b27', color: 'background.paper', fontWeight: 700, mb: 1.5 }} />
               <Typography variant="h4" sx={{ fontWeight: 950, color: 'text.primary', letterSpacing: '-0.04em' }}>{title}</Typography>
               <Typography sx={{ color: 'text.secondary', mt: 0.75, fontSize: '1rem' }}>{subtitle}</Typography>
             </Box>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ pt: 0.5 }}>
-              <InsightsRoundedIcon sx={{ color: '#8b5cf6' }} />
+              <InsightsRoundedIcon sx={{ color: '#17634f' }} />
             </Stack>
           </Box>
 

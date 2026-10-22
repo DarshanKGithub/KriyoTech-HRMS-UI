@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState, useEffect } from 'react';
 import {
   Box,
@@ -100,7 +102,7 @@ export default function GrievancePage() {
         const data: PaginatedResponse = await res.json();
         setGrievances(data.items);
       }
-    } catch (err) {
+    } catch  {
       setError('Failed to load grievances');
     } finally {
       setLoading(false);
@@ -136,7 +138,7 @@ export default function GrievancePage() {
         const err = await res.json();
         setError(err.detail || 'Failed to file grievance');
       }
-    } catch (err) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -160,7 +162,7 @@ export default function GrievancePage() {
   async function handleInvestigationSubmit() {
     if (!selectedGrievance) return;
     try {
-      const payload: any = {
+      const payload: Record<string, string | null> = {
         status: investigationData.status,
       };
       if (investigationData.investigator_id) payload.investigator_id = investigationData.investigator_id;
@@ -184,7 +186,7 @@ export default function GrievancePage() {
         const err = await res.json();
         setError(err.detail || 'Failed to update investigation');
       }
-    } catch (err) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -240,7 +242,7 @@ export default function GrievancePage() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setOpenModal(true)}
-            sx={{ bgcolor: '#7C3AED', textTransform: 'none', fontWeight: 600 }}
+            sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 600 }}
           >
             File Grievance
           </Button>
@@ -251,7 +253,7 @@ export default function GrievancePage() {
       {success && <Alert severity="success" sx={{ mb: 2 }}>{success}</Alert>}
 
       {!isAdmin && (
-        <Box sx={{ mb: 3, borderBottom: '1px solid #e5e7eb' }}>
+        <Box sx={{ mb: 3, borderBottom: '1px solid #e0e7e3' }}>
           <Tabs value={tabIndex} onChange={handleTabChange}>
             <Tab label="All" />
             <Tab label="Submitted" />
@@ -261,7 +263,7 @@ export default function GrievancePage() {
         </Box>
       )}
 
-      <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb' }}>
+      <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3' }}>
         <CardContent sx={{ p: 0 }}>
           {grievances.length === 0 ? (
             <Typography sx={{ p: 4, textAlign: 'center', color: 'text.secondary' }}>
@@ -269,7 +271,7 @@ export default function GrievancePage() {
             </Typography>
           ) : (
             <Table>
-              <TableHead sx={{ bgcolor: '#f9fafb' }}>
+              <TableHead sx={{ bgcolor: '#f8faf9' }}>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 600 }}>Date Filed</TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>Subject</TableCell>
@@ -283,7 +285,7 @@ export default function GrievancePage() {
                 {grievances.map((g) => {
                   const colors = getStatusColor(g.status);
                   return (
-                    <TableRow key={g.id} sx={{ '&:hover': { bgcolor: '#f9fafb' } }}>
+                    <TableRow key={g.id} sx={{ '&:hover': { bgcolor: '#f8faf9' } }}>
                       <TableCell sx={{ fontSize: '0.9rem' }}>
                         {new Date(g.created_at).toLocaleDateString()}
                       </TableCell>
@@ -307,7 +309,7 @@ export default function GrievancePage() {
                         <IconButton
                           size="small"
                           onClick={() => openDetails(g)}
-                          sx={{ color: '#7C3AED' }}
+                          sx={{ color: '#17634f' }}
                         >
                           <VisibilityIcon fontSize="small" />
                         </IconButton>
@@ -357,7 +359,7 @@ export default function GrievancePage() {
           <Button
             onClick={handleSubmit}
             variant="contained"
-            sx={{ bgcolor: '#7C3AED', textTransform: 'none' }}
+            sx={{ bgcolor: '#17634f', textTransform: 'none' }}
           >
             File Grievance
           </Button>
@@ -477,7 +479,7 @@ export default function GrievancePage() {
           <Button
             onClick={handleInvestigationSubmit}
             variant="contained"
-            sx={{ bgcolor: '#7C3AED', textTransform: 'none' }}
+            sx={{ bgcolor: '#17634f', textTransform: 'none' }}
           >
             Save Updates
           </Button>

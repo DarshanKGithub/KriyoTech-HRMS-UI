@@ -1,10 +1,7 @@
 'use client';
-
 import { useAuth } from '@/components/auth/AuthContext';
 
-/** Employee record id for the signed-in user (attendance, leave, payroll self-service). */
+/** Only use the employee ID explicitly resolved by the server. Platform users may have none. */
 export function useEmployeeId(): string {
-  const { user } = useAuth();
-  if (!user) return '';
-  return user.employee_id ?? user.id;
+  return useAuth().user?.employee_id ?? '';
 }

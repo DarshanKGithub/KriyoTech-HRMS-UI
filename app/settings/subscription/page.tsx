@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useEffect, useState } from 'react';
 import {
   Box,

@@ -1,17 +1,20 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
+import IconButton from '@mui/material/IconButton';
+import Checkbox from '@mui/material/Checkbox';
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined';
+import { brand } from '@/lib/brand';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
-import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
@@ -26,9 +29,10 @@ function isEmailValid(value: string) {
 
 export function LoginForm() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, sessionMessage } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
@@ -45,8 +49,7 @@ export function LoginForm() {
 
     if (!password.trim()) {
       nextErrors.password = 'Password is required.';
-    } else if (password.length < 8) {
-      nextErrors.password = 'Password must be at least 8 characters.';
+
     }
 
     setFieldErrors(nextErrors);
@@ -55,6 +58,7 @@ export function LoginForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     setFormError('');
 
     if (!validateForm()) {
@@ -64,14 +68,14 @@ export function LoginForm() {
     setSubmitting(true);
 
     try {
-      await login(
+      const session = await login(
         {
           email: email.trim(),
           password,
         },
         { remember: rememberMe }
       );
-      router.push('/dashboard');
+      router.push(session.user.role === 'Super Admin' ? '/admin/clients' : '/dashboard');
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Unable to sign in right now.');
     } finally {
@@ -80,38 +84,26 @@ export function LoginForm() {
   }
 
   return (
-    <Card
-      sx={{
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        boxShadow: '0 22px 60px -30px rgba(15, 23, 42, 0.22)',
-        overflow: 'hidden',
-        position: 'relative',
-        bgcolor: 'background.paper',
-        backdropFilter: 'blur(16px)',
-      }}
-    >
-      <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, '&:last-child': { pb: { xs: 2.5, sm: 3.5 } } }}>
-        <Stack spacing={0.75}>
-          <Typography variant="h4" component="h2" sx={{ fontWeight: 900, letterSpacing: '-0.05em', color: 'text.primary', lineHeight: 1.05 }}>
-            Welcome back
-          </Typography>
-          <Typography sx={{ color: 'text.secondary', fontSize: '0.96rem', maxWidth: 360, lineHeight: 1.55 }}>
-            Enter your details to access your account.
-          </Typography>
+    <Box>
+        <Typography sx={{ color: 'primary.main', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', mb: 2 }}>YOUR WORKDAY, CONNECTED</Typography>
+        <Stack spacing={1.5}>
+          <Typography variant="h3" component="h1" sx={{ fontFamily: brand.headingFontFamily, fontSize: { xs: 36, sm: 40 }, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.1 }}>Hello again.</Typography>
+          <Typography sx={{ color: 'text.secondary', fontSize: 15 }}>Sign in and make yourself at work.</Typography>
         </Stack>
 
+        {sessionMessage && !formError && <Alert severity="info" sx={{ mt: 3 }}>{sessionMessage}</Alert>}
         {formError ? (
           <Alert severity="error" sx={{ mt: 3, borderRadius: 2 }}>
             {formError}
           </Alert>
         ) : null}
 
-        <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mt: 2.25 }}>
-          <Stack spacing={1.6}>
+        <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mt: 4 }}>
+          <Stack spacing={2.5}>
             <TextField
               fullWidth
+              type="email"
+              disabled={submitting}
               label="Work email"
               placeholder="name@company.com"
               autoComplete="email"
@@ -124,7 +116,7 @@ export function LoginForm() {
               helperText={fieldErrors.email}
               InputLabelProps={{ sx: { color: 'text.secondary', fontWeight: 500 } }}
               InputProps={{
-                sx: { borderRadius: 2, bgcolor: 'background.default', '& fieldset': { borderColor: 'divider' } },
+                sx: { borderRadius: 3, bgcolor: '#fff', minHeight: 54 },
                 startAdornment: (
                   <InputAdornment position="start">
                     <MailOutlineRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
@@ -134,7 +126,8 @@ export function LoginForm() {
             />
             <TextField
               fullWidth
-              type="password"
+              disabled={submitting}
+              type={showPassword ? 'text' : 'password'}
               label="Password"
               placeholder="Enter your password"
               autoComplete="current-password"
@@ -147,12 +140,13 @@ export function LoginForm() {
               helperText={fieldErrors.password}
               InputLabelProps={{ sx: { color: 'text.secondary', fontWeight: 500 } }}
               InputProps={{
-                sx: { borderRadius: 2, bgcolor: 'background.default', '& fieldset': { borderColor: 'divider' } },
+                sx: { borderRadius: 3, bgcolor: '#fff', minHeight: 54 },
                 startAdornment: (
                   <InputAdornment position="start">
                     <LockOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
                   </InputAdornment>
                 ),
+                endAdornment: <InputAdornment position="end"><IconButton aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} edge="end">{showPassword ? <VisibilityOffOutlined fontSize="small" /> : <VisibilityOutlined fontSize="small" />}</IconButton></InputAdornment>,
               }}
             />
 
@@ -161,18 +155,11 @@ export function LoginForm() {
             <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{ mt: 0.25 }}>
               <FormControlLabel
                 control={
-                  <Switch
-                    checked={rememberMe}
-                    onChange={(event) => setRememberMe(event.target.checked)}
-                    sx={{
-                      '& .MuiSwitch-switchBase.Mui-checked': { color: '#7C3AED' },
-                      '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: '#7C3AED' },
-                    }}
-                  />
+                  <Checkbox checked={rememberMe} disabled={submitting} onChange={event => setRememberMe(event.target.checked)} size="small" />
                 }
                 label={<Typography sx={{ fontSize: '0.9rem', color: 'text.secondary', fontWeight: 500 }}>Remember me</Typography>}
               />
-              <Link href="/forgot-password" style={{ color: '#7C3AED', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none' }}>
+              <Link href="/forgot-password" style={{ color: '#17634f', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none' }}>
                 Forgot password?
               </Link>
             </Stack>
@@ -183,26 +170,14 @@ export function LoginForm() {
               size="large"
               variant="contained"
               disabled={submitting}
-              sx={{
-                mt: 0.5,
-                py: 1.25,
-                background: 'linear-gradient(135deg, #8b5cf6 0%, #7C3AED 100%)',
-                borderRadius: 2,
-                textTransform: 'none',
-                fontSize: '1rem',
-                fontWeight: 700,
-                boxShadow: '0 4px 14px 0 rgba(124, 58, 237, 0.39)',
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #7C3AED 0%, #6d28d9 100%)',
-                  boxShadow: '0 6px 20px rgba(124, 58, 237, 0.23)',
-                },
-              }}
+              endIcon={!submitting && <ArrowForwardRounded />}
+              sx={{ minHeight: 54, mt: 1, borderRadius: 3, justifyContent: 'space-between', px: 2.5, bgcolor: 'primary.main', fontSize: 15 }}
             >
-              {submitting ? 'Signing in...' : 'Access secure workspace'}
+              {submitting ? 'Signing in...' : 'Sign in to KriyoHR'}
             </Button>
           </Stack>
         </Box>
-      </CardContent>
-    </Card>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3, textAlign: 'center' }}>Your organization. Your people. One workspace.</Typography>
+    </Box>
   );
 }

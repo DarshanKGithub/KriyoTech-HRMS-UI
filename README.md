@@ -1,25 +1,35 @@
-# UpsatirsHR Frontend
+# KriyoHR by KriyoTech Labs
 
-Phase 1 frontend implementation for the UpsatirsHR product.
+Workforce management UI for attendance, leave, payroll, employees, recruitment,
+performance and employee experiences.
 
 ## Stack
-- Next.js
-- Tailwind CSS
-- Material UI
 
-## Focus
-- Secure authentication UX
-- Clean SaaS dashboard shell
-- Role-aware frontend structure
-- Shared design system using the UpsatirsHR  palette
+Next.js, React, Material UI, Tailwind CSS and React Query. The API is Django.
 
-## Palette
-- #fcfcfe
-- #e7e9ef
-- #cac8f9
-- #c3c1c1
-- #b2aef2
-- #928ddd
+## Brand
+
+The theme follows KriyoTech-CollectFlow's current finance design system.
+Shared KriyoHR identity and colors live in `lib/brand.ts`; Material UI and
+Tailwind consume those tokens. `public/kriyohr-mark.svg` is the product mark.
+
+| Token | Color |
+| --- | --- |
+| Forest green | `#17634F` |
+| Ink | `#172B27` |
+| Canvas | `#F5F7F5` |
+| Mint | `#E4F1EB` |
+| Border | `#DCE5E0` |
+| Muted text | `#52645E` |
+
+Typography: Arial, Helvetica, sans-serif. Product attribution: KriyoTech Labs.
 
 ## Run
-Install dependencies and run the Next.js app with the standard scripts in package.json.
+
+```sh
+npm install
+npm run dev
+```
+
+Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` to connect to the Django API.
+Run `npm run build` for a production build.

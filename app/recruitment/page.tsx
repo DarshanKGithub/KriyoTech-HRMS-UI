@@ -1,41 +1,21 @@
 'use client';
+import dayjs from 'dayjs';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  MenuItem,
-  Stack,
-  Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Tabs,
-  TextField,
-  Typography,
-  Skeleton,
-} from '@mui/material';
+import { apiFetch as fetch } from '@/lib/apiBase';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography, Skeleton } from '@mui/material';
 import WorkIcon from '@mui/icons-material/Work';
 import PeopleIcon from '@mui/icons-material/People';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import AddIcon from '@mui/icons-material/Add';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
-import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
+import { PageHeader } from '@/components/common/PageHeader';
+import { apiRequest, getErrorMessage } from '@/lib/api';
+import { useToast } from '@/components/providers/ToastProvider';
+
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
@@ -89,7 +69,7 @@ type ParseResult = {
 };
 
 const APPLICATION_STATUS_OPTIONS = ['Applied', 'Screening', 'Interviewing', 'Offered', 'Hired', 'Rejected'];
-const INTERVIEW_STATUS_OPTIONS = ['Scheduled', 'Completed', 'Cancelled'];
+
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString();
@@ -97,6 +77,9 @@ function formatDateTime(value: string) {
 
 export default function RecruitmentPage() {
   const { user, token } = useAuth();
+  const { showToast } = useToast();
+  const [moving, setMoving] = useState<string | null>(null);
+  const [applicationSearch, setApplicationSearch] = useState('');
   const { hasPermission } = usePermissions();
   const [activeTab, setActiveTab] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -119,23 +102,17 @@ export default function RecruitmentPage() {
 
   const isAdminOrHR = hasPermission('manage_recruitment');
   const recruitmentStats = [
-    { label: 'Open roles', value: jobs.length, accent: '#6d28d9' },
+    { label: 'Open roles', value: jobs.filter(job => job.status === 'Open').length, accent: '#124d3e' },
     { label: 'Candidates', value: candidates.length, accent: '#16a34a' },
-    { label: 'Applications', value: applications.length, accent: '#7C3AED' },
+    { label: 'Applications', value: applications.length, accent: '#17634f' },
     { label: 'Interviews', value: interviews.length, accent: '#dc2626' },
   ];
-
-  useEffect(() => {
-    if (token) {
-      fetchData();
-    }
-  }, [token]);
 
   const jobMap = useMemo(() => new Map(jobs.map((job) => [job.id, job])), [jobs]);
   const candidateMap = useMemo(() => new Map(candidates.map((candidate) => [candidate.id, candidate])), [candidates]);
   const applicationMap = useMemo(() => new Map(applications.map((application) => [application.id, application])), [applications]);
 
-  async function fetchData() {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -153,6 +130,8 @@ export default function RecruitmentPage() {
       }
 
       const responses = await Promise.all(requests);
+      const failed = responses.find(response => response && !response.ok);
+      if (failed) throw new Error(`Recruitment data could not be loaded (${failed.status}).`);
       const [jobsRes, candidatesRes, applicationsRes, interviewsRes] = responses;
 
       if (jobsRes?.ok) {
@@ -174,11 +153,22 @@ export default function RecruitmentPage() {
           setInterviews(data || []);
         }
       }
-    } catch {
-      setError('Unable to load recruitment data right now.');
+    } catch (error) {
+      setError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
+  }, [token, isAdminOrHR]);
+
+  useEffect(() => { if (token) void fetchData(); }, [token, fetchData]);
+
+  async function moveApplication(id: string, status: string) {
+    setMoving(id);
+    try {
+      const updated = await apiRequest<JobApplication>(`/recruitment/applications/${id}/status`, token, { method: 'PUT', body: JSON.stringify({ status }) });
+      setApplications(previous => previous.map(item => item.id === id ? updated : item));
+      showToast('Application stage updated.', 'success');
+    } catch (error) { showToast(getErrorMessage(error), 'error'); } finally { setMoving(null); }
   }
 
   async function createJob() {
@@ -301,86 +291,17 @@ export default function RecruitmentPage() {
   }
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 } }}>
+    <Box>
       <Breadcrumbs />
-      <Stack spacing={3}>
-        <Card sx={{ borderRadius: 5, overflow: 'hidden', bgcolor: '#0f172a', color: '#fff', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 24px 48px -24px rgba(15,23,42,0.45)' }}>
-          <CardContent sx={{ p: { xs: 3, md: 4 }, position: 'relative' }}>
-            <Box sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at top right, rgba(59,130,246,0.18), transparent 24%), radial-gradient(circle at bottom left, rgba(124,58,237,0.16), transparent 28%)' }} />
-            <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ xs: 'flex-start', md: 'center' }} justifyContent="space-between" sx={{ position: 'relative' }}>
-              <Box sx={{ maxWidth: 720 }}>
-                <Chip label="Recruitment Intelligence" sx={{ bgcolor: 'rgba(255,255,255,0.08)', color: '#e2e8f0', fontWeight: 800, border: '1px solid rgba(255,255,255,0.12)' }} />
-                <Typography variant="h4" sx={{ mt: 1.5, fontWeight: 900, letterSpacing: '-0.04em', lineHeight: 1.05 }}>
-                  Recruitment & ATS, redesigned like a premium SaaS command surface.
-                </Typography>
-                <Typography sx={{ mt: 1, color: 'rgba(226,232,240,0.78)', maxWidth: 620 }}>
-                  Manage jobs, candidates, applications, and interviews with a calmer hierarchy and AI-friendly scanning.
-                </Typography>
-              </Box>
-              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Chip icon={<AutoAwesomeRoundedIcon sx={{ color: '#c4b5fd !important' }} />} label="Resume parsing" sx={{ bgcolor: 'rgba(255,255,255,0.08)', color: '#fff' }} />
-                <Chip icon={<InsightsRoundedIcon sx={{ color: '#86efac !important' }} />} label="Hiring signals" sx={{ bgcolor: 'rgba(255,255,255,0.08)', color: '#fff' }} />
-              </Stack>
-            </Stack>
-
-            {isAdminOrHR && (
-              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 3, position: 'relative' }}>
-                <Button variant="outlined" startIcon={<AutoAwesomeIcon />} onClick={parseResume} sx={{ textTransform: 'none', fontWeight: 700, color: '#fff', borderColor: 'rgba(255,255,255,0.18)' }}>
-                  Parse resume text
-                </Button>
-                <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenJobModal(true)} sx={{ bgcolor: '#7C3AED', textTransform: 'none', fontWeight: 700 }}>
-                  New job
-                </Button>
-                <Button variant="contained" startIcon={<PeopleIcon />} onClick={() => setOpenCandidateModal(true)} sx={{ bgcolor: '#0f172a', textTransform: 'none', fontWeight: 700 }}>
-                  New candidate
-                </Button>
-                <Button variant="contained" startIcon={<AssignmentIndIcon />} onClick={() => setOpenApplicationModal(true)} sx={{ bgcolor: '#6d28d9', textTransform: 'none', fontWeight: 700 }}>
-                  New application
-                </Button>
-                <Button variant="contained" startIcon={<EventNoteIcon />} onClick={() => setOpenInterviewModal(true)} sx={{ bgcolor: '#7C3AED', textTransform: 'none', fontWeight: 700 }}>
-                  New interview
-                </Button>
-              </Stack>
-            )}
-          </CardContent>
-        </Card>
-
-        <Grid container spacing={2.5} sx={{ mb: 0 }}>
-          {recruitmentStats.map((item) => (
-            <Grid item xs={12} sm={6} lg={3} key={item.label}>
-              <Card sx={{ borderRadius: 4, border: '1px solid #e2e8f0' }}>
-                <CardContent>
-                  <Typography sx={{ color: 'text.secondary', fontSize: 13, fontWeight: 700 }}>{item.label}</Typography>
-                  <Typography variant="h4" sx={{ mt: 1, fontWeight: 900, color: item.accent }}>{item.value}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Stack>
-
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-      <Grid container spacing={2.5} sx={{ mb: 3 }}>
-        {[
-          { label: 'Jobs', value: jobs.length, color: '#dbeafe' },
-          { label: 'Candidates', value: candidates.length, color: '#dcfce7' },
-          { label: 'Applications', value: applications.length, color: '#ede9fe' },
-          { label: 'Interviews', value: interviews.length, color: '#fee2e2' },
-        ].map((item) => (
-          <Grid item xs={12} sm={6} lg={3} key={item.label}>
-            <Card sx={{ borderRadius: 4, border: '1px solid #e2e8f0' }}>
-              <CardContent>
-                <Typography sx={{ color: 'text.secondary', fontSize: 13, fontWeight: 700 }}>{item.label}</Typography>
-                <Typography variant="h4" sx={{ mt: 1, fontWeight: 900, color: 'text.primary' }}>{item.value}</Typography>
-                <Box sx={{ mt: 1.5, width: 56, height: 8, borderRadius: 999, bgcolor: item.color }} />
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-
-      <Tabs value={activeTab} onChange={(_, next) => setActiveTab(next)} sx={{ mb: 3, borderBottom: '1px solid #e5e7eb' }}>
+      <PageHeader title="Recruitment" description="Manage job openings, candidates, applications and interviews." action={isAdminOrHR && <>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenJobModal(true)}>New job</Button>
+        <Button variant="outlined" onClick={() => setOpenCandidateModal(true)}>New candidate</Button>
+        <Button variant="outlined" onClick={() => setOpenApplicationModal(true)}>New application</Button>
+        <Button variant="outlined" onClick={() => setOpenInterviewModal(true)}>Schedule interview</Button>
+      </>} />
+      {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={() => void fetchData()}>Retry</Button>}>{error}</Alert>}
+      <Grid container spacing={2} sx={{ mb: 3 }}>{recruitmentStats.filter(item => isAdminOrHR || item.label === 'Open roles').map(item => <Grid item xs={6} md={3} key={item.label}><Card><CardContent><Typography color="text.secondary">{item.label}</Typography><Typography variant="h4">{loading || error ? '—' : item.value}</Typography></CardContent></Card></Grid>)}</Grid>
+      <Tabs value={activeTab} onChange={(_, next) => setActiveTab(next)} sx={{ mb: 3, borderBottom: '1px solid #e0e7e3' }}>
         <Tab label="Job Openings" icon={<WorkIcon fontSize="small" />} iconPosition="start" />
         {isAdminOrHR && <Tab label="Candidates" icon={<PeopleIcon fontSize="small" />} iconPosition="start" />}
         {isAdminOrHR && <Tab label="Applications" icon={<AssignmentIndIcon fontSize="small" />} iconPosition="start" />}
@@ -393,9 +314,9 @@ export default function RecruitmentPage() {
           <Skeleton variant="rounded" height={320} sx={{ borderRadius: 4 }} />
         </Stack>
       ) : activeTab === 0 ? (
-        <Card sx={{ borderRadius: 3, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+        <Card sx={{ borderRadius: 3, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
           <Table>
-            <TableHead sx={{ bgcolor: '#f9fafb' }}>
+            <TableHead sx={{ bgcolor: '#f8faf9' }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 700 }}>Job Title</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Location</TableCell>
@@ -409,8 +330,8 @@ export default function RecruitmentPage() {
                 <TableRow>
                   <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
                     <Stack spacing={1} alignItems="center">
-                      <WorkIcon sx={{ color: '#cbd5e1' }} />
-                      <Typography sx={{ fontWeight: 800, color: 'text.primary' }}>No active job postings.</Typography>
+                      <WorkIcon sx={{ color: '#cbd8d0' }} />
+                      <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>No active job postings.</Typography>
                       <Typography sx={{ color: 'text.secondary' }}>Post a role to start building the pipeline.</Typography>
                     </Stack>
                   </TableCell>
@@ -432,9 +353,9 @@ export default function RecruitmentPage() {
           </Table>
         </Card>
       ) : activeTab === 1 ? (
-        <Card sx={{ borderRadius: 3, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+        <Card sx={{ borderRadius: 3, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
           <Table>
-            <TableHead sx={{ bgcolor: '#f9fafb' }}>
+            <TableHead sx={{ bgcolor: '#f8faf9' }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 700 }}>Candidate</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
@@ -448,8 +369,8 @@ export default function RecruitmentPage() {
                 <TableRow>
                   <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
                     <Stack spacing={1} alignItems="center">
-                      <PeopleIcon sx={{ color: '#cbd5e1' }} />
-                      <Typography sx={{ fontWeight: 800, color: 'text.primary' }}>No candidates in the pool yet.</Typography>
+                      <PeopleIcon sx={{ color: '#cbd8d0' }} />
+                      <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>No candidates in the pool yet.</Typography>
                       <Typography sx={{ color: 'text.secondary' }}>Import a profile or create the first candidate card.</Typography>
                     </Stack>
                   </TableCell>
@@ -479,48 +400,30 @@ export default function RecruitmentPage() {
           </Table>
         </Card>
       ) : activeTab === 2 ? (
-        <Card sx={{ borderRadius: 3, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
-          <Table>
-            <TableHead sx={{ bgcolor: '#f9fafb' }}>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>Application</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Job</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Candidate</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Applied On</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {applications.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
-                    <Stack spacing={1} alignItems="center">
-                      <AssignmentIndIcon sx={{ color: '#cbd5e1' }} />
-                      <Typography sx={{ fontWeight: 800, color: 'text.primary' }}>No applications yet.</Typography>
-                      <Typography sx={{ color: 'text.secondary' }}>Connect a candidate to a job to start tracking progress.</Typography>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                applications.map((application) => (
-                  <TableRow key={application.id} hover>
-                    <TableCell sx={{ fontWeight: 600 }}>{application.id.slice(0, 8)}</TableCell>
-                    <TableCell>{jobMap.get(application.job_id)?.title || application.job_id}</TableCell>
-                    <TableCell>{candidateMap.get(application.candidate_id)?.first_name ? `${candidateMap.get(application.candidate_id)?.first_name} ${candidateMap.get(application.candidate_id)?.last_name}` : application.candidate_id}</TableCell>
-                    <TableCell>
-                      <Chip label={application.status} size="small" sx={{ fontWeight: 700 }} />
-                    </TableCell>
-                    <TableCell>{formatDateTime(application.applied_at)}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </Card>
+        <Stack spacing={2}>
+          <TextField label="Search applications" value={applicationSearch} onChange={event => setApplicationSearch(event.target.value)} placeholder="Candidate or job title" />
+          {applications.length === 0 && <Alert severity="info">No applications yet. Connect a candidate to a job to start tracking progress.</Alert>}
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' }, gap: 2 }}>
+            {Array.from(new Set([...APPLICATION_STATUS_OPTIONS, ...applications.map(item => item.status)])).map(stage => {
+              const items = applications.filter(application => {
+                const candidate = candidateMap.get(application.candidate_id);
+                return application.status === stage && `${candidate?.first_name ?? ''} ${candidate?.last_name ?? ''} ${jobMap.get(application.job_id)?.title ?? ''}`.toLowerCase().includes(applicationSearch.toLowerCase());
+              });
+              return <Box component="section" key={stage} aria-label={`${stage} applications`} sx={{ p: 2, bgcolor: 'action.hover', borderRadius: 2, minWidth: 0 }}>
+                <Typography component="h2" variant="h6" sx={{ mb: 2 }}>{stage} ({items.length})</Typography>
+                <Stack spacing={2}>{items.length === 0 && <Typography color="text.secondary" variant="body2">No matching applications.</Typography>}{items.map(application => {
+                  const candidate = candidateMap.get(application.candidate_id);
+                  const name = candidate ? `${candidate.first_name} ${candidate.last_name}` : application.candidate_id;
+                  return <Card key={application.id}><CardContent><Typography fontWeight={600}>{name}</Typography><Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>{jobMap.get(application.job_id)?.title ?? application.job_id}</Typography><TextField select fullWidth size="small" label={`Stage for ${name}`} value={application.status} disabled={moving !== null} onChange={event => void moveApplication(application.id, event.target.value)}>{Array.from(new Set([...APPLICATION_STATUS_OPTIONS, application.status])).map(status => <MenuItem key={status} value={status}>{status}</MenuItem>)}</TextField></CardContent></Card>;
+                })}</Stack>
+              </Box>;
+            })}
+          </Box>
+        </Stack>
       ) : (
-        <Card sx={{ borderRadius: 3, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+        <Card sx={{ borderRadius: 3, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
           <Table>
-            <TableHead sx={{ bgcolor: '#f9fafb' }}>
+            <TableHead sx={{ bgcolor: '#f8faf9' }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 700 }}>Interview</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Application</TableCell>
@@ -534,8 +437,8 @@ export default function RecruitmentPage() {
                 <TableRow>
                   <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
                     <Stack spacing={1} alignItems="center">
-                      <EventNoteIcon sx={{ color: '#cbd5e1' }} />
-                      <Typography sx={{ fontWeight: 800, color: 'text.primary' }}>No interviews scheduled.</Typography>
+                      <EventNoteIcon sx={{ color: '#cbd8d0' }} />
+                      <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>No interviews scheduled.</Typography>
                       <Typography sx={{ color: 'text.secondary' }}>Once interviews are booked, they’ll show up here.</Typography>
                     </Stack>
                   </TableCell>
@@ -559,7 +462,7 @@ export default function RecruitmentPage() {
       )}
 
       <Dialog open={openJobModal} onClose={() => setOpenJobModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 800 }}>Post a New Job</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Post a New Job</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 2 }}>
             <TextField label="Job Title" fullWidth value={jobForm.title} onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })} />
@@ -576,14 +479,14 @@ export default function RecruitmentPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenJobModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createJob} sx={{ bgcolor: '#7C3AED', textTransform: 'none' }} disabled={!jobForm.title || !jobForm.description}>
+          <Button variant="contained" onClick={createJob} sx={{ bgcolor: '#17634f', textTransform: 'none' }} disabled={!jobForm.title || !jobForm.description}>
             Create Job
           </Button>
         </DialogActions>
       </Dialog>
 
       <Dialog open={openCandidateModal} onClose={() => setOpenCandidateModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 800 }}>Add Candidate</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Add Candidate</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 2 }}>
             <Grid container spacing={2}>
@@ -620,14 +523,14 @@ export default function RecruitmentPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenCandidateModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createCandidate} sx={{ bgcolor: '#0f172a', textTransform: 'none' }} disabled={!candidateForm.first_name || !candidateForm.last_name || !candidateForm.email}>
+          <Button variant="contained" onClick={createCandidate} sx={{ bgcolor: '#172b27', textTransform: 'none' }} disabled={!candidateForm.first_name || !candidateForm.last_name || !candidateForm.email}>
             Save Candidate
           </Button>
         </DialogActions>
       </Dialog>
 
       <Dialog open={openApplicationModal} onClose={() => setOpenApplicationModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 800 }}>Create Application</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Create Application</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 2 }}>
             <TextField select fullWidth label="Job" value={applicationForm.job_id} onChange={(e) => setApplicationForm({ ...applicationForm, job_id: e.target.value })}>
@@ -649,14 +552,14 @@ export default function RecruitmentPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenApplicationModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createApplication} sx={{ bgcolor: '#6d28d9', textTransform: 'none' }} disabled={!applicationForm.job_id || !applicationForm.candidate_id}>
+          <Button variant="contained" onClick={createApplication} sx={{ bgcolor: '#124d3e', textTransform: 'none' }} disabled={!applicationForm.job_id || !applicationForm.candidate_id}>
             Save Application
           </Button>
         </DialogActions>
       </Dialog>
 
       <Dialog open={openInterviewModal} onClose={() => setOpenInterviewModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 800 }}>Schedule Interview</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Schedule Interview</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 2 }}>
             <TextField select fullWidth label="Application" value={interviewForm.application_id} onChange={(e) => setInterviewForm({ ...interviewForm, application_id: e.target.value })}>
@@ -664,20 +567,13 @@ export default function RecruitmentPage() {
                 <MenuItem key={application.id} value={application.id}>{application.id.slice(0, 8)} - {jobMap.get(application.job_id)?.title || application.job_id}</MenuItem>
               ))}
             </TextField>
-            <TextField
-              label="Scheduled at"
-              type="datetime-local"
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-              value={interviewForm.scheduled_at}
-              onChange={(e) => setInterviewForm({ ...interviewForm, scheduled_at: e.target.value })}
-            />
+            <DateTimePicker label="Scheduled at" value={interviewForm.scheduled_at ? dayjs(interviewForm.scheduled_at) : null} onChange={value => setInterviewForm({ ...interviewForm, scheduled_at: value?.isValid() ? value.toISOString() : '' })} slotProps={{ textField: { fullWidth: true, helperText: 'Times use your browser time zone.' } }} />
             <TextField label="Meeting link" fullWidth value={interviewForm.meeting_link} onChange={(e) => setInterviewForm({ ...interviewForm, meeting_link: e.target.value })} />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenInterviewModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createInterview} sx={{ bgcolor: '#7C3AED', textTransform: 'none' }} disabled={!interviewForm.application_id || !interviewForm.scheduled_at}>
+          <Button variant="contained" onClick={createInterview} sx={{ bgcolor: '#17634f', textTransform: 'none' }} disabled={!interviewForm.application_id || !interviewForm.scheduled_at}>
             Schedule
           </Button>
         </DialogActions>

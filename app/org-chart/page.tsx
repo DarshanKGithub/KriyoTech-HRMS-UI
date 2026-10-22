@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useEffect, useState } from 'react';
 import {
   Box,
@@ -38,7 +40,7 @@ function OrgNodeComponent({ node, level = 0 }: { node: OrgNode; level?: number }
             top: 24,
             width: 20,
             height: 1,
-            bgcolor: '#cbd5e1',
+            bgcolor: '#cbd8d0',
           }}
         />
       )}
@@ -50,14 +52,14 @@ function OrgNodeComponent({ node, level = 0 }: { node: OrgNode; level?: number }
             top: -16,
             width: 1,
             height: 40,
-            bgcolor: '#cbd5e1',
+            bgcolor: '#cbd8d0',
           }}
         />
       )}
       <Card
         sx={{
           borderRadius: 3,
-          border: '1px solid #e2e8f0',
+          border: '1px solid #dce5e0',
           boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
           maxWidth: 320,
           position: 'relative',
@@ -71,7 +73,7 @@ function OrgNodeComponent({ node, level = 0 }: { node: OrgNode; level?: number }
                 width: 40,
                 height: 40,
                 borderRadius: '50%',
-                bgcolor: '#f1f5f9',
+                bgcolor: '#edf4ef',
                 display: 'grid',
                 placeItems: 'center',
                 color: 'text.secondary',
@@ -100,7 +102,7 @@ function OrgNodeComponent({ node, level = 0 }: { node: OrgNode; level?: number }
               top: 0,
               bottom: 24,
               width: 1,
-              bgcolor: '#cbd5e1',
+              bgcolor: '#cbd8d0',
             }}
           />
           {node.children.map((child) => (
@@ -153,16 +155,16 @@ export default function OrgChartPage() {
             width: 48,
             height: 48,
             borderRadius: 3,
-            bgcolor: '#e0e7ff',
+            bgcolor: '#e4f1eb',
             display: 'grid',
             placeItems: 'center',
-            color: '#4f46e5',
+            color: '#124d3e',
           }}
         >
           <AccountTreeIcon />
         </Box>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.primary' }}>
+          <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
             Organization Chart
           </Typography>
           <Typography sx={{ color: 'text.secondary' }}>
@@ -184,7 +186,7 @@ export default function OrgChartPage() {
             p: 4,
             bgcolor: 'background.paper',
             borderRadius: 4,
-            border: '1px solid #e2e8f0',
+            border: '1px solid #dce5e0',
             minHeight: 400,
           }}
         >

@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -104,11 +106,11 @@ export default function NotificationsPage() {
       <Breadcrumbs sx={{ mb: 2 }} />
 
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1.5} sx={{ mb: 2.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
           <NotificationsRoundedIcon color="primary" />
           Notifications
         </Typography>
-        <Chip label={`${unreadCount} unread`} sx={{ bgcolor: '#eef2ff', color: '#3730a3', fontWeight: 700 }} />
+        <Chip label={`${unreadCount} unread`} sx={{ bgcolor: '#edf4ef', color: '#124d3e', fontWeight: 700 }} />
       </Stack>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -118,9 +120,9 @@ export default function NotificationsPage() {
           <CircularProgress />
         </Box>
       ) : items.length === 0 ? (
-        <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+        <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
           <CardContent sx={{ py: 5, textAlign: 'center' }}>
-            <NotificationsRoundedIcon sx={{ fontSize: 40, color: '#cbd5e1', mb: 1 }} />
+            <NotificationsRoundedIcon sx={{ fontSize: 40, color: '#cbd8d0', mb: 1 }} />
             <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>No notifications yet</Typography>
             <Typography sx={{ color: 'text.secondary' }}>You will see alerts here when new activity happens.</Typography>
           </CardContent>
@@ -128,7 +130,7 @@ export default function NotificationsPage() {
       ) : (
         <Stack spacing={1.5}>
           {items.map((item) => (
-            <Card key={item.id} sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+            <Card key={item.id} sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
               <CardContent>
                 <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={1.5}>
                   <Box>
@@ -143,8 +145,8 @@ export default function NotificationsPage() {
                       label={item.status}
                       size="small"
                       sx={{
-                        bgcolor: item.status === 'Read' ? 'rgba(16,185,129,0.12)' : 'rgba(245,158,11,0.12)',
-                        color: item.status === 'Read' ? '#059669' : '#d97706',
+                        bgcolor: item.status === 'Read' ? 'rgba(23, 99, 79,0.12)' : 'rgba(147, 98, 0,0.12)',
+                        color: item.status === 'Read' ? '#17634f' : '#d97706',
                         fontWeight: 700,
                       }}
                     />

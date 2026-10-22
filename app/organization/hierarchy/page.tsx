@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState, useEffect } from 'react';
 import { Box, Card, CardContent, Typography, Stack, CircularProgress, Alert } from '@mui/material';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
@@ -21,19 +23,19 @@ const OrgNodeComponent = ({ node, level = 0 }: { node: OrgNode; level?: number }
     <Box sx={{ pl: level > 0 ? 4 : 0, position: 'relative', mt: 2 }}>
       {/* Vertical Line for children */}
       {level > 0 && (
-        <Box sx={{ position: 'absolute', left: 16, top: -16, bottom: 24, width: 2, bgcolor: '#e5e7eb' }} />
+        <Box sx={{ position: 'absolute', left: 16, top: -16, bottom: 24, width: 2, bgcolor: '#e0e7e3' }} />
       )}
       {/* Horizontal Line connecting to card */}
       {level > 0 && (
-        <Box sx={{ position: 'absolute', left: 16, top: 24, width: 16, height: 2, bgcolor: '#e5e7eb' }} />
+        <Box sx={{ position: 'absolute', left: 16, top: 24, width: 16, height: 2, bgcolor: '#e0e7e3' }} />
       )}
-      
-      <Card 
-        sx={{ 
-          display: 'inline-block', 
-          minWidth: 250, 
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
-          border: '1px solid #e5e7eb',
+
+      <Card
+        sx={{
+          display: 'inline-block',
+          minWidth: 250,
+          boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+          border: '1px solid #e0e7e3',
           borderRadius: 2,
           position: 'relative',
           zIndex: 1,
@@ -89,7 +91,7 @@ export default function OrganizationHierarchyPage() {
       } else {
         setError('Failed to fetch organization hierarchy');
       }
-    } catch (e) {
+    } catch  {
       setError('Network error');
     } finally {
       setLoading(false);
@@ -101,7 +103,7 @@ export default function OrganizationHierarchyPage() {
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
         <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <AccountTreeIcon color="primary" /> 
+          <AccountTreeIcon color="primary" />
           Organization Hierarchy
         </Typography>
       </Stack>

@@ -1,23 +1,12 @@
 'use client';
 
+import { readServices, saveServices } from '@/lib/servicePreferences';
+
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Box, Button, TextField, Typography, Stack, Alert } from '@mui/material';
 import { useAuth } from '@/components/auth/AuthContext';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-
-function readServices(): any[] {
-  try {
-    const raw = window.localStorage.getItem('hrms_services') || '[]';
-    return JSON.parse(raw);
-  } catch {
-    return [];
-  }
-}
-
-function saveServices(list: any[]) {
-  window.localStorage.setItem('hrms_services', JSON.stringify(list));
-}
 
 export default function NewServicePage() {
   const router = useRouter();

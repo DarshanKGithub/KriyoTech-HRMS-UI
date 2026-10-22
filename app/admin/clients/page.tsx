@@ -1,40 +1,17 @@
 'use client';
+import { PageHeader } from '@/components/common/PageHeader';
+
+import { createRazorpay, type RazorpayPaymentResponse } from '@/lib/payments';
+
+import type { TenantPublic, PlanPublic, SubscriptionPublic, CustomPackagePublic } from '@/types/api.generated';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
 
 import React, { useEffect, useState } from 'react';
 import { API_BASE_URL } from '@/lib/apiBase';
 import { useAuth } from '@/components/auth/AuthContext';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Chip,
-  CircularProgress,
-  Container,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Divider,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  Tab,
-  Tabs,
-  TextField,
-  Typography,
-  Checkbox,
-  ListItemText,
-  OutlinedInput,
-  IconButton
-} from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, CardHeader, Chip, CircularProgress, Container, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Divider, FormControl, Grid, InputLabel, MenuItem, Select, Stack, Tab, Tabs, TextField, Typography, Checkbox, ListItemText, IconButton } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import BusinessIcon from '@mui/icons-material/Business';
 import ViewModuleIcon from '@mui/icons-material/ViewModule';
@@ -118,9 +95,9 @@ export default function AdminClientsPage() {
 
   const [tabIndex, setTabIndex] = useState(0);
 
-  const [tenants, setTenants] = useState<any[]>([]);
-  const [plans, setPlans] = useState<any[]>([]);
-  const [subscriptions, setSubscriptions] = useState<any[]>([]);
+  const [tenants, setTenants] = useState<TenantPublic[]>([]);
+  const [plans, setPlans] = useState<PlanPublic[]>([]);
+  const [subscriptions, setSubscriptions] = useState<SubscriptionPublic[]>([]);
   const [customPackages, setCustomPackages] = useState<FeaturePackage[]>([]);
 
   // Dialogs
@@ -162,13 +139,13 @@ export default function AdminClientsPage() {
 
   useEffect(() => {
     if (!token) return;
-    
+
     const verifyPayment = async () => {
       if (typeof window !== 'undefined') {
         const urlParams = new URLSearchParams(window.location.search);
         const paymentStatus = urlParams.get('payment');
         const sessionId = urlParams.get('session_id');
-        
+
         if (paymentStatus === 'success' && sessionId) {
           try {
             await fetch(`${API_BASE_URL}/admin/subscriptions/verify-payment?session_id=${sessionId}`, {
@@ -184,7 +161,7 @@ export default function AdminClientsPage() {
         } else if (paymentStatus === 'cancelled') {
           setError('Payment was cancelled.');
         }
-        
+
         if (paymentStatus) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
@@ -221,7 +198,7 @@ export default function AdminClientsPage() {
       setTenants(Array.isArray(tenantsData) ? tenantsData : []);
       setPlans(Array.isArray(plansData) ? plansData : []);
       setSubscriptions(Array.isArray(subsData) ? subsData : []);
-      setCustomPackages(Array.isArray(packagesData) ? packagesData.map((pkg: any) => ({
+      setCustomPackages(Array.isArray(packagesData) ? packagesData.map((pkg: CustomPackagePublic) => ({
         value: pkg.id,
         label: pkg.name,
         description: pkg.description || `Custom bundle with ${pkg.feature_keys.length} feature(s).`,
@@ -249,8 +226,8 @@ export default function AdminClientsPage() {
       const res = await fetch(`${API_BASE_URL}/admin/tenants`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ 
-          name: newTenantName.trim(), 
+        body: JSON.stringify({
+          name: newTenantName.trim(),
           domain: newTenantDomain.trim() || undefined,
           admin_name: adminName.trim(),
           admin_email: adminEmail.trim(),
@@ -259,7 +236,7 @@ export default function AdminClientsPage() {
       });
       if (!res.ok) throw new Error('Failed to create client');
       await loadData();
-      
+
       setClientDialogOpen(false);
       setNewTenantName('');
       setNewTenantDomain('');
@@ -301,7 +278,7 @@ export default function AdminClientsPage() {
       });
       if (!res.ok) throw new Error('Failed to create plan');
       await loadData();
-      
+
       setPlanDialogOpen(false);
       setNewPlanName('');
       setNewPlanPrice('');
@@ -355,7 +332,7 @@ export default function AdminClientsPage() {
       });
       if (!res.ok) throw new Error('Failed to create custom package');
       await loadData();
-      
+
       setPackageDialogOpen(false);
       setNewCustomPackageName('');
       setNewCustomPackagePrice('');
@@ -377,9 +354,9 @@ export default function AdminClientsPage() {
         body: JSON.stringify({ plan_id: planId }),
       });
       if (!res.ok) throw new Error('Failed to assign subscription');
-      
+
       const data = await res.json();
-      
+
       if (data.razorpay_order_id) {
         const options = {
           key: data.razorpay_key,
@@ -388,7 +365,7 @@ export default function AdminClientsPage() {
           name: "HRMS Subscriptions",
           description: "Plan Subscription",
           order_id: data.razorpay_order_id,
-          handler: async function (response: any) {
+          handler: async function (response: RazorpayPaymentResponse) {
             try {
               const verifyRes = await fetch(`${API_BASE_URL}/admin/subscriptions/verify-payment`, {
                 method: 'POST',
@@ -406,13 +383,13 @@ export default function AdminClientsPage() {
               setError(String(err));
             }
           },
-          theme: { color: "#6366f1" }
+          theme: { color: "#17634f" }
         };
-        const rzp = new (window as any).Razorpay(options);
+        const rzp = createRazorpay(options);
         rzp.open();
         return;
       }
-      
+
       await loadData();
       showSuccess('Subscription assigned successfully.');
     } catch (err) {
@@ -441,7 +418,7 @@ export default function AdminClientsPage() {
         body: JSON.stringify({ feature_keys: featureKeys }),
       });
       if (!res.ok) throw new Error('Failed to grant feature access');
-      
+
       await loadData();
       showSuccess(`Feature packages granted. Total price added: ${formatMoney(totalPriceCents)}.`);
     } catch (err) {
@@ -495,7 +472,7 @@ export default function AdminClientsPage() {
     }
   };
 
-  const tenantSubscriptionMap = subscriptions.reduce<Record<string, any>>((acc, subscription) => {
+  const tenantSubscriptionMap = subscriptions.reduce<Record<string, SubscriptionPublic>>((acc, subscription) => {
     if (subscription && subscription.tenant_id) {
       acc[subscription.tenant_id] = subscription;
     }
@@ -503,17 +480,10 @@ export default function AdminClientsPage() {
   }, {});
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
+    <Container maxWidth={false} disableGutters>
       <Breadcrumbs items={[{ label: 'Admin', href: '/admin' }, { label: 'Clients' }]} />
-      
-      <Box sx={{ mb: 4, mt: 2 }}>
-        <Typography variant="h4" component="h1" fontWeight="bold">
-          Client & Subscription Management
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
-          Manage your SaaS clients, define billing tiers, and assemble custom feature packages.
-        </Typography>
-      </Box>
+
+      <PageHeader title="Clients & subscriptions" description="A home for your client organizations, plans and feature packages." />
 
       {error && <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>{error}</Alert>}
       {statusMessage && <Alert severity="success" sx={{ mb: 3 }} onClose={() => setStatusMessage(null)}>{statusMessage}</Alert>}
@@ -536,8 +506,8 @@ export default function AdminClientsPage() {
           <CustomTabPanel value={tabIndex} index={0}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
               <Typography variant="h6">All Clients</Typography>
-              <Button 
-                variant="contained" 
+              <Button
+                variant="contained"
                 startIcon={<AddRoundedIcon />}
                 onClick={() => setClientDialogOpen(true)}
               >
@@ -555,8 +525,8 @@ export default function AdminClientsPage() {
                 const subscription = tenantSubscriptionMap[tenant.id];
                 return (
                   <Grid item xs={12} lg={6} key={tenant.id}>
-                    <Card elevation={0} sx={{ border: '1px solid #e2e8f0', height: '100%' }}>
-                      <CardHeader 
+                    <Card elevation={0} sx={{ border: '1px solid #dce5e0', height: '100%' }}>
+                      <CardHeader
                         title={tenant.name}
                         subheader={tenant.domain || 'No domain'}
                         action={
@@ -572,17 +542,17 @@ export default function AdminClientsPage() {
                       <CardContent>
                         <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>Current Subscription</Typography>
                         {subscription ? (
-                          <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, mb: 3 }}>
+                          <Box sx={{ p: 2, bgcolor: '#f5f7f5', borderRadius: 1, mb: 3 }}>
                             <Grid container spacing={1}>
                               <Grid item xs={6}><Typography variant="body2" color="text.secondary">Plan</Typography><Typography variant="body2" fontWeight="500">{subscription.plan_name}</Typography></Grid>
                               <Grid item xs={6}><Typography variant="body2" color="text.secondary">Billing</Typography><Typography variant="body2" fontWeight="500" sx={{ textTransform: 'capitalize' }}>{subscription.billing_period}</Typography></Grid>
                               <Grid item xs={6}><Typography variant="body2" color="text.secondary">Status</Typography><Typography variant="body2" fontWeight="500" sx={{ textTransform: 'capitalize' }}>{subscription.status}</Typography></Grid>
-                              <Grid item xs={6}><Typography variant="body2" color="text.secondary">Price Paid</Typography><Typography variant="body2" fontWeight="500">{formatMoney(subscription.price_paid_cents)}</Typography></Grid>
+                              <Grid item xs={6}><Typography variant="body2" color="text.secondary">Price Paid</Typography><Typography variant="body2" fontWeight="500">{formatMoney(subscription.price_paid_cents ?? undefined)}</Typography></Grid>
                               <Grid item xs={12} sx={{ mt: 1 }}>
-                                <Button 
-                                  size="small" 
-                                  color="error" 
-                                  variant="outlined" 
+                                <Button
+                                  size="small"
+                                  color="error"
+                                  variant="outlined"
                                   onClick={() => handleCancelSubscriptionClick(subscription.id)}
                                   disabled={subscription.status === 'cancelled'}
                                 >
@@ -614,7 +584,7 @@ export default function AdminClientsPage() {
                               ))}
                             </Select>
                           </FormControl>
-                          <Button 
+                          <Button
                             variant="outlined"
                             disabled={!selectedTenantForSubscription || selectedTenantForSubscription !== tenant.id || !selectedPlanForSubscription}
                             onClick={() => assignSubscription(tenant.id, selectedPlanForSubscription)}
@@ -648,7 +618,7 @@ export default function AdminClientsPage() {
                             ))}
                           </Select>
                         </FormControl>
-                        <Button 
+                        <Button
                           variant="outlined"
                           disabled={!(selectedFeaturePackageByTenant[tenant.id]?.length > 0)}
                           onClick={() => assignFeaturePackage(tenant.id)}
@@ -667,8 +637,8 @@ export default function AdminClientsPage() {
           <CustomTabPanel value={tabIndex} index={1}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
               <Typography variant="h6">Subscription Plans</Typography>
-              <Button 
-                variant="contained" 
+              <Button
+                variant="contained"
                 startIcon={<AddRoundedIcon />}
                 onClick={() => setPlanDialogOpen(true)}
               >
@@ -684,8 +654,8 @@ export default function AdminClientsPage() {
               )}
               {plans.map((plan) => (
                 <Grid item xs={12} sm={6} md={4} key={plan.id}>
-                  <Card elevation={0} sx={{ border: '1px solid #e2e8f0', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <CardHeader 
+                  <Card elevation={0} sx={{ border: '1px solid #dce5e0', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <CardHeader
                       title={plan.name}
                       subheader={plan.description || 'No description provided.'}
                     />
@@ -709,15 +679,15 @@ export default function AdminClientsPage() {
             <Alert severity="info" sx={{ mb: 4 }}>
               <Typography variant="subtitle2" fontWeight="bold">Why Build Custom Packages?</Typography>
               <Typography variant="body2" sx={{ mt: 0.5 }}>
-                While "Plans" dictate a client's core subscription tier, "Custom Packages" act as modular add-ons. 
-                They allow you to bundle specific modules together (e.g., a "Payroll + Timesheets Bundle") and upsell them to clients who may be on a basic plan but require extra features, without forcing them into a higher generalized tier.
+                While &quot;Plans&quot; dictate a client&apos;s core subscription tier, &quot;Custom Packages&quot; act as modular add-ons.
+                They allow you to bundle specific modules together (e.g., a &quot;Payroll + Timesheets Bundle&quot;) and upsell them to clients who may be on a basic plan but require extra features, without forcing them into a higher generalized tier.
               </Typography>
             </Alert>
 
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
               <Typography variant="h6">Standard & Custom Packages</Typography>
-              <Button 
-                variant="contained" 
+              <Button
+                variant="contained"
                 startIcon={<AddRoundedIcon />}
                 onClick={() => setPackageDialogOpen(true)}
               >
@@ -728,8 +698,8 @@ export default function AdminClientsPage() {
             <Grid container spacing={3}>
               {featurePackages.map((pkg) => (
                 <Grid item xs={12} sm={6} md={4} key={pkg.value}>
-                  <Card elevation={0} sx={{ border: '1px solid #e2e8f0', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <CardHeader 
+                  <Card elevation={0} sx={{ border: '1px solid #dce5e0', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <CardHeader
                       title={pkg.label}
                       subheader={pkg.description}
                       titleTypographyProps={{ variant: 'subtitle1', fontWeight: 'bold' }}
@@ -740,7 +710,7 @@ export default function AdminClientsPage() {
                         {formatMoney(pkg.price_cents)}
                       </Typography>
                       <Typography variant="body2" color="text.secondary" fontWeight="bold">Includes Features:</Typography>
-                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#64748b' }}>
+                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#52645e' }}>
                         {pkg.featureKeys.map(key => (
                           <li key={key}>{key}</li>
                         ))}
@@ -791,14 +761,14 @@ export default function AdminClientsPage() {
                 </Select>
               </FormControl>
               <TextField label="Description" fullWidth multiline rows={2} value={newPlanDescription} onChange={e => setNewPlanDescription(e.target.value)} />
-              
+
               <Box>
                 <Typography variant="subtitle2" sx={{ mb: 1 }}>Base Plan Features</Typography>
                 <Grid container spacing={1}>
                   {AVAILABLE_FEATURE_TYPES.map(feature => (
                     <Grid item xs={12} sm={6} key={feature.value}>
                       <label className="flex cursor-pointer items-center gap-2 rounded border border-slate-200 p-2 text-sm">
-                        <Checkbox 
+                        <Checkbox
                           size="small"
                           checked={newPlanFeatures.includes(feature.value)}
                           onChange={(e) => {
@@ -817,13 +787,13 @@ export default function AdminClientsPage() {
                 </Grid>
               </Box>
 
-              <TextField 
-                label="Price (₹)" 
-                type="number" 
-                fullWidth 
-                required 
-                value={newPlanPrice} 
-                onChange={e => setNewPlanPrice(e.target.value)} 
+              <TextField
+                label="Price (₹)"
+                type="number"
+                fullWidth
+                required
+                value={newPlanPrice}
+                onChange={e => setNewPlanPrice(e.target.value)}
                 helperText={`Suggested price based on features: ${formatMoney(planSuggestedPrice)}`}
               />
             </Stack>
@@ -842,14 +812,14 @@ export default function AdminClientsPage() {
           <DialogContent dividers>
             <Stack spacing={3}>
               <TextField label="Package Name" fullWidth required value={newCustomPackageName} onChange={e => setNewCustomPackageName(e.target.value)} placeholder="e.g. HR Expansion Pack" />
-              
+
               <Box>
                 <Typography variant="subtitle2" sx={{ mb: 1 }}>Select Included Features</Typography>
                 <Grid container spacing={1}>
                   {AVAILABLE_FEATURE_TYPES.map(feature => (
                     <Grid item xs={12} sm={6} key={feature.value}>
                       <label className="flex cursor-pointer items-center gap-2 rounded border border-slate-200 p-2 text-sm">
-                        <Checkbox 
+                        <Checkbox
                           size="small"
                           checked={newCustomPackageFeatures.includes(feature.value)}
                           onChange={(e) => {
@@ -868,13 +838,13 @@ export default function AdminClientsPage() {
                 </Grid>
               </Box>
 
-              <TextField 
-                label="Price (₹)" 
-                type="number" 
-                fullWidth 
-                required 
-                value={newCustomPackagePrice} 
-                onChange={e => setNewCustomPackagePrice(e.target.value)} 
+              <TextField
+                label="Price (₹)"
+                type="number"
+                fullWidth
+                required
+                value={newCustomPackagePrice}
+                onChange={e => setNewCustomPackagePrice(e.target.value)}
                 helperText={`Suggested price based on core modules: ${formatMoney(packageBuilderSuggestedPrice)}`}
               />
             </Stack>

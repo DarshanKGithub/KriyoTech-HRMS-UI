@@ -1,569 +1,149 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import type { Route } from 'next';
 import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Container,
-  Divider,
-  IconButton,
-  List,
-  ListItem,
-  ListItemText,
-  TextField,
-  Typography,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Stack,
-  Grid,
-  Snackbar,
-  Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormHelperText,
-  ListItemButton,
-  CircularProgress,
+  Autocomplete, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle,
+  FormControl, InputAdornment, InputLabel, MenuItem, Select, Stack, TextField, Typography,
 } from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
-import SaveRoundedIcon from '@mui/icons-material/SaveRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import PersonSearchRoundedIcon from '@mui/icons-material/PersonSearchRounded';
-import AdminPanelSettingsRoundedIcon from '@mui/icons-material/AdminPanelSettingsRounded';
+import Add from '@mui/icons-material/Add';
+import Search from '@mui/icons-material/Search';
+import { DataGrid, GridActionsCellItem, GridToolbarColumnsButton, GridToolbarContainer, GridToolbarDensitySelector, type GridColDef, type GridPaginationModel, type GridSortModel } from '@mui/x-data-grid';
+import EditOutlined from '@mui/icons-material/EditOutlined';
+import DeleteOutline from '@mui/icons-material/DeleteOutline';
+import ManageAccountsOutlined from '@mui/icons-material/ManageAccountsOutlined';
+import OpenInNew from '@mui/icons-material/OpenInNew';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
-import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import { API_BASE_URL } from '@/lib/apiBase';
-import { useForm, Controller } from 'react-hook-form';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import { PageHeader } from '@/components/common/PageHeader';
+import { EmptyState, ErrorState } from '@/components/common/States';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { StatusChip } from '@/components/common/StatusChip';
+import { apiRequest, getErrorMessage } from '@/lib/api';
 
-type Employee = {
-  id: string;
-  full_name: string;
-  email: string;
-  department_id?: string | null;
-  designation_id?: string | null;
-  manager_id?: string | null;
-  is_active: boolean;
-};
+import { confirmAction } from '@/lib/feedback';
+import { useToast } from '@/components/providers/ToastProvider';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 
+type Employee = { id: string; full_name: string; email: string; department_id: string | null; designation_id: string | null; manager_id: string | null; is_active: boolean };
 type Option = { id: string; name: string };
-
-const employeeEditSchema = z.object({
-  full_name: z.string().min(2, "Full name is required (min 2 chars)"),
-  email: z.string().email("Enter a valid email address"),
-  department_id: z.string().optional().nullable().or(z.literal('')),
-  designation_id: z.string().optional().nullable().or(z.literal('')),
-  manager_id: z.string().optional().nullable().or(z.literal('')),
-});
-
-type EmployeeEditFormValues = z.infer<typeof employeeEditSchema>;
+type Page = { items: Employee[]; total: number; page: number; size: number };
+const schema = z.object({ full_name: z.string().trim().min(2, 'Enter at least 2 characters').max(120), department_id: z.string(), designation_id: z.string(), manager_id: z.string().nullable() });
+type EditValues = z.infer<typeof schema>;
+function TableTools() { return <GridToolbarContainer sx={{ p: 1, gap: 1 }}><GridToolbarColumnsButton /><GridToolbarDensitySelector /></GridToolbarContainer>; }
 
 export default function EmployeesPage() {
-  const auth = useAuth();
+  const { token, user, updateUser } = useAuth();
   const { hasPermission } = usePermissions();
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const [page, setPage] = useState(1);
-  const [size] = useState(10);
-  const [q, setQ] = useState('');
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [chainOpen, setChainOpen] = useState(false);
-  const [managerChain, setManagerChain] = useState<string[]>([]);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
-  const [toastSeverity, setToastSeverity] = useState<'success' | 'error'>('success');
-  const [editConfirmOpen, setEditConfirmOpen] = useState(false);
-  
-  // Role change state
-  const [roleDialogOpen, setRoleDialogOpen] = useState(false);
-  const [roleEmployeeId, setRoleEmployeeId] = useState<string | null>(null);
-  const [selectedRole, setSelectedRole] = useState<string>('Employee');
-
-  const { data: deptsData = [] } = useQuery<Option[]>({
-    queryKey: ['departments'],
-    queryFn: async () => {
-      const res = await fetch(`${API_BASE_URL}/org/departments`, { headers: { Authorization: `Bearer ${auth.token}` } });
-      if (!res.ok) throw new Error('Failed to fetch departments');
-      return res.json();
-    },
-    enabled: !!auth.token,
-    staleTime: 5 * 60 * 1000,
+  const { showToast } = useToast();
+  const [pagination, setPagination] = useState<GridPaginationModel>({ page: 0, pageSize: 20 });
+  const [sort, setSort] = useState<GridSortModel>([{ field: 'full_name', sort: 'asc' }]);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [department, setDepartment] = useState('');
+  const [active, setActive] = useState('');
+  const [editing, setEditing] = useState<Employee | null>(null);
+  const [deleting, setDeleting] = useState<Employee | null>(null);
+  const [roleEmployee, setRoleEmployee] = useState<Employee | null>(null);
+  const [role, setRole] = useState('');
+  const [managerSearch, setManagerSearch] = useState('');
+  const form = useForm<EditValues>({ resolver: zodResolver(schema), defaultValues: { full_name: '', department_id: '', designation_id: '', manager_id: null } });
+  useUnsavedChanges(Boolean(editing) && form.formState.isDirty);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { setDebouncedSearch(search.trim()); setPagination(previous => ({ ...previous, page: 0 })); }, 350);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+  const key = ['employees', user?.tenant_id, user?.id, pagination, debouncedSearch, department, active, sort];
+  const params = new URLSearchParams({ page: String(pagination.page + 1), size: String(pagination.pageSize), sort_by: sort[0]?.field ?? 'full_name', sort_dir: sort[0]?.sort ?? 'asc' });
+  if (debouncedSearch) params.set('q', debouncedSearch);
+  if (department) params.set('department_id', department);
+  if (active) params.set('is_active', active);
+  const directory = useQuery({ queryKey: key, queryFn: ({ signal }) => apiRequest<Page>(`/employees/?${params}`, token, { signal }), enabled: Boolean(token) });
+  const departments = useQuery({ queryKey: ['departments', user?.tenant_id], queryFn: ({ signal }) => apiRequest<Option[]>('/org/departments', token, { signal }), enabled: Boolean(token) });
+  const designations = useQuery({ queryKey: ['designations', user?.tenant_id], queryFn: ({ signal }) => apiRequest<Option[]>('/org/designations', token, { signal }), enabled: Boolean(token && editing) });
+  const managers = useQuery({
+    queryKey: ['employee-manager-options', user?.tenant_id, managerSearch],
+    queryFn: ({ signal }) => apiRequest<Page>(`/employees/?size=30&q=${encodeURIComponent(managerSearch)}`, token, { signal }),
+    enabled: Boolean(token && editing),
   });
-  const departments = deptsData;
-
-  const { data: desigsData = [] } = useQuery<Option[]>({
-    queryKey: ['designations'],
-    queryFn: async () => {
-      const res = await fetch(`${API_BASE_URL}/org/designations`, { headers: { Authorization: `Bearer ${auth.token}` } });
-      if (!res.ok) throw new Error('Failed to fetch designations');
-      return res.json();
-    },
-    enabled: !!auth.token,
-    staleTime: 5 * 60 * 1000,
+  const departmentNames = useMemo(() => new Map(departments.data?.map(item => [item.id, item.name])), [departments.data]);
+  const invalidate = () => { void queryClient.invalidateQueries({ queryKey: ['employees'] }); void queryClient.invalidateQueries({ queryKey: ['workspace-dashboard'] }); };
+  const save = useMutation({
+    mutationFn: (values: EditValues) => apiRequest<Employee>(`/employees/${editing?.id}`, token, { method: 'PATCH', body: JSON.stringify({ ...values, department_id: values.department_id || null, designation_id: values.designation_id || null }) }),
+    onSuccess: employee => { showToast('Employee updated.', 'success'); if (employee.id === user?.employee_id) updateUser({ full_name: employee.full_name }); setEditing(null); form.reset(); invalidate(); },
   });
-  const designations = desigsData;
-
-  const { data: employeesData, isLoading: loading } = useQuery({
-    queryKey: ['employees', page, size, q],
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      params.set('page', String(page));
-      params.set('size', String(size));
-      if (q) params.set('q', q);
-      const res = await fetch(`${API_BASE_URL}/employees/?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${auth.token}` },
-      });
-      if (!res.ok) throw new Error(`Unable to fetch employees (${res.status})`);
-      return res.json();
-    },
-    enabled: auth.status === 'ready' && !!auth.token,
+  const remove = useMutation({
+    mutationFn: () => apiRequest(`/employees/${deleting?.id}`, token, { method: 'DELETE' }),
+    onSuccess: () => { showToast('Employee deleted.', 'success'); setDeleting(null); setPagination(previous => ({ ...previous, page: Math.max(0, previous.page - (directory.data?.items.length === 1 ? 1 : 0)) })); invalidate(); },
+    onError: error => showToast(getErrorMessage(error), 'error'),
   });
-  const employees: Employee[] = employeesData?.items || [];
-  const total: number = employeesData?.total || 0;
-
-
-  const { control, handleSubmit, reset, formState: { errors, isValid } } = useForm<EmployeeEditFormValues>({
-    resolver: zodResolver(employeeEditSchema),
-    mode: 'onChange',
-    defaultValues: {
-      full_name: '',
-      email: '',
-      department_id: '',
-      designation_id: '',
-      manager_id: '',
-    },
+  const changeRole = useMutation({
+    mutationFn: () => apiRequest(`/employees/${roleEmployee?.id}/role`, token, { method: 'PATCH', body: JSON.stringify({ role }) }),
+    onSuccess: () => { showToast('Employee role updated.', 'success'); setRoleEmployee(null); setRole(''); invalidate(); },
   });
-
-  const canCreateEmployee = hasPermission('create_employee');
-  const canEditEmployee = hasPermission('edit_employee');
-  const canDeleteEmployee = hasPermission('delete_employee');
-  const canModify = canEditEmployee || canDeleteEmployee || hasPermission('manage_roles');
-  const canManageRoles = hasPermission('manage_roles');
-
-
-
-  function handleDelete(id: string) {
-    if (!canDeleteEmployee) return;
-    setConfirmDeleteId(id);
+  function startEdit(employee: Employee) {
+    save.reset();
+    setEditing(employee);
+    form.reset({ full_name: employee.full_name, department_id: employee.department_id ?? '', designation_id: employee.designation_id ?? '', manager_id: employee.manager_id });
   }
-
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const response = await fetch(`${API_BASE_URL}/employees/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${auth.token}` },
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error((body && body.detail) || `Delete failed (${response.status})`);
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      setToastMsg('Employee deleted');
-      setToastSeverity('success');
-      setToastOpen(true);
-      const newTotal = Math.max(0, total - 1);
-      const lastPage = Math.max(1, Math.ceil(newTotal / size));
-      const desired = lastPage >= page ? page : lastPage;
-      setPage(desired);
-      queryClient.invalidateQueries({ queryKey: ['employees'] });
-    },
-    onError: (err: any) => {
-      setToastMsg(err?.message || 'Network error');
-      setToastSeverity('error');
-      setToastOpen(true);
-    }
-  });
-  const deletingId = deleteMutation.variables;
-  async function handleDeleteConfirmed() {
-    const id = confirmDeleteId;
-    if (!id) return;
-    setConfirmDeleteId(null);
-    deleteMutation.mutate(id);
+  async function closeEdit() {
+    if (save.isPending) return;
+    if (form.formState.isDirty && !await confirmAction('Discard unsaved employee changes?')) return;
+    setEditing(null); form.reset();
   }
-
-  async function fetchManagerChain(startId: string) {
-    const chain: string[] = [];
-    let current: string | null = startId;
-    try {
-      while (current) {
-        const headers: Record<string, string> = {};
-        if (auth.token) {
-          headers.Authorization = `Bearer ${auth.token}`;
-        }
-        const response: Response = await fetch(`${API_BASE_URL}/employees/${current}`, { headers });
-        if (!response.ok) break;
-        const data = await response.json();
-        chain.push(`${data.full_name} (${data.email})`);
-        current = data.manager_id || null;
-      }
-    } catch {
-      // ignore
-    }
-    setManagerChain(chain);
-    setChainOpen(true);
-  }
-
-
-
-  function startEdit(emp: Employee) {
-    if (!canEditEmployee) return;
-    setEditingId(emp.id);
-    reset({
-      full_name: emp.full_name,
-      email: emp.email,
-      department_id: emp.department_id ?? '',
-      designation_id: emp.designation_id ?? '',
-      manager_id: emp.manager_id ?? '',
-    });
-  }
-
-  function resetEdit() {
-    setEditingId(null);
-    reset();
-  }
-
-  const updateMutation = useMutation({
-    mutationFn: async ({ id, payload }: { id: string, payload: Record<string, unknown> }) => {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (auth.token) headers.Authorization = `Bearer ${auth.token}`;
-      const response = await fetch(`${API_BASE_URL}/employees/${id}`, {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error((body && body.detail) || `Request failed (${response.status})`);
-      }
-      return response.json();
-    },
-    onSuccess: (data, variables) => {
-      setToastMsg('Employee updated');
-      setToastSeverity('success');
-      setToastOpen(true);
-      const currentUserEmail = auth.user?.email?.toLowerCase();
-      const editedEmail = (variables.payload.email as string).trim().toLowerCase();
-      if (auth.user?.id === variables.id || currentUserEmail === editedEmail) {
-        auth.updateUser({ full_name: (variables.payload.full_name as string).trim() });
-        void auth.refreshUser();
-      }
-      resetEdit();
-      queryClient.invalidateQueries({ queryKey: ['employees'] });
-    },
-    onError: (err: any) => {
-      setToastMsg(err?.message || 'Network error');
-      setToastSeverity('error');
-      setToastOpen(true);
-    },
-  });
-
-  const saving = updateMutation.isPending;
-
-  // Role change mutation
-  const roleMutation = useMutation({
-    mutationFn: async ({ id, role }: { id: string, role: string }) => {
-      const response = await fetch(`${API_BASE_URL}/employees/${id}/role`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${auth.token}`,
-        },
-        body: JSON.stringify({ role }),
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error((body && body.detail) || `Role update failed (${response.status})`);
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      setToastMsg('Role updated successfully');
-      setToastSeverity('success');
-      setToastOpen(true);
-      setRoleDialogOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['employees'] });
-    },
-    onError: (err: any) => {
-      setToastMsg(err?.message || 'Failed to update role');
-      setToastSeverity('error');
-      setToastOpen(true);
-    }
-  });
-
-  const handleSaveRole = () => {
-    if (roleEmployeeId) {
-      roleMutation.mutate({ id: roleEmployeeId, role: selectedRole });
-    }
-  };
-
-  const handleSave = async (data: EmployeeEditFormValues) => {
-    if (!canEditEmployee) {
-      setToastMsg('You do not have permission to edit employees');
-      setToastSeverity('error');
-      setToastOpen(true);
-      return;
-    }
-
-    if (!editingId) return;
-
-    const payload: Record<string, unknown> = {
-      full_name: data.full_name,
-      email: data.email,
-      department_id: data.department_id || null,
-      designation_id: data.designation_id || null,
-      manager_id: data.manager_id || null,
-    };
-    
-    updateMutation.mutate({ id: editingId, payload });
-  }
-
-  // Function to handle the confirmed save action
-  const doSaveConfirmed = async () => {
-    setEditConfirmOpen(false);
-    await handleSubmit(handleSave)();
-  };
-
-  return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Breadcrumbs />
-      
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>Employees</Typography>
-        {canCreateEmployee && (
-          <Button 
-            variant="contained" 
-            startIcon={<AddRoundedIcon />}
-            onClick={() => window.location.href = '/employees/create'}
-          >
-            Create Employee
-          </Button>
-        )}
-      </Stack>
-
-      <Card>
-        <CardHeader title="Employee Directory" subheader="View and manage all employees" />
-        <CardContent>
-          <List>
-            {employees.map((emp) => (
-              <ListItem key={emp.id} disablePadding sx={{ mb: 1, border: '1px solid #e5e7eb', borderRadius: 1, p: 1 }}>
-                <ListItemButton component="a" href={`/employees/${emp.id}`}>
-                  <ListItemText 
-                    primary={emp.full_name} 
-                    secondary={`${emp.email} • ${emp.is_active ? 'Active' : 'Inactive'}`} 
-                  />
-                </ListItemButton>
-                {canModify && (
-                  <Stack direction="row" spacing={1} sx={{ ml: 1 }}>
-                    {canManageRoles && (
-                      <IconButton edge="end" onClick={() => {
-                        setRoleEmployeeId(emp.id);
-                        setSelectedRole('Employee'); // Default, we don't have the current role in the list view, so default to Employee or fetch it
-                        setRoleDialogOpen(true);
-                      }} aria-label="manage roles" size="small" title="Manage Role">
-                        <AdminPanelSettingsRoundedIcon />
-                      </IconButton>
-                    )}
-                    {canEditEmployee && (
-                      <IconButton edge="end" onClick={() => startEdit(emp)} aria-label="edit" size="small">
-                        <EditRoundedIcon />
-                      </IconButton>
-                    )}
-                    {canDeleteEmployee && (
-                      <IconButton edge="end" onClick={() => handleDelete(emp.id)} aria-label="delete" size="small">
-                        <DeleteRoundedIcon />
-                      </IconButton>
-                    )}
-                  </Stack>
-                )}
-              </ListItem>
-            ))}
-          </List>
-          {!loading && employees.length === 0 && (
-            <Typography sx={{ color: '#666', textAlign: 'center', py: 4 }}>No employees yet.</Typography>
-          )}
-
-          {/* Search and pagination controls */}
-          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 2 }}>
-            <TextField size="small" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} InputProps={{ startAdornment: <PersonSearchRoundedIcon sx={{ mr: 1 }} /> }} />
-            <Button onClick={() => { setPage(1); setPage(1); }}>Search</Button>
-            <Box sx={{ flex: 1 }} />
-            <Typography>{`Page ${page} • ${total} total`}</Typography>
-            <Button disabled={page <= 1} onClick={() => { const np = Math.max(1, page - 1); setPage(np); }}>Prev</Button>
-            <Button disabled={page * size >= total} onClick={() => { const np = page + 1; setPage(np); }}>Next</Button>
-          </Box>
-        </CardContent>
-      </Card>
-
-      {/* Dialogs and Snackbar */}
-      <Dialog open={chainOpen} onClose={() => setChainOpen(false)}>
-        <DialogTitle>Manager Chain</DialogTitle>
-        <DialogContent>
-          {managerChain.length === 0 ? (
-            <Typography sx={{ color: '#666' }}>No manager chain available.</Typography>
-          ) : (
-            managerChain.map((m, i) => (
-              <Typography key={i}>{`${i + 1}. ${m}`}</Typography>
-            ))
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setChainOpen(false)}>Close</Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog open={editingId !== null} onClose={() => resetEdit()} maxWidth="sm" fullWidth>
-        <DialogTitle>Edit Employee</DialogTitle>
-        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
-          <Controller
-            name="full_name"
-            control={control}
-            render={({ field }) => (
-              <TextField 
-                {...field}
-                label="Full name" 
-                fullWidth 
-                error={!!errors.full_name} 
-                helperText={errors.full_name?.message} 
-              />
-            )}
-          />
-          <Controller
-            name="email"
-            control={control}
-            render={({ field }) => (
-              <TextField 
-                {...field}
-                label="Work email" 
-                fullWidth 
-                error={!!errors.email} 
-                helperText={errors.email?.message} 
-                disabled
-              />
-            )}
-          />
-          <FormControl fullWidth>
-            <InputLabel id="edit-dept-label">Department</InputLabel>
-            <Controller
-              name="department_id"
-              control={control}
-              render={({ field }) => (
-                <Select {...field} labelId="edit-dept-label" label="Department">
-                  <MenuItem value="">—</MenuItem>
-                  {departments.map((d) => (
-                    <MenuItem key={d.id} value={d.id}>{d.name}</MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth>
-            <InputLabel id="edit-des-label">Designation</InputLabel>
-            <Controller
-              name="designation_id"
-              control={control}
-              render={({ field }) => (
-                <Select {...field} labelId="edit-des-label" label="Designation">
-                  <MenuItem value="">—</MenuItem>
-                  {designations.map((d) => (
-                    <MenuItem key={d.id} value={d.id}>{d.name}</MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth>
-            <InputLabel id="edit-manager-label">Manager</InputLabel>
-            <Controller
-              name="manager_id"
-              control={control}
-              render={({ field }) => (
-                <Select {...field} labelId="edit-manager-label" label="Manager">
-                  <MenuItem value="">—</MenuItem>
-                  {employees.filter(e => e.id !== editingId).map((m) => (
-                    <MenuItem key={m.id} value={m.id}>{m.full_name}</MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => resetEdit()}>Cancel</Button>
-          <Button onClick={() => setEditConfirmOpen(true)} disabled={!isValid} variant="contained">Save Changes</Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog open={editConfirmOpen} onClose={() => setEditConfirmOpen(false)}>
-        <DialogTitle>Confirm save</DialogTitle>
-        <DialogContent>
-          <Typography>Are you sure you want to save changes to this employee?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditConfirmOpen(false)}>Cancel</Button>
-          <Button onClick={doSaveConfirmed} disabled={saving}>{saving ? <CircularProgress size={18} /> : 'Confirm'}</Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog open={confirmDeleteId !== null} onClose={() => setConfirmDeleteId(null)}>
-        <DialogTitle>Confirm delete</DialogTitle>
-        <DialogContent>
-          <Typography>Are you sure you want to delete this employee? This action cannot be undone.</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmDeleteId(null)}>Cancel</Button>
-          <Button onClick={handleDeleteConfirmed} disabled={!!deletingId} color="error">{deletingId ? <CircularProgress size={18} /> : 'Delete'}</Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog open={roleDialogOpen} onClose={() => setRoleDialogOpen(false)}>
-        <DialogTitle>Change Employee Role</DialogTitle>
-        <DialogContent sx={{ minWidth: 300, pt: 2 }}>
-          <FormControl fullWidth sx={{ mt: 1 }}>
-            <InputLabel id="role-select-label">Role</InputLabel>
-            <Select
-              labelId="role-select-label"
-              value={selectedRole}
-              label="Role"
-              onChange={(e) => setSelectedRole(e.target.value)}
-            >
-              <MenuItem value="Worker">Worker</MenuItem>
-              <MenuItem value="Employee">Employee</MenuItem>
-              <MenuItem value="Manager">Manager</MenuItem>
-              <MenuItem value="HR">HR</MenuItem>
-              <MenuItem value="Admin">Admin</MenuItem>
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setRoleDialogOpen(false)}>Cancel</Button>
-          <Button 
-            onClick={handleSaveRole} 
-            variant="contained"
-            disabled={roleMutation.isPending}
-          >
-            {roleMutation.isPending ? <CircularProgress size={18} /> : 'Save Role'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Snackbar open={toastOpen} autoHideDuration={6000} onClose={() => setToastOpen(false)}>
-        <Alert onClose={() => setToastOpen(false)} severity={toastSeverity}>
-          {toastMsg}
-        </Alert>
-      </Snackbar>
-    </Container>
-  );
+  const columns: GridColDef<Employee>[] = [
+    { field: 'full_name', headerName: 'Employee', minWidth: 220, flex: 1, renderCell: ({ row }) => <Button color="inherit" onClick={() => router.push(`/employees/${row.id}` as Route)} sx={{ justifyContent: 'flex-start', fontWeight: 500 }}>{row.full_name}</Button> },
+    { field: 'email', headerName: 'Work email', minWidth: 220, flex: 1 },
+    { field: 'department_id', headerName: 'Department', minWidth: 160, sortable: false, valueGetter: value => departmentNames.get(value as string) ?? 'Unassigned' },
+    { field: 'is_active', headerName: 'Status', width: 120, renderCell: ({ value }) => <StatusChip status={value ? 'Active' : 'Inactive'} /> },
+    { field: 'actions', type: 'actions', headerName: 'Actions', width: 100, getActions: ({ row }) => [
+      <GridActionsCellItem key="view" icon={<OpenInNew />} label="View profile" onClick={() => router.push(`/employees/${row.id}` as Route)} showInMenu />,
+      ...(hasPermission('edit_employee') ? [<GridActionsCellItem key="edit" icon={<EditOutlined />} label="Edit employee" onClick={() => startEdit(row)} showInMenu />] : []),
+      ...(hasPermission('manage_roles') && row.id !== user?.employee_id ? [<GridActionsCellItem key="role" icon={<ManageAccountsOutlined />} label="Change role" onClick={() => { setRoleEmployee(row); setRole(''); changeRole.reset(); }} showInMenu />] : []),
+      ...(hasPermission('delete_employee') && row.id !== user?.employee_id ? [<GridActionsCellItem key="delete" icon={<DeleteOutline />} label="Delete employee" onClick={() => setDeleting(row)} showInMenu />] : []),
+    ] },
+  ];
+  return <Box>
+    <PageHeader title="Employee directory" description="Find people, review profiles, and manage your organization's employee records." action={hasPermission('create_employee') && <Button variant="contained" startIcon={<Add />} onClick={() => router.push('/employees/create')}>Add employee</Button>} />
+    <Stack direction={{ xs: 'column', md: 'row' }} gap={2} sx={{ mb: 2 }}>
+      <TextField label="Search employees" placeholder="Name or work email" value={search} onChange={event => setSearch(event.target.value)} InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} sx={{ flex: 1 }} />
+      <TextField select label="Department" value={department} onChange={event => { setDepartment(event.target.value); setPagination(previous => ({ ...previous, page: 0 })); }} sx={{ minWidth: 200 }}><MenuItem value="">All departments</MenuItem>{departments.data?.map(item => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}</TextField>
+      <TextField select label="Status" value={active} onChange={event => { setActive(event.target.value); setPagination(previous => ({ ...previous, page: 0 })); }} sx={{ minWidth: 160 }}><MenuItem value="">All statuses</MenuItem><MenuItem value="true">Active</MenuItem><MenuItem value="false">Inactive</MenuItem></TextField>
+    </Stack>
+    {departments.isError && <ErrorState error={departments.error} onRetry={() => void departments.refetch()} />}
+    {directory.isError ? <ErrorState error={directory.error} onRetry={() => void directory.refetch()} /> :
+      <Box sx={{ height: 600, width: '100%', bgcolor: 'background.paper', borderRadius: 2, overflow: 'hidden' }}>
+        <DataGrid<Employee> aria-label="Employee directory" rows={directory.data?.items ?? []} columns={columns} rowCount={directory.data?.total ?? 0} loading={directory.isFetching} paginationMode="server" sortingMode="server" paginationModel={pagination} onPaginationModelChange={setPagination} sortModel={sort} onSortModelChange={model => { setSort(model); setPagination(previous => ({ ...previous, page: 0 })); }} pageSizeOptions={[10, 20, 50, 100]} disableRowSelectionOnClick disableColumnFilter slots={{ toolbar: TableTools, noRowsOverlay: () => <EmptyState title={debouncedSearch || department || active ? 'No matching employees' : 'No employees yet'} description={debouncedSearch || department || active ? 'Try changing your search or filters.' : 'Add the first employee to get started.'} /> }} sx={{ borderColor: 'divider', '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center' } }} />
+      </Box>}
+    <Dialog open={Boolean(editing)} onClose={() => void closeEdit()} fullWidth maxWidth="sm" aria-labelledby="employee-edit-title">
+      <DialogTitle id="employee-edit-title">Edit {editing?.full_name}</DialogTitle>
+      <Box component="form" onSubmit={form.handleSubmit(values => save.mutate(values))}>
+        <DialogContent><Stack spacing={2.5} sx={{ pt: 1 }}>
+          {save.isError && <ErrorState error={save.error} />}
+          <Controller name="full_name" control={form.control} render={({ field, fieldState }) => <TextField {...field} label="Full name" required error={Boolean(fieldState.error)} helperText={fieldState.error?.message} />} />
+          <TextField label="Work email" value={editing?.email ?? ''} disabled helperText="Work email is managed through the employee account." />
+          <Controller name="department_id" control={form.control} render={({ field }) => <TextField {...field} select label="Department"><MenuItem value="">Unassigned</MenuItem>{departments.data?.map(item => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}</TextField>} />
+          <Controller name="designation_id" control={form.control} render={({ field }) => <TextField {...field} select label="Designation"><MenuItem value="">Unassigned</MenuItem>{designations.data?.map(item => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}</TextField>} />
+          {designations.isError && <ErrorState error={designations.error} onRetry={() => void designations.refetch()} />}
+          <Controller name="manager_id" control={form.control} render={({ field }) => <Autocomplete options={(managers.data?.items ?? []).filter(item => item.id !== editing?.id)} value={managers.data?.items.find(item => item.id === field.value) ?? null} getOptionLabel={item => item.full_name} isOptionEqualToValue={(a, b) => a.id === b.id} filterOptions={items => items} onInputChange={(_, value, reason) => { if (reason === 'input') setManagerSearch(value); }} onChange={(_, value) => field.onChange(value?.id ?? null)} loading={managers.isFetching} renderInput={params => <TextField {...params} label="Reporting manager" helperText="Search by name to find employees in your organization." />} />} />
+          {managers.isError && <ErrorState error={managers.error} onRetry={() => void managers.refetch()} />}
+        </Stack></DialogContent>
+        <DialogActions><Button onClick={() => void closeEdit()} disabled={save.isPending}>Cancel</Button><Button type="submit" variant="contained" disabled={save.isPending || !form.formState.isDirty}>{save.isPending ? 'Saving…' : 'Save changes'}</Button></DialogActions>
+      </Box>
+    </Dialog>
+    <ConfirmDialog open={Boolean(deleting)} title="Delete employee?" description={`Delete ${deleting?.full_name ?? 'this employee'} and the records the backend associates with them? This action cannot be undone.`} confirmLabel="Delete employee" destructive pending={remove.isPending} onCancel={() => setDeleting(null)} onConfirm={() => remove.mutate()} />
+    <Dialog open={Boolean(roleEmployee)} onClose={changeRole.isPending ? undefined : () => setRoleEmployee(null)} maxWidth="xs" fullWidth aria-labelledby="employee-role-title">
+      <DialogTitle id="employee-role-title">Change employee role</DialogTitle><DialogContent><Typography color="text.secondary" sx={{ mb: 2 }}>Choose the new access level for {roleEmployee?.full_name}. The server will verify that you may make this change.</Typography>
+        {changeRole.isError && <ErrorState error={changeRole.error} />}
+        <FormControl fullWidth><InputLabel id="role-label">New role</InputLabel><Select labelId="role-label" label="New role" value={role} onChange={event => setRole(event.target.value)}>{['Worker', 'Employee', 'Manager', 'HR', 'Admin', 'CEO'].map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</Select></FormControl>
+      </DialogContent><DialogActions><Button disabled={changeRole.isPending} onClick={() => setRoleEmployee(null)}>Cancel</Button><Button variant="contained" disabled={!role || changeRole.isPending} onClick={async () => { if (await confirmAction(`Change ${roleEmployee?.full_name}'s role to ${role}? This changes their access to HR data.`)) changeRole.mutate(); }}>{changeRole.isPending ? 'Updating…' : 'Update role'}</Button></DialogActions>
+    </Dialog>
+  </Box>;
 }

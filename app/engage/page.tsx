@@ -6,14 +6,14 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Stack from '@mui/material/Stack';
 import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
+
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
-import Divider from '@mui/material/Divider';
+
 import Grid from '@mui/material/Grid';
 import Alert from '@mui/material/Alert';
-import IconButton from '@mui/material/IconButton';
+
 import Avatar from '@mui/material/Avatar';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { useAuth } from '@/components/auth/AuthContext';
@@ -25,12 +25,12 @@ import TrackChangesOutlinedIcon from '@mui/icons-material/TrackChangesOutlined';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 const commonCardStyles = {
-  borderRadius: 0,
-  boxShadow: '0 6px 20px rgba(0, 0, 0, 0.15)',
+  borderRadius: '20px',
+  boxShadow: '0 4px 24px -12px rgba(32, 56, 47, 0.12)',
   bgcolor: '#ffffff',
   height: '100%',
-  
-  
+
+
 };
 
 type Announcement = {
@@ -108,24 +108,24 @@ export default function EngagePage() {
 
   const stats = useMemo(
     () => [
-      { label: 'Announcements', value: announcements.length, icon: <CampaignOutlinedIcon />, color: '#6366f1', bg: '#e0e7ff' },
-      { label: 'Tickets', value: tickets.length, icon: <ConfirmationNumberOutlinedIcon />, color: '#10b981', bg: '#dcfce7' },
-      { label: 'Open focus', value: tickets.filter((ticket) => !['Resolved', 'Closed'].includes(ticket.status)).length, icon: <TrackChangesOutlinedIcon />, color: '#f59e0b', bg: '#fef3c7' },
+      { label: 'Announcements', value: announcements.length, icon: <CampaignOutlinedIcon />, color: '#17634f', bg: '#e4f1eb' },
+      { label: 'Tickets', value: tickets.length, icon: <ConfirmationNumberOutlinedIcon />, color: '#17634f', bg: '#dcfce7' },
+      { label: 'Open focus', value: tickets.filter((ticket) => !['Resolved', 'Closed'].includes(ticket.status)).length, icon: <TrackChangesOutlinedIcon />, color: '#936200', bg: '#fef3c7' },
     ],
     [announcements, tickets]
   );
 
   return (
-    <Box sx={{ bgcolor: '#f4f6fc', minHeight: '100vh', px: { xs: 2, md: 4 }, py: 3, overflowX: 'hidden' }}>
+    <Box sx={{ bgcolor: '#f5f7f5', minHeight: '100vh', px: { xs: 2, md: 4 }, py: 3, overflowX: 'hidden' }}>
       <Breadcrumbs />
 
       <Stack spacing={4} sx={{ mt: 2 }}>
         <Box>
-          <Chip label="Engage" sx={{ bgcolor: '#e0e7ff', color: '#4f46e5', fontWeight: 800, mb: 1.5, borderRadius: 2 }} />
-          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: '-0.04em', color: '#1e293b' }}>
+          <Chip label="Engage" sx={{ bgcolor: '#e4f1eb', color: '#124d3e', fontWeight: 700, mb: 1.5, borderRadius: 2 }} />
+          <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.04em', color: '#172b27' }}>
             Engagement hub
           </Typography>
-          <Typography sx={{ color: '#64748b', maxWidth: 820, mt: 0.5 }}>
+          <Typography sx={{ color: '#52645e', maxWidth: 820, mt: 0.5 }}>
             Keep up with announcements, support tickets, and the latest workplace updates from a single place.
           </Typography>
         </Box>
@@ -141,8 +141,8 @@ export default function EngagePage() {
                     {item.icon}
                   </Box>
                   <Box sx={{ textAlign: { xs: 'center', md: 'left' } }}>
-                    <Typography sx={{ color: '#64748b', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 900, color: '#1e293b', letterSpacing: '-0.02em' }}>{item.value}</Typography>
+                    <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em' }}>{item.value}</Typography>
                   </Box>
                 </Stack>
               </Card>
@@ -155,10 +155,10 @@ export default function EngagePage() {
             <Card sx={{ ...commonCardStyles, p: 3 , height: '95%'}}>
               <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={{ xs: 2, sm: 0 }} sx={{ mb: 3 }}>
                 <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1e293b' }}>Announcements</Typography>
-                  <Typography sx={{ color: '#94a3b8', fontSize: '0.85rem' }}>Latest messages from leadership and HR.</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27' }}>Announcements</Typography>
+                  <Typography sx={{ color: '#82948c', fontSize: '0.85rem' }}>Latest messages from leadership and HR.</Typography>
                 </Box>
-                <Button component={Link} href="/announcements" variant="outlined" sx={{ borderRadius: 2, textTransform: 'none', color: '#6366f1', borderColor: '#e0e7ff', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}>
+                <Button component={Link} href="/announcements" variant="outlined" sx={{ borderRadius: 2, textTransform: 'none', color: '#17634f', borderColor: '#e4f1eb', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}>
                   Open full feed
                 </Button>
               </Stack>
@@ -166,28 +166,28 @@ export default function EngagePage() {
               {loading ? (
                 <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 220 }}><CircularProgress /></Box>
               ) : announcements.length === 0 ? (
-                <Typography sx={{ color: '#94a3b8', textAlign: 'center', py: 15 }}>No announcements available yet.</Typography>
+                <Typography sx={{ color: '#82948c', textAlign: 'center', py: 15 }}>No announcements available yet.</Typography>
               ) : (
                 <Stack spacing={2}>
                   {announcements.map((announcement) => {
-                    const priorityColor = announcement.priority.toLowerCase() === 'high' ? '#ef4444' : announcement.priority.toLowerCase() === 'low' ? '#10b981' : '#f59e0b';
+                    const priorityColor = announcement.priority.toLowerCase() === 'high' ? '#b42338' : announcement.priority.toLowerCase() === 'low' ? '#17634f' : '#936200';
                     const priorityBg = announcement.priority.toLowerCase() === 'high' ? '#fee2e2' : announcement.priority.toLowerCase() === 'low' ? '#dcfce7' : '#fef3c7';
 
                     return (
-                      <Box key={announcement.id} sx={{ p: 2.5, borderRadius: 3, bgcolor: '#f8fafc', transition: 'all 0.2s', '&:hover': { bgcolor: '#f1f5f9' } }}>
+                      <Box key={announcement.id} sx={{ p: 2.5, borderRadius: 3, bgcolor: '#f5f7f5', transition: 'all 0.2s', '&:hover': { bgcolor: '#edf4ef' } }}>
                         <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={{ xs: 1.5, sm: 0 }} sx={{ mb: 1.5 }}>
                           <Stack direction="row" spacing={1.5} alignItems="center">
-                            <Avatar sx={{ width: 36, height: 36, bgcolor: '#e2e8f0', color: '#475569', fontSize: '0.9rem', fontWeight: 800 }}>A</Avatar>
+                            <Avatar sx={{ width: 36, height: 36, bgcolor: '#dce5e0', color: '#52645e', fontSize: '0.9rem', fontWeight: 700 }}>A</Avatar>
                             <Box>
-                              <Typography sx={{ fontWeight: 800, color: '#1e293b', fontSize: '0.95rem' }}>{announcement.title}</Typography>
-                              <Typography sx={{ color: '#94a3b8', fontSize: '0.75rem', fontWeight: 600 }}>
+                              <Typography sx={{ fontWeight: 700, color: '#172b27', fontSize: '0.95rem' }}>{announcement.title}</Typography>
+                              <Typography sx={{ color: '#82948c', fontSize: '0.75rem', fontWeight: 600 }}>
                                 {new Date(announcement.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                               </Typography>
                             </Box>
                           </Stack>
-                          <Chip label={announcement.priority} size="small" sx={{ bgcolor: priorityBg, color: priorityColor, fontWeight: 800, borderRadius: 1.5, fontSize: '0.7rem' }} />
+                          <Chip label={announcement.priority} size="small" sx={{ bgcolor: priorityBg, color: priorityColor, fontWeight: 700, borderRadius: 1.5, fontSize: '0.7rem' }} />
                         </Stack>
-                        <Typography sx={{ color: '#475569', fontSize: '0.85rem', lineHeight: 1.6, pl: { xs: 0, sm: 6 }, mt: { xs: 1, sm: 0 } }}>{announcement.content}</Typography>
+                        <Typography sx={{ color: '#52645e', fontSize: '0.85rem', lineHeight: 1.6, pl: { xs: 0, sm: 6 }, mt: { xs: 1, sm: 0 } }}>{announcement.content}</Typography>
                       </Box>
                     );
                   })}
@@ -199,23 +199,23 @@ export default function EngagePage() {
           <Grid item xs={12} lg={5}>
             <Stack spacing={3}>
               <Card sx={{ ...commonCardStyles, p: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#1e293b', mb: 1 }}>My tickets</Typography>
-                <Typography sx={{ color: '#94a3b8', fontSize: '0.85rem', mb: 3 }}>Track support requests and work items.</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27', mb: 1 }}>My tickets</Typography>
+                <Typography sx={{ color: '#82948c', fontSize: '0.85rem', mb: 3 }}>Track support requests and work items.</Typography>
                 {loading ? (
                   <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 180 }}><CircularProgress size={24} /></Box>
                 ) : tickets.length === 0 ? (
-                  <Typography sx={{ color: '#94a3b8', textAlign: 'center', py: 2 }}>No tickets submitted yet.</Typography>
+                  <Typography sx={{ color: '#82948c', textAlign: 'center', py: 2 }}>No tickets submitted yet.</Typography>
                 ) : (
                   <Stack spacing={2}>
                     {tickets.map((ticket) => {
-                       const statusColor = ticket.status === 'Resolved' ? '#10b981' : ticket.status === 'Open' ? '#8b5cf6' : '#64748b';
-                       const statusBg = ticket.status === 'Resolved' ? '#dcfce7' : ticket.status === 'Open' ? '#dbeafe' : '#f1f5f9';
+                       const statusColor = ticket.status === 'Resolved' ? '#17634f' : ticket.status === 'Open' ? '#17634f' : '#52645e';
+                       const statusBg = ticket.status === 'Resolved' ? '#dcfce7' : ticket.status === 'Open' ? '#dbeafe' : '#edf4ef';
                        return (
-                        <Box key={ticket.id} sx={{ pb: 2, borderBottom: '1px solid #f1f5f9', '&:last-child': { borderBottom: 'none', pb: 0 } }}>
+                        <Box key={ticket.id} sx={{ pb: 2, borderBottom: '1px solid #edf4ef', '&:last-child': { borderBottom: 'none', pb: 0 } }}>
                           <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={{ xs: 1, sm: 0 }}>
                             <Box>
-                              <Typography sx={{ fontWeight: 800, color: '#1e293b', fontSize: '0.9rem', mb: 0.5 }}>{ticket.subject}</Typography>
-                              <Typography sx={{ color: '#94a3b8', fontSize: '0.75rem', fontWeight: 600 }}>{ticket.category} • {new Date(ticket.created_at).toLocaleDateString()}</Typography>
+                              <Typography sx={{ fontWeight: 700, color: '#172b27', fontSize: '0.9rem', mb: 0.5 }}>{ticket.subject}</Typography>
+                              <Typography sx={{ color: '#82948c', fontSize: '0.75rem', fontWeight: 600 }}>{ticket.category} • {new Date(ticket.created_at).toLocaleDateString()}</Typography>
                             </Box>
                             <Chip label={ticket.status} size="small" sx={{ bgcolor: statusBg, color: statusColor, fontWeight: 700, borderRadius: 1.5, fontSize: '0.7rem', mt: { xs: 0.5, sm: 0 } }} />
                           </Stack>
@@ -226,9 +226,9 @@ export default function EngagePage() {
                 )}
               </Card>
 
-              <Card sx={{ ...commonCardStyles, p: 3, background: 'linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
+              <Card sx={{ ...commonCardStyles, p: 3, background: 'linear-gradient(135deg, #124d3e 0%, #17634f 100%)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
                 <Box sx={{ position: 'absolute', top: -50, right: -50, width: 150, height: 150, borderRadius: '50%', background: 'rgba(255,255,255,0.1)' }} />
-                <Typography variant="h6" sx={{ fontWeight: 800, mb: 1, position: 'relative', zIndex: 1 }}>Quick actions</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, position: 'relative', zIndex: 1 }}>Quick actions</Typography>
                 <Typography sx={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.85rem', mb: 3, position: 'relative', zIndex: 1 }}>Jump into the spaces employees use most.</Typography>
                 <Stack spacing={2} sx={{ position: 'relative', zIndex: 1 }}>
                   <Button component={Link} href="/announcements" endIcon={<ChevronRightIcon />} sx={{ justifyContent: 'space-between', bgcolor: 'rgba(255,255,255,0.15)', color: '#fff', textTransform: 'none', fontWeight: 700, p: 1.5, borderRadius: 2, '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}>

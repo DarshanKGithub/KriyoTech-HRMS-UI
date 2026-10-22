@@ -1,13 +1,21 @@
 import type { Metadata } from 'next';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import './globals.css';
 import { ThemeRegistry } from '@/components/ThemeRegistry';
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import { ReactQueryProvider } from '@/components/providers/ReactQueryProvider';
 import Script from 'next/script';
+import { brand } from '@/lib/brand';
 
 export const metadata: Metadata = {
-  title: 'GreaterHR- Where Workforce Meets Insight',
-  description: 'UpsatirsHR is the workforce platform frontend for authentication, operations, and SaaS UX.'
+  title: `${brand.name} | ${brand.company}`,
+  description: `${brand.name} by ${brand.company}. Manage your workforce, attendance, leave, payroll, and employee experiences in one place.`,
+  applicationName: brand.name,
+  authors: [{ name: brand.company }],
+  icons: { icon: '/kriyohr-mark.svg', apple: '/kriyohr-mark.svg' },
 };
 
 export default function RootLayout({

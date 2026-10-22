@@ -1,5 +1,11 @@
 'use client';
 
+import { getErrorMessage } from '@/lib/api';
+
+import { notify } from '@/lib/feedback';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import React, { useEffect, useState } from 'react';
 import {
   Box,
@@ -48,13 +54,13 @@ export default function PayrollSettingsPage() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  
+
   // Form State
   const [name, setName] = useState('');
   const [componentType, setComponentType] = useState('earning');
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
-  
+
   // Delete confirm
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -71,8 +77,8 @@ export default function PayrollSettingsPage() {
       if (!res.ok) throw new Error('Failed to load salary components');
       const data = await res.json();
       setComponents(data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -101,36 +107,36 @@ export default function PayrollSettingsPage() {
 
   const handleSave = async () => {
     if (!name.trim()) return;
-    
+
     try {
-      const url = editingId 
+      const url = editingId
         ? `${API_BASE_URL}/payroll/components/${editingId}`
         : `${API_BASE_URL}/payroll/components`;
-        
+
       const method = editingId ? 'PUT' : 'POST';
-      
+
       const payload = {
         name,
         component_type: componentType,
         description,
         is_active: isActive
       };
-      
+
       const res = await fetch(url, {
         method,
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
         body: JSON.stringify(payload)
       });
-      
+
       if (!res.ok) throw new Error('Failed to save component');
-      
+
       await loadComponents();
       setDialogOpen(false);
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      notify(getErrorMessage(err));
     }
   };
 
@@ -149,8 +155,8 @@ export default function PayrollSettingsPage() {
       if (!res.ok) throw new Error('Failed to delete component');
       await loadComponents();
       setDeleteDialogOpen(false);
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      notify(getErrorMessage(err));
     }
   };
 
@@ -165,7 +171,7 @@ export default function PayrollSettingsPage() {
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Breadcrumbs items={[{ label: 'Payroll', href: '/payroll' }, { label: 'Settings' }]} />
-      
+
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4, mt: 2 }}>
         <Box>
           <Typography variant="h4" component="h1" fontWeight="bold">
@@ -175,8 +181,8 @@ export default function PayrollSettingsPage() {
             Manage custom salary components, earnings, and deductions for your company.
           </Typography>
         </Box>
-        <Button 
-          variant="contained" 
+        <Button
+          variant="contained"
           startIcon={<AddRoundedIcon />}
           onClick={() => handleOpenDialog()}
         >
@@ -197,14 +203,14 @@ export default function PayrollSettingsPage() {
           )}
           {components.map((comp) => (
             <Grid item xs={12} md={6} lg={4} key={comp.id}>
-              <Card elevation={0} sx={{ border: '1px solid #e2e8f0', height: '100%', display: 'flex', flexDirection: 'column' }}>
+              <Card elevation={0} sx={{ border: '1px solid #dce5e0', height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <CardContent sx={{ flexGrow: 1 }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
                     <Typography variant="h6" fontWeight="600">{comp.name}</Typography>
-                    <Chip 
-                      label={comp.component_type} 
-                      color={comp.component_type === 'earning' ? 'success' : comp.component_type === 'deduction' ? 'error' : 'warning'} 
-                      size="small" 
+                    <Chip
+                      label={comp.component_type}
+                      color={comp.component_type === 'earning' ? 'success' : comp.component_type === 'deduction' ? 'error' : 'warning'}
+                      size="small"
                       sx={{ textTransform: 'capitalize' }}
                     />
                   </Stack>
@@ -216,7 +222,7 @@ export default function PayrollSettingsPage() {
                     <Chip label={comp.is_active ? 'Active' : 'Inactive'} size="small" variant="outlined" color={comp.is_active ? 'success' : 'default'} />
                   </Stack>
                 </CardContent>
-                <Box sx={{ p: 1.5, borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+                <Box sx={{ p: 1.5, borderTop: '1px solid #dce5e0', display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
                   <IconButton size="small" onClick={() => handleOpenDialog(comp)}>
                     <EditRoundedIcon fontSize="small" />
                   </IconButton>

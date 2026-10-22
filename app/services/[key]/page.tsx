@@ -1,30 +1,19 @@
 'use client';
 
+import { readServices, saveServices, type LocalService } from '@/lib/servicePreferences';
+
 import React, { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Box, Button, TextField, Typography, Stack, Alert, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import { useAuth } from '@/components/auth/AuthContext';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 
-function readServices(): any[] {
-  try {
-    const raw = window.localStorage.getItem('hrms_services') || '[]';
-    return JSON.parse(raw);
-  } catch {
-    return [];
-  }
-}
-
-function saveServices(list: any[]) {
-  window.localStorage.setItem('hrms_services', JSON.stringify(list));
-}
-
 export default function ServiceEditPage() {
   const router = useRouter();
   const params = useParams();
   const key = params?.key as string;
   const { user } = useAuth();
-  const [service, setService] = useState<any>(null);
+  const [service, setService] = useState<LocalService | null>(null);
   const [label, setLabel] = useState('');
   const [icon, setIcon] = useState('');
   const [error, setError] = useState('');

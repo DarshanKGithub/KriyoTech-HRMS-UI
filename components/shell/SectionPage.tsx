@@ -17,8 +17,8 @@ export function SectionPage({ label, title, description, bullets }: SectionPageP
     <Box className="mx-auto max-w-5xl">
       <Stack spacing={3}>
         <Box>
-          <Chip label={label} sx={{ bgcolor: 'rgba(178, 174, 242, 0.16)', color: '#4f4b9c', fontWeight: 800 }} />
-          <Typography variant="h4" sx={{ mt: 2, fontWeight: 800, letterSpacing: '-0.04em', color: 'text.primary' }}>
+          <Chip label={label} sx={{ bgcolor: 'rgba(23, 99, 79, 0.16)', color: '#17634f', fontWeight: 700 }} />
+          <Typography variant="h4" sx={{ mt: 2, fontWeight: 700, letterSpacing: '-0.04em', color: 'text.primary' }}>
             {title}
           </Typography>
           <Typography sx={{ mt: 1, color: 'text.secondary', lineHeight: 1.8 }}>
@@ -26,12 +26,12 @@ export function SectionPage({ label, title, description, bullets }: SectionPageP
           </Typography>
         </Box>
 
-        <Card sx={{ borderRadius: 5, border: '1px solid #e7e9ef', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
+        <Card sx={{ borderRadius: 5, border: '1px solid #dce5e0', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
           <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
             <Stack spacing={1.5}>
               {bullets.map((bullet) => (
                 <Box key={bullet} sx={{ display: 'flex', gap: 1.2, alignItems: 'flex-start' }}>
-                  <Box sx={{ mt: 0.9, width: 10, height: 10, borderRadius: 999, bgcolor: '#928ddd' }} />
+                  <Box sx={{ mt: 0.9, width: 10, height: 10, borderRadius: 999, bgcolor: '#47876e' }} />
                   <Typography sx={{ color: 'text.primary', lineHeight: 1.8 }}>{bullet}</Typography>
                 </Box>
               ))}

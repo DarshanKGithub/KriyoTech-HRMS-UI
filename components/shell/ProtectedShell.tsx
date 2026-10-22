@@ -1,494 +1,136 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Image from 'next/image';
-import AppBar from '@mui/material/AppBar';
-import Avatar from '@mui/material/Avatar';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import Divider from '@mui/material/Divider';
-import Drawer from '@mui/material/Drawer';
-import IconButton from '@mui/material/IconButton';
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Collapse from '@mui/material/Collapse';
-import Stack from '@mui/material/Stack';
-import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
+import { usePathname, useRouter } from 'next/navigation';
+import type { Route } from 'next';
+import {
+  AppBar, Avatar, Badge, Box, Button, Collapse, Divider, Drawer, IconButton,
+  List, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem,
+  Stack, Toolbar, Tooltip, Typography, useMediaQuery,
+} from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import BusinessCenterRoundedIcon from '@mui/icons-material/BusinessCenterRounded';
-import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
-import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
-import ExpandLess from '@mui/icons-material/ExpandLess';
-import ExpandMore from '@mui/icons-material/ExpandMore';
+import MenuRounded from '@mui/icons-material/MenuRounded';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
-import Tooltip from '@mui/material/Tooltip';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
+import BusinessCenterOutlined from '@mui/icons-material/BusinessCenterOutlined';
+import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
-import { SIDEBAR_ITEMS } from '@/components/shell/sidebarConfig';
-import { iconMap } from '@/components/shell/iconMapping';
+import { navigation, canAccessRoute, routePolicy } from '@/lib/navigation';
+import { apiRequest } from '@/lib/api';
 import { getApiBaseUrl } from '@/lib/apiBase';
+import { brand } from '@/lib/brand';
+import { iconMap } from '@/components/shell/iconMapping';
+import { ErrorState, LoadingState, PermissionDenied } from '@/components/common/States';
 
-const expandedWidth = 300;
-const collapsedWidth = 120;
-const SIDEBAR_EXPANDED_KEY = 'hrms-sidebar-expanded';
+const expandedWidth = 272;
+const compactWidth = 88;
 
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-}
-
-function resolveAvatarUrl(avatarUrl?: string | null) {
-  if (!avatarUrl) return undefined;
-  if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://') || avatarUrl.startsWith('data:')) {
-    return avatarUrl;
-  }
-
-  const base = getApiBaseUrl();
-  return `${base.replace(/\/$/, '')}/${avatarUrl.replace(/^\//, '')}`;
-}
-
-// Helper to check if user has permission for an item
-function canAccessItem(item: any, hasPermission: (perm: string) => boolean, hasEntitlement: (featureKey: string) => boolean, role?: string): boolean {
-  if (item.excludeRoles && role && item.excludeRoles.includes(role)) {
-    return false;
-  }
-
-  if (item.adminOnly) {
-    return hasPermission('manage_settings');
-  }
-
-  if (item.requiredAnyEntitlements && item.requiredAnyEntitlements.length > 0) {
-    if (item.requiredAnyEntitlements.some((key: string) => hasEntitlement(key))) {
-      return true;
-    }
-  }
-
-  // If no permissions required, allow access
-  if (!item.requiredAnyPermissions || item.requiredAnyPermissions.length === 0) {
-    return true;
-  }
-  // Check if user has ANY of the required permissions
-  return item.requiredAnyPermissions.some((perm: string) => hasPermission(perm));
-}
-
-// Helper to get icon component
-function getIconComponent(iconName: string) {
-  return iconMap[iconName] || BusinessCenterRoundedIcon;
-}
-
-export function ProtectedShell({ children }: { children: React.ReactNode }) {
-  const { status, isAuthenticated, user, logout } = useAuth();
-  const { permissions, hasPermission, hasEntitlement } = usePermissions();
+export function ProtectedShell({ children }: { children: ReactNode }) {
+  const auth = useAuth();
+  const access = usePermissions();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up('lg'));
+  const desktop = useMediaQuery(theme.breakpoints.up('lg'));
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [collapsed, setCollapsed] = useState(false);
-  const currentDrawerWidth = isDesktop ? (collapsed ? collapsedWidth : expandedWidth) : expandedWidth;
+  const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
+  const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
+  const width = desktop && collapsed ? compactWidth : expandedWidth;
+  const go = (href: string) => { router.push(href as Route); setMobileOpen(false); };
+  const policy = routePolicy(pathname);
+  const visibleRoutes = useMemo(() => auth.user ? navigation.filter(item => !item.hidden && canAccessRoute(item, auth.user!, access.permissionSet)) : [], [auth.user, access.permissionSet]);
+  const sections = [...new Set(visibleRoutes.map(item => item.section))];
+  const activeHref = policy?.href;
+  const initials = auth.user?.full_name.split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('') ?? '';
+  const avatar = auth.user?.avatar_url;
+  const avatarUrl = avatar ? (avatar.startsWith('http') ? avatar : getApiBaseUrl() + avatar) : undefined;
+  const unread = useQuery({
+    queryKey: ['notifications-unread', auth.user?.id],
+    queryFn: ({ signal }) => apiRequest<{ unread_count: number }>('/notifications/user/me/unread-count', auth.token, { signal }),
+    enabled: auth.isAuthenticated && access.status === 'ready',
+    refetchInterval: 60_000,
+  });
 
   useEffect(() => {
-    if (status === 'ready' && !isAuthenticated) {
-      router.replace('/login');
-    }
-  }, [isAuthenticated, router, status]);
-
+    if (auth.status === 'ready' && !auth.isAuthenticated) router.replace('/login');
+  }, [auth.status, auth.isAuthenticated, router]);
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    try {
-      const storedExpanded = sessionStorage.getItem(SIDEBAR_EXPANDED_KEY);
-      if (storedExpanded) {
-        setExpandedItems(JSON.parse(storedExpanded) as Record<string, boolean>);
-      }
-      const storedCollapsed = sessionStorage.getItem('hrms-sidebar-collapsed');
-      if (storedCollapsed !== null) {
-        setCollapsed(storedCollapsed === 'true');
-      }
-    } catch {
-      // ignore invalid session storage
-    }
+    try { setCollapsed(sessionStorage.getItem('kriyohr:sidebar-collapsed') === 'true'); } catch { /* Optional preference. */ }
   }, []);
-
-  const handleToggleCollapsed = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        sessionStorage.setItem('hrms-sidebar-collapsed', String(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  // Filter sidebar items based on permissions
-  const visibleItems = useMemo(() => {
-    const filterItems = (items: any[]): any[] => {
-      return items
-        .filter((item) => canAccessItem(item, hasPermission, hasEntitlement, user?.role))
-        .map((item) => ({
-          ...item,
-          children: item.children ? filterItems(item.children) : undefined
-        }))
-        .filter((item) => !item.children || item.children.length > 0);
-    };
-    return filterItems(SIDEBAR_ITEMS);
-  }, [hasPermission, user?.role]);
-
-  const activeNav = useMemo(() => {
-    let bestMatch: any = null;
-    let maxLen = -1;
-
-    const walk = (items: any[]) => {
-      for (const item of items) {
-        const itemPath = item.href.split('?')[0];
-        if (pathname === itemPath || pathname?.startsWith(`${itemPath}/`)) {
-          if (itemPath.length > maxLen) {
-            maxLen = itemPath.length;
-            bestMatch = item;
-          }
-        }
-        if (item.children) {
-          walk(item.children);
-        }
-      }
-    };
-    
-    walk(visibleItems);
-    return bestMatch;
-  }, [pathname, visibleItems]);
-
-  const pathExpandedItems = useMemo(() => {
-    const result: Record<string, boolean> = {};
-    if (activeNav) {
-      for (const item of visibleItems) {
-        if (item.children?.some((c: any) => c.href === activeNav.href)) {
-          result[item.href] = true;
-        }
-      }
-    }
-    return result;
-  }, [activeNav, visibleItems]);
-
-  const persistExpandedItems = (next: Record<string, boolean>) => {
-    try {
-      sessionStorage.setItem(SIDEBAR_EXPANDED_KEY, JSON.stringify(next));
-    } catch {
-      // ignore quota errors
-    }
-  };
-
-  const isDashboardRoute = pathname?.startsWith('/dashboard') ?? false;
-
-  if (status === 'loading' || !isAuthenticated || !user) {
-    return (
-      <Box className="flex min-h-screen items-center justify-center px-6" sx={{ bgcolor: 'background.default' }}>
-        <Stack spacing={2} alignItems="center">
-          <Box className="h-14 w-14 animate-pulse rounded-2xl bg-[rgba(124,58,237,0.15)]" />
-          <Typography sx={{ color: 'text.secondary', fontWeight: 700 }}>Loading secure workspace...</Typography>
-        </Stack>
-      </Box>
-    );
+  function toggleSidebar() {
+    setCollapsed(value => { try { sessionStorage.setItem('kriyohr:sidebar-collapsed', String(!value)); } catch { /* Optional preference. */ } return !value; });
   }
 
-  const renderNavItem = (item: any, depth = 0): React.ReactNode => {
-    const Icon = getIconComponent(item.icon);
-    const hasChildren = Array.isArray(item.children) && item.children.length > 0;
-    
-    const selfActive = activeNav?.href === item.href;
-    const childActive = hasChildren && item.children.some((c: any) => c.href === activeNav?.href);
-    const active = selfActive || childActive;
-    
-    const isExpanded =
-      item.href in expandedItems ? expandedItems[item.href] : (pathExpandedItems[item.href] ?? false);
+  if (auth.status === 'loading' || !auth.user) return <Box sx={{ p: 4 }}><LoadingState label="Verifying your session" /></Box>;
 
-    if (!hasChildren) {
-      return (
-        <ListItemButton
-          key={item.href}
-          selected={active}
-          onClick={() => void router.push(item.href as never)}
-          sx={{
-            mb: 0.8,
-            borderRadius: 3,
-            color: active ? 'text.primary' : 'text.secondary',
-            flexDirection: collapsed ? 'column' : 'row',
-            minHeight: collapsed ? 56 : 44,
-            py: collapsed ? 0.6 : 0.8,
-            '&.Mui-selected': {
-              bgcolor: 'rgba(124, 58, 237, 0.12)',
-              color: 'text.primary'
-            },
-            '&.Mui-selected:hover': {
-              bgcolor: 'rgba(124, 58, 237, 0.16)'
-            }
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: collapsed ? 24 : 40, color: active ? '#7C3AED' : 'text.secondary', justifyContent: 'center', mb: collapsed ? 0.3 : 0 }}>
-            <Icon fontSize="small" />
-          </ListItemIcon>
-          {!collapsed ? (
-            <ListItemText
-              primary={item.label}
-              primaryTypographyProps={{ fontWeight: active ? 800 : 600 }}
-            />
-          ) : (
-            <Typography sx={{ fontSize: 10, color: active ? 'text.primary' : 'text.secondary', textAlign: 'center', lineHeight: 1.1 }}>
-              {item.label}
-            </Typography>
-          )}
-        </ListItemButton>
-      );
-    }
-
-    // Render parent with collapse for children
-    return (
-      <Box key={item.href}>
-        <ListItemButton
-          onClick={() => {
-            setExpandedItems((prev) => {
-              const next = { ...prev, [item.href]: !isExpanded };
-              persistExpandedItems(next);
-              return next;
-            });
-          }}
-          sx={{
-            mb: 0.8,
-            borderRadius: 3,
-            color: active ? '#1f2340' : '#5b5f7a',
-            flexDirection: collapsed ? 'column' : 'row',
-            minHeight: collapsed ? 56 : 44,
-            py: collapsed ? 0.6 : 0.8,
-            '&.Mui-selected': {
-              bgcolor: 'rgba(124, 58, 237, 0.12)',
-              color: 'text.primary'
-            }
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: collapsed ? 24 : 40, color: active ? '#7C3AED' : 'text.secondary', justifyContent: 'center', mb: collapsed ? 0.3 : 0 }}>
-            <Icon fontSize="small" />
-          </ListItemIcon>
-          {!collapsed && (
-            <>
-              <ListItemText primary={item.label} primaryTypographyProps={{ fontWeight: active ? 800 : 600 }} />
-              {isExpanded ? <ExpandLess /> : <ExpandMore />}
-            </>
-          )}
-        </ListItemButton>
-
-        <Collapse in={isExpanded} timeout="auto" unmountOnExit>
-          <List component="div" disablePadding>
-            {item.children.map((child: any) => {
-              const ChildIcon = getIconComponent(child.icon);
-              const childActive = activeNav?.href === child.href;
-
-              return (
-                <ListItemButton
-                  key={child.href}
-                  sx={{ pl: 6, mb: 0.6, borderRadius: 2 }}
-                  selected={childActive}
-                  onClick={() => void router.push(child.href as never)}
-                >
-                  <ListItemIcon sx={{ minWidth: 36, color: childActive ? '#7C3AED' : 'text.secondary', justifyContent: 'center' }}>
-                    <ChildIcon fontSize="small" />
-                  </ListItemIcon>
-                  {!collapsed && (
-                    <ListItemText primary={child.label} primaryTypographyProps={{ fontWeight: childActive ? 800 : 600 }} />
-                  )}
-                </ListItemButton>
-              );
-            })}
-          </List>
+  const sidebar = <Box component="nav" aria-label="Main navigation" sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: brand.colors.forest, color: '#e7eee4' }}>
+    <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minHeight: 84, px: collapsed && desktop ? 1.5 : 2.5 }}>
+      <Box sx={{ bgcolor: '#f4f3ed', borderRadius: 3, p: .5, display: 'flex' }}><Image src="/kriyohr-mark.svg" alt="" width={34} height={34} priority /></Box>
+      {(!collapsed || !desktop) && <Box><Typography sx={{ fontSize: 22, fontWeight: 700, letterSpacing: '-.05em' }}>{brand.name}<span style={{ color: brand.colors.lime }}>.</span></Typography><Typography sx={{ fontSize: 10, color: '#b3c8b9' }}>by {brand.company}</Typography></Box>}
+    </Stack>
+    <Divider sx={{ borderColor: 'rgba(255,255,255,.1)', mx: 2 }} />
+    {(!collapsed || !desktop) && <Box sx={{ mx: 2, my: 2, p: 1.5, bgcolor: 'rgba(255,255,255,.06)', borderRadius: 3, border: '1px solid rgba(255,255,255,.08)' }}><Typography sx={{ fontSize: 10, color: '#b3c8b9', letterSpacing: '.08em', textTransform: 'uppercase' }}>{auth.user.role === 'Super Admin' ? 'Platform workspace' : auth.user.tenant?.name || 'Organization workspace'}</Typography></Box>}
+    <List sx={{ flex: 1, overflowY: 'auto', px: 1.5, py: 1, scrollbarWidth: 'thin', scrollbarColor: '#456454 transparent' }} disablePadding>
+      {sections.map(section => <Box key={section} sx={{ mb: 1.5 }}>
+        {(!collapsed || !desktop) && <ListItemButton onClick={() => setClosedGroups(previous => ({ ...previous, [section]: !previous[section] }))} aria-expanded={!closedGroups[section]} sx={{ borderRadius: 1, minHeight: 36, px: 1.25 }}>
+          <ListItemText primary={section} primaryTypographyProps={{ fontSize: 9, fontWeight: 700, letterSpacing: 1.2, color: '#a1bca8', textTransform: 'uppercase' }} />
+          {closedGroups[section] ? <ExpandMore fontSize="small" /> : <ExpandLess fontSize="small" />}
+        </ListItemButton>}
+        <Collapse in={collapsed && desktop || !closedGroups[section]} timeout="auto">
+          {visibleRoutes.filter(item => item.section === section).map(item => {
+            const Icon = iconMap[item.icon] ?? BusinessCenterOutlined;
+            const selected = item.href === activeHref;
+            return <Tooltip key={item.href} title={collapsed && desktop ? item.label : ''} placement="right">
+              <ListItemButton selected={selected} onClick={() => go(item.href)} aria-label={item.label} aria-current={selected ? 'page' : undefined} sx={{ my: 0.25, minHeight: 43, borderRadius: 2.5, px: 1.5, color: selected ? '#20382f' : '#d1dfd2', '&:hover': { bgcolor: 'rgba(255,255,255,.08)' }, '&.Mui-selected': { bgcolor: brand.colors.lime, '&:hover': { bgcolor: '#e0f3b0' } }, '&.Mui-focusVisible': { outline: '2px solid #d4ed91', outlineOffset: -2 } }}>
+                <ListItemIcon sx={{ minWidth: collapsed && desktop ? 0 : 34, color: 'inherit' }}><Icon sx={{ fontSize: 20 }} /></ListItemIcon>
+                {(!collapsed || !desktop) && <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: 13, fontWeight: selected ? 600 : 400 }} />}
+              </ListItemButton>
+            </Tooltip>;
+          })}
         </Collapse>
-      </Box>
-    );
-  };
+      </Box>)}
+    </List>
+    <Divider sx={{ borderColor: 'rgba(255,255,255,.1)', mx: 2 }} />
+    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ minHeight: 56, px: 2 }}>
+      {(!collapsed || !desktop) && <Typography sx={{ fontSize: 10, color: '#b3c8b9', letterSpacing: '.04em' }}>MADE FOR PEOPLE</Typography>}
+      {desktop && <Tooltip title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><IconButton sx={{ color: '#d4ed91' }} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleSidebar}>{collapsed ? <ChevronRight /> : <ChevronLeft />}</IconButton></Tooltip>}
+    </Stack>
+  </Box>;
 
-  const sidebarContent = (
-    <Box
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        bgcolor: 'background.paper'
-      }}
-    >
-      <Box sx={{ px: 2.25, py: 2, position: 'relative', flexShrink: 0 }}>
-        <Stack direction="row" alignItems="center" spacing={1.4}>
-          <Box
-            sx={{
-              width: 44,
-              height: 44,
-              borderRadius: 3,
-              display: 'grid',
-              placeItems: 'center',
-              bgcolor: '#fff',
-              overflow: 'hidden',
-              boxShadow: '0 12px 24px rgba(146, 141, 221, 0.18)',
-              border: '1px solid rgba(231, 233, 239, 0.9)'
-            }}
-          >
-            <Image src="/logo.png" alt="GreaterHR logo" width={44} height={44} style={{ objectFit: 'cover' }} priority />
-          </Box>
-          <Box sx={{ display: collapsed ? 'none' : 'block', minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 800, letterSpacing: '-0.03em', color: 'text.primary' }}>UpsatirsHR</Typography>
-            <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>{user.role} workspace</Typography>
-          </Box>
-
-          <Box sx={{ ml: 'auto', display: { xs: 'none', lg: 'block' } }}>
-            <Tooltip title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-              <IconButton size="small" onClick={handleToggleCollapsed} sx={{ color: 'text.primary' }}>
-                {collapsed ? <ChevronRight /> : <ChevronLeft />}
-              </IconButton>
-            </Tooltip>
-          </Box>
-        </Stack>
-      </Box>
-
-      <Divider sx={{ borderColor: 'divider', flexShrink: 0 }} />
-
-      <List
-        sx={{
-          px: collapsed ? 1 : 1.75,
-          py: 1.25,
-          flex: 1,
-          overflowY: 'auto',
-          overflowX: 'hidden',
-          scrollbarWidth: 'none',
-          scrollbarColor: 'transparent transparent',
-          msOverflowStyle: 'none',
-          '&::-webkit-scrollbar': {
-            display: 'none',
-          }
-        }}
-      >
-        {visibleItems.map((item) => renderNavItem(item))}
-      </List>
-    </Box>
-  );
-
-  return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <AppBar
-        position="fixed"
-        elevation={0}
-        sx={{
-          ml: { lg: `${currentDrawerWidth}px` },
-          width: { lg: `calc(100% - ${currentDrawerWidth}px)` },
-          bgcolor: 'rgba(255, 255, 255, 0.82)',
-          backdropFilter: 'blur(18px)',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          color: 'text.primary',
-          transition: theme.transitions.create(['margin-left', 'width'], {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.shorter,
-          })
-        }}
-      >
-        <Toolbar sx={{ minHeight: 84, px: { xs: 2, sm: 3, lg: 4 } }}>
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flex: 1 }}>
-            {!isDesktop ? (
-              <IconButton edge="start" onClick={() => setMobileOpen((value) => !value)} sx={{ color: 'text.primary' }}>
-                <MenuRoundedIcon />
-              </IconButton>
-            ) : null}
-            <Box>
-              <Typography sx={{ fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase', color: '#7C3AED', fontWeight: 800 }}>
-                Secure GreaterHR Platform
-              </Typography>
-              <Typography sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
-                {activeNav ? activeNav.label : 'Dashboard'}
-              </Typography>
-            </Box>
-          </Stack>
-
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Chip label={user.role} sx={{ bgcolor: 'rgba(124, 58, 237, 0.18)', color: '#6d28d9', fontWeight: 800 }} />
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ pl: 0.5 }}>
-              <Avatar
-                sx={{ bgcolor: '#7C3AED', width: 42, height: 42 }}
-                src={resolveAvatarUrl(user.avatar_url)}
-              >
-                {getInitials(user.full_name)}
-              </Avatar>
-              <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-                <Typography sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.1 }}>{user.full_name}</Typography>
-                <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>{user.email}</Typography>
-              </Box>
-            </Stack>
-            <Button
-              variant="outlined"
-              onClick={() => {
-                logout();
-                router.replace('/login');
-              }}
-              startIcon={<LogoutRoundedIcon />}
-              sx={{ borderColor: 'divider', color: 'text.primary' }}
-            >
-              Logout
-            </Button>
-          </Stack>
-        </Toolbar>
-      </AppBar>
-
-      <Drawer
-        variant={isDesktop ? 'permanent' : 'temporary'}
-        open={isDesktop || mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        ModalProps={{ keepMounted: true }}
-        sx={{
-          width: currentDrawerWidth,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': {
-            width: currentDrawerWidth,
-            boxSizing: 'border-box',
-            borderRight: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'transparent',
-            overflowX: 'hidden',
-            overflowY: 'hidden',
-            ...(isDesktop
-              ? {
-                  top: '0px',
-                  height: '100vh',
-                }
-              : {})
-          }
-        }}
-      >
-        {sidebarContent}
-      </Drawer>
-
-      <Box
-        component="main"
-        sx={{
-          ml: { lg: `${currentDrawerWidth}px` },
-          width: { lg: `calc(100% - ${currentDrawerWidth}px)` },
-          pt: '84px',
-          px: isDashboardRoute ? { xs: 1, sm: 1.5, lg: 2 } : { xs: 2, sm: 3, lg: 4 },
-          pb: 4,
-          transition: theme.transitions.create('margin-left', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.shorter,
-          })
-        }}
-      >
-        {children}
+  return <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box component="a" href="#main-content" sx={{ position: 'fixed', top: -100, left: 16, zIndex: 1500, p: 1.5, bgcolor: 'background.paper', '&:focus': { top: 8 } }}>Skip to main content</Box>
+    <Drawer variant={desktop ? 'permanent' : 'temporary'} open={desktop || mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }} sx={{ width: desktop ? width : 0, '& .MuiDrawer-paper': { width: (desktop ? width : expandedWidth) - 24, m: '12px', height: 'calc(100% - 24px)', border: 0, borderRadius: '22px', bgcolor: brand.colors.forest, overflowX: 'hidden' } }}>{sidebar}</Drawer>
+    <AppBar position="fixed" color="inherit" elevation={0} sx={{ top: 16, right: { xs: 16, lg: 24 }, ml: { lg: `${width + 24}px` }, width: { xs: 'calc(100% - 32px)', lg: `calc(100% - ${width + 48}px)` }, bgcolor: 'transparent' }}>
+      <Toolbar sx={{ minHeight: '60px !important', gap: 1.5, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 4, boxShadow: '0 3px 16px -12px #20382f30' }}>
+        {!desktop && <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><MenuRounded /></IconButton>}
+        <Box sx={{ flex: 1, minWidth: 0 }}><Typography variant="body2" fontWeight={600} noWrap>{policy?.label ?? 'Workspace'}</Typography><Typography variant="caption" color="text.secondary" noWrap>{auth.user.tenant?.name || (auth.user.role === 'Super Admin' ? 'Platform administration' : brand.tagline)}</Typography></Box>
+        <Tooltip title={unread.isError ? 'Notifications unavailable' : 'Notifications'}><IconButton aria-label={`Notifications${unread.data?.unread_count ? ', unread notifications' : ''}`} onClick={() => go('/notifications')}><Badge badgeContent={unread.data?.unread_count ?? 0} color="error" max={99}><NotificationsOutlined /></Badge></IconButton></Tooltip>
+        <Divider orientation="vertical" flexItem sx={{ my: 2 }} />
+        <Button color="inherit" onClick={event => setProfileAnchor(event.currentTarget)} aria-haspopup="menu" aria-expanded={Boolean(profileAnchor)} aria-label="Open account menu" sx={{ gap: 1, px: 0.5, minWidth: 0 }}>
+          <Avatar src={avatarUrl} sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: 13 }}>{initials}</Avatar>
+          <Box sx={{ textAlign: 'left', display: { xs: 'none', md: 'block' } }}><Typography variant="body2" fontWeight={600}>{auth.user.full_name}</Typography><Typography variant="caption" color="text.secondary">{auth.user.role}</Typography></Box>
+        </Button>
+        <Menu anchorEl={profileAnchor} open={Boolean(profileAnchor)} onClose={() => setProfileAnchor(null)}>
+          <MenuItem onClick={() => { setProfileAnchor(null); go('/settings'); }}>Account settings</MenuItem>
+          <MenuItem onClick={() => { setProfileAnchor(null); auth.logout(); router.replace('/login'); }}><ListItemIcon><LogoutOutlined fontSize="small" /></ListItemIcon>Sign out</MenuItem>
+        </Menu>
+      </Toolbar>
+    </AppBar>
+    <Box component="main" id="main-content" tabIndex={-1} sx={{ ml: { lg: `${width}px` }, pt: '96px', minWidth: 0, width: { lg: `calc(100% - ${width}px)` } }}>
+      <Box className="workspace-content" sx={{ px: { xs: 2, sm: 3, xl: 4 }, pb: 3, maxWidth: 1560, mx: 'auto', minWidth: 0 }}>
+        {access.status === 'loading' || access.status === 'idle' ? <LoadingState label="Loading workspace permissions" /> :
+          access.status === 'error' ? <ErrorState error={access.error} onRetry={() => void access.refetch()} /> :
+          policy && canAccessRoute(policy, auth.user, access.permissionSet) ? children :
+          <PermissionDenied description={policy?.entitlement && !access.hasEntitlement(policy.entitlement) ? 'This module is not enabled for your organization. Contact your administrator to review the subscription.' : undefined} />}
+        <Stack direction="row" justifyContent="space-between" sx={{ mt: 5, pt: 2, borderTop: '1px solid', borderColor: 'divider', color: 'text.secondary' }}><Typography variant="caption">KriyoHR · A better day at work</Typography><Typography variant="caption">KriyoTech Labs</Typography></Stack>
       </Box>
     </Box>
-  );
+  </Box>;
 }

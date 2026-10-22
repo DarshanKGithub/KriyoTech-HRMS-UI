@@ -1,0 +1,202 @@
+# Workspace change inventory
+
+Includes the earlier Django migration and KriyoTech branding work carried into
+this implementation. No commit was created. Generated caches are excluded.
+
+## UI
+
+```text
+ M .gitignore
+ M README.md
+ M app/admin/audit-logs/page.tsx
+ M app/admin/clients/page.tsx
+ M app/admin/packages/page.tsx
+ M app/admin/subscriptions/page.tsx
+ M app/announcements/page.tsx
+ M app/attendance/biometrics/page.tsx
+ M app/attendance/comp-off/page.tsx
+ M app/attendance/info/page.tsx
+ M app/attendance/overtime/page.tsx
+ M app/attendance/page.tsx
+ M app/attendance/rosters/page.tsx
+ M app/attendance/shifts/page.tsx
+ M app/attendance/timesheets/page.tsx
+ M app/dashboard/page.tsx
+ M app/documents/page.tsx
+ M app/employees/[id]/page.tsx
+ M app/employees/create/page.tsx
+ M app/employees/page.tsx
+ M app/engage/page.tsx
+ M app/forgot-password/page.tsx
+ M app/gate-pass/page.tsx
+ M app/globals.css
+ M app/grievance/page.tsx
+ M app/helpdesk/page.tsx
+ M app/layout.tsx
+ M app/leaves/balances/page.tsx
+ M app/leaves/calendar/page.tsx
+ M app/leaves/holidays/page.tsx
+ M app/leaves/page.tsx
+ M app/lifecycle/page.tsx
+ M app/login/page.tsx
+ M app/my-worklife/page.tsx
+ M app/notifications/page.tsx
+ M app/org-chart/page.tsx
+ M app/org/departments/page.tsx
+ M app/org/designations/page.tsx
+ M app/organization/hierarchy/page.tsx
+ M app/payroll/financials/page.tsx
+ M app/payroll/it-declaration/page.tsx
+ M app/payroll/it-statement/page.tsx
+ M app/payroll/loans/page.tsx
+ M app/payroll/page.tsx
+ M app/payroll/payslips/page.tsx
+ M app/payroll/poi/page.tsx
+ M app/payroll/reimbursement/page.tsx
+ M app/payroll/revision/page.tsx
+ M app/payroll/settings/page.tsx
+ M app/payroll/ytd/page.tsx
+ M app/performance/page.tsx
+ M app/performance/training/page.tsx
+ M app/recruitment/page.tsx
+ M app/services/[key]/page.tsx
+ M app/services/new/page.tsx
+ M app/services/page.tsx
+ M app/settings/notifications/page.tsx
+ M app/settings/page.tsx
+ M app/settings/subscription/page.tsx
+ M app/todo/page.tsx
+ M app/workflow/page.tsx
+ M components/ThemeRegistry.tsx
+ M components/auth/AuthContext.tsx
+ M components/auth/AuthShell.tsx
+ M components/auth/LoginForm.tsx
+ M components/auth/useEmployeeId.ts
+ M components/auth/usePermissions.ts
+ D components/dashboard/ActivitiesSection.tsx
+ D components/dashboard/CalendarSection.tsx
+ D components/dashboard/DashboardContext.tsx
+ D components/dashboard/DashboardNavigation.tsx
+ D components/dashboard/DelegationSection.tsx
+ D components/dashboard/OverviewSection.tsx
+ M components/leaves/HolidayCalendar.tsx
+ M components/navigation/Breadcrumbs.tsx
+ M components/providers/ReactQueryProvider.tsx
+ M components/providers/ToastProvider.tsx
+ M components/shell/ProtectedShell.tsx
+ M components/shell/SaaSShell.tsx
+ M components/shell/SectionPage.tsx
+ M components/shell/iconMapping.ts
+ M lib/apiBase.ts
+ M next-env.d.ts
+ M next.config.mjs
+ M package-lock.json
+ M package.json
+ M tailwind.config.ts
+ M tsconfig.json
+?? .env.example
+?? app/error.tsx
+?? app/loading.tsx
+?? app/org/layout.tsx
+?? components/common/ConfirmDialog.tsx
+?? components/common/MetricCard.tsx
+?? components/common/PageHeader.tsx
+?? components/common/States.tsx
+?? components/common/StatusChip.tsx
+?? components/common/UnavailableFeature.tsx
+?? docs/CHANGED_FILES.md
+?? docs/IMPLEMENTATION_REVIEW.md
+?? docs/PRODUCT_AUDIT.md
+?? e2e/enterprise.spec.ts
+?? features/dashboard/RoleDashboard.tsx
+?? features/employees/DocumentManager.tsx
+?? features/employees/EmployeeProfile.tsx
+?? hooks/useUnsavedChanges.ts
+?? lib/api.ts
+?? lib/brand.ts
+?? lib/entitlements.ts
+?? lib/feedback.ts
+?? lib/navigation.ts
+?? lib/payments.ts
+?? lib/servicePreferences.ts
+?? playwright.enterprise.config.ts
+?? public/kriyohr-mark.svg
+?? types/api.generated.ts
+```
+
+## Server
+
+```text
+ M .gitignore
+ M README.md
+ M README_MIGRATIONS.md
+ M app/api/routes/admin.py
+ M app/api/routes/advanced_attendance.py
+ M app/api/routes/attendance.py
+ M app/api/routes/auth.py
+ M app/api/routes/billing.py
+ M app/api/routes/dashboard.py
+ M app/api/routes/documents.py
+ M app/api/routes/employees.py
+ M app/api/routes/engagement.py
+ M app/api/routes/financials.py
+ M app/api/routes/leave.py
+ M app/api/routes/lifecycle.py
+ M app/api/routes/notifications.py
+ M app/api/routes/org.py
+ M app/api/routes/payroll.py
+ M app/api/routes/performance.py
+ M app/api/routes/recruitment.py
+ M app/api/routes/tenants.py
+ M app/api/routes/todo.py
+ M app/api/routes/webhooks.py
+ M app/api/routes/workflow.py
+ M app/core/exceptions.py
+ M app/core/rbac.py
+ M app/main.py
+ M app/services/advanced_attendance_service.py
+ M app/services/attendance_service.py
+ M app/services/audit_service.py
+ M app/services/auth_service.py
+ M app/services/employee_service.py
+ M app/services/engagement_service.py
+ M app/services/leave_service.py
+ M app/services/lifecycle_service.py
+ M app/services/org_service.py
+ M app/services/payroll_service.py
+ M app/services/recruitment_service.py
+ M app/services/shift_service.py
+ M main.py
+ M requirements.txt
+ M tests/test_advanced_attendance_service.py
+ M tests/test_dashboard_api.py
+ M tests/test_edge_cases.py
+ M tests/test_employee_service.py
+ M tests/test_financials_api.py
+ M tests/test_lifecycle_api.py
+ M tests/test_recruitment_api.py
+?? .env.example
+?? DJANGO_MIGRATION.md
+?? app/apps.py
+?? app/http.py
+?? app/management/__init__.py
+?? app/management/commands/__init__.py
+?? app/management/commands/create_superadmin.py
+?? app/management/commands/init_hrms.py
+?? app/management/commands/run_scheduler.py
+?? app/middleware.py
+?? app/services/document_service.py
+?? app/services/workspace_service.py
+?? app/testing.py
+?? config/__init__.py
+?? config/asgi.py
+?? config/settings.py
+?? config/urls.py
+?? config/wsgi.py
+?? manage.py
+?? pytest.ini
+?? requirements-dev.txt
+?? tests/test_django_api.py
+?? tests/test_enterprise_boundaries.py
+?? tools/generate_ui_types.py
+```

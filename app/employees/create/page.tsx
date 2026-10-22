@@ -1,292 +1,101 @@
-"use client";
+'use client';
 
-import { useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Container,
-  TextField,
-  Typography,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Stack,
-  Snackbar,
-  Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormHelperText,
-  CircularProgress,
-} from '@mui/material';
-import SaveRoundedIcon from '@mui/icons-material/SaveRounded';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import type { Route } from 'next';
+import { Alert, Autocomplete, Box, Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
-import { useRouter } from 'next/navigation';
-import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import { API_BASE_URL } from '@/lib/apiBase';
+import { PageHeader } from '@/components/common/PageHeader';
+import { ErrorState, LoadingState, PermissionDenied } from '@/components/common/States';
+import { useToast } from '@/components/providers/ToastProvider';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { apiRequest } from '@/lib/api';
+import { confirmAction } from '@/lib/feedback';
 
 type Option = { id: string; name: string };
+type Employee = { id: string; full_name: string };
+const schema = z.object({
+  full_name: z.string().trim().min(2, 'Enter at least 2 characters.').max(120),
+  email: z.email('Enter a valid work email.'),
+  password: z.string().min(8, 'Use at least 8 characters.').max(128),
+  role: z.enum(['Employee', 'Worker', 'Manager']),
+  phone: z.string().max(30), joining_date: z.string(),
+  department_id: z.string(), designation_id: z.string(), manager_id: z.string().nullable(),
+});
+type Values = z.infer<typeof schema>;
+const defaults: Values = { full_name: '', email: '', password: '', role: 'Employee', phone: '', joining_date: '', department_id: '', designation_id: '', manager_id: null };
 
 export default function CreateEmployeePage() {
-  const auth = useAuth();
-  const { hasPermission } = usePermissions();
+  const { token, user } = useAuth();
+  const permissions = usePermissions();
   const router = useRouter();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('Employee');
-  const [departmentId, setDepartmentId] = useState<string | ''>('');
-  const [designationId, setDesignationId] = useState<string | ''>('');
-  const [managerId, setManagerId] = useState<string | ''>('');
-  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
-  const [toastSeverity, setToastSeverity] = useState<'success' | 'error'>('success');
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [departments, setDepartments] = useState<Option[]>([]);
-  const [designations, setDesignations] = useState<Option[]>([]);
-  const [employees, setEmployees] = useState<any[]>([]);
-
-  // Check permissions
-  if (auth.status === 'ready' && !hasPermission('create_employee')) {
-    return (
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Breadcrumbs />
-        <Card>
-          <CardContent>
-            <Typography color="error">
-              You do not have permission to create employees.
-            </Typography>
-          </CardContent>
-        </Card>
-      </Container>
-    );
-  }
-
-  // Fetch lookups
-  if (departments.length === 0 && auth.token) {
-    (async () => {
-      try {
-        const headers: Record<string, string> = { Authorization: `Bearer ${auth.token}` };
-        const [dres, rres, eres] = await Promise.all([
-          fetch(`${API_BASE_URL}/org/departments`, { headers }),
-          fetch(`${API_BASE_URL}/org/designations`, { headers }),
-          fetch(`${API_BASE_URL}/employees/?page=1&size=1000`, { headers }),
-        ]);
-        if (dres.ok) setDepartments(await dres.json());
-        if (rres.ok) setDesignations(await rres.json());
-        if (eres.ok) {
-          const body = await eres.json();
-          setEmployees(body.items || []);
-        }
-      } catch (e) {
-        // ignore
-      }
-    })();
-  }
-
-  function validateForm() {
-    const e: { name?: string; email?: string; password?: string } = {};
-    if (!name || name.trim().length < 2) e.name = 'Full name is required (min 2 chars)';
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email)) e.email = 'Enter a valid email address';
-    if (!password || password.length < 6) {
-      e.password = 'Login password is required (min 6 characters)';
-    }
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const isFormValid =
-    !!name &&
-    name.trim().length >= 2 &&
-    !!email &&
-    emailRegex.test(email) &&
-    password.length >= 6;
-
-  async function handleCreate() {
-    if (!validateForm()) return;
-    if (!auth.token) return;
-
-    const payload: Record<string, unknown> = {
-      full_name: name,
-      email,
-      password,
-      role,
-      department_id: departmentId || null,
-      designation_id: designationId || null,
-      manager_id: managerId || null,
-    };
-
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (auth.token) headers.Authorization = `Bearer ${auth.token}`;
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/employees/`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        setToastMsg('Employee created successfully!');
-        setToastSeverity('success');
-        setToastOpen(true);
-        setTimeout(() => {
-          router.push('/employees');
-        }, 1500);
-      } else {
-        const body = await res.json().catch(() => ({}));
-        setToastMsg((body && body.detail) || `Request failed (${res.status})`);
-        setToastSeverity('error');
-        setToastOpen(true);
-      }
-    } catch (err: any) {
-      setToastMsg(err?.message || 'Network error');
-      setToastSeverity('error');
-      setToastOpen(true);
-    }
-  }
-
-  async function handleSaveConfirmed() {
-    setSaving(true);
-    setConfirmOpen(false);
-    try {
-      await handleCreate();
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
-      <Breadcrumbs />
-      <Card>
-        <CardHeader 
-          title="Create New Employee" 
-          subheader="Create employee profile and login account"
-        />
-        <CardContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
-              Creates an employee profile and login account. The new hire signs in with the email and password below.
-            </Typography>
-
-            <TextField 
-              label="Full name" 
-              value={name} 
-              onChange={(e) => setName(e.target.value)} 
-              fullWidth 
-              error={!!errors.name} 
-              helperText={errors.name} 
-            />
-            
-            <TextField 
-              label="Work email (login)" 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              fullWidth 
-              error={!!errors.email} 
-              helperText={errors.email} 
-            />
-
-            <TextField
-              label="Login password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              fullWidth
-              error={!!errors.password}
-              helperText={errors.password || 'Minimum 6 characters — share securely with the employee'}
-            />
-
-            <FormControl fullWidth>
-              <InputLabel id="role-label">Login role</InputLabel>
-              <Select labelId="role-label" label="Login role" value={role} onChange={(e) => setRole(e.target.value)}>
-                <MenuItem value="Employee">Employee</MenuItem>
-                <MenuItem value="Worker">Worker</MenuItem>
-                <MenuItem value="Manager">Manager</MenuItem>
-              </Select>
-              <FormHelperText>Controls which menus and actions they can access after login</FormHelperText>
-            </FormControl>
-
-            <FormControl fullWidth>
-              <InputLabel id="dept-label">Department</InputLabel>
-              <Select labelId="dept-label" label="Department" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
-                <MenuItem value="">—</MenuItem>
-                {departments.map((d) => (
-                  <MenuItem key={d.id} value={d.id}>{d.name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            <FormControl fullWidth>
-              <InputLabel id="des-label">Designation</InputLabel>
-              <Select labelId="des-label" label="Designation" value={designationId} onChange={(e) => setDesignationId(e.target.value)}>
-                <MenuItem value="">—</MenuItem>
-                {designations.map((d) => (
-                  <MenuItem key={d.id} value={d.id}>{d.name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            <FormControl fullWidth>
-              <InputLabel id="manager-label">Manager</InputLabel>
-              <Select labelId="manager-label" label="Manager" value={managerId} onChange={(e) => setManagerId(e.target.value)}>
-                <MenuItem value="">—</MenuItem>
-                {employees.map((emp) => (
-                  <MenuItem key={emp.id} value={emp.id}>{emp.full_name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
-              <Button 
-                variant="contained" 
-                startIcon={<SaveRoundedIcon />}
-                onClick={() => setConfirmOpen(true)}
-                disabled={!isFormValid}
-              >
-                Create Employee
-              </Button>
-              <Button 
-                variant="outlined" 
-                startIcon={<ArrowBackRoundedIcon />}
-                onClick={() => router.push('/employees')}
-              >
-                Back to List
-              </Button>
-            </Stack>
-          </Box>
-        </CardContent>
-      </Card>
-
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <DialogTitle>Confirm create</DialogTitle>
-        <DialogContent>
-          <Typography>Are you sure you want to create this employee?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
-          <Button onClick={handleSaveConfirmed} disabled={saving}>
-            {saving ? <CircularProgress size={18} /> : 'Confirm'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Snackbar open={toastOpen} autoHideDuration={6000} onClose={() => setToastOpen(false)}>
-        <Alert onClose={() => setToastOpen(false)} severity={toastSeverity}>
-          {toastMsg}
-        </Alert>
-      </Snackbar>
-    </Container>
-  );
+  const cache = useQueryClient();
+  const { showToast } = useToast();
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: defaults, mode: 'onBlur' });
+  const [managerSearch, setManagerSearch] = useState('');
+  const [search, setSearch] = useState('');
+  const [manager, setManager] = useState<Employee | null>(null);
+  useEffect(() => { const timer = window.setTimeout(() => setSearch(managerSearch), 350); return () => window.clearTimeout(timer); }, [managerSearch]);
+  const enabled = Boolean(token && permissions.status === 'ready' && permissions.hasPermission('create_employee'));
+  const lookups = useQuery({ queryKey: ['employee-create-lookups', user?.tenant_id], enabled, queryFn: async ({ signal }) => {
+    const [departments, designations] = await Promise.all([
+      apiRequest<Option[]>('/org/departments', token, { signal }),
+      apiRequest<Option[]>('/org/designations', token, { signal }),
+    ]);
+    return { departments, designations };
+  } });
+  const managers = useQuery({ queryKey: ['employee-create-managers', user?.tenant_id, search], enabled, queryFn: ({ signal }) => apiRequest<{ items: Employee[] }>(`/employees/?page=1&size=30&q=${encodeURIComponent(search)}&is_active=true`, token, { signal }) });
+  const create = useMutation({ mutationFn: (values: Values) => apiRequest<Employee>('/employees/', token, { method: 'POST', body: JSON.stringify({ ...values, email: values.email.trim(), phone: values.phone || null, joining_date: values.joining_date || null, department_id: values.department_id || null, designation_id: values.designation_id || null }) }), onSuccess: employee => {
+    form.reset(defaults);
+    void cache.invalidateQueries({ queryKey: ['employees'] });
+    void cache.invalidateQueries({ queryKey: ['workspace-dashboard'] });
+    showToast('Employee profile and login account created.', 'success');
+    router.push(`/employees/${employee.id}` as Route);
+  } });
+  useUnsavedChanges(form.formState.isDirty && !create.isSuccess);
+  async function cancel() { if (!form.formState.isDirty || await confirmAction('Discard the employee details you entered?')) router.push('/employees'); }
+  async function submit(values: Values) { if (create.isPending) return; if (await confirmAction(`Create a profile and ${values.role} login account for ${values.full_name}?`)) create.mutate(values); }
+  if (permissions.status === 'loading') return <LoadingState label="Checking employee access" />;
+  if (permissions.status === 'error') return <ErrorState error={permissions.error} onRetry={() => void permissions.refetch()} />;
+  if (!permissions.hasPermission('create_employee')) return <PermissionDenied />;
+  return <Box sx={{ maxWidth: 960, mx: 'auto' }}>
+    <PageHeader title="Create employee" description="Create an employee profile and a linked login account for your organization." />
+    <Card><CardContent>
+      <Box component="form" noValidate onSubmit={form.handleSubmit(submit)}>
+        <Stack spacing={3}>
+          {create.isError && <ErrorState error={create.error} />}
+          <Alert severity="info">Share the initial password securely with the employee. Automated invitation delivery is not available.</Alert>
+          <Typography component="h2" variant="h6">Account details</Typography>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField label="Full name" required fullWidth {...form.register('full_name')} error={!!form.formState.errors.full_name} helperText={form.formState.errors.full_name?.message} autoComplete="name" />
+            <TextField label="Work email" type="email" required fullWidth {...form.register('email')} error={!!form.formState.errors.email} helperText={form.formState.errors.email?.message} autoComplete="email" />
+          </Stack>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField label="Initial password" type="password" required fullWidth autoComplete="new-password" {...form.register('password')} error={!!form.formState.errors.password} helperText={form.formState.errors.password?.message ?? 'Use at least 8 characters.'} />
+            <Controller name="role" control={form.control} render={({ field }) => <TextField {...field} select label="Login role" fullWidth>{['Employee', 'Worker', 'Manager'].map(role => <MenuItem key={role} value={role}>{role}</MenuItem>)}</TextField>} />
+          </Stack>
+          <Typography component="h2" variant="h6">Employment details</Typography>
+          {lookups.isError && <ErrorState error={lookups.error} onRetry={() => void lookups.refetch()} />}
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <Controller name="department_id" control={form.control} render={({ field }) => <TextField {...field} select label="Department" fullWidth disabled={lookups.isPending}><MenuItem value="">Unassigned</MenuItem>{lookups.data?.departments.map(option => <MenuItem key={option.id} value={option.id}>{option.name}</MenuItem>)}</TextField>} />
+            <Controller name="designation_id" control={form.control} render={({ field }) => <TextField {...field} select label="Designation" fullWidth disabled={lookups.isPending}><MenuItem value="">Unassigned</MenuItem>{lookups.data?.designations.map(option => <MenuItem key={option.id} value={option.id}>{option.name}</MenuItem>)}</TextField>} />
+          </Stack>
+          <Autocomplete options={managers.data?.items ?? []} value={manager} filterOptions={items => items} getOptionLabel={item => item.full_name} isOptionEqualToValue={(a, b) => a.id === b.id} loading={managers.isFetching} onInputChange={(_, value, reason) => { if (reason === 'input') setManagerSearch(value); }} onChange={(_, value) => { setManager(value); form.setValue('manager_id', value?.id ?? null, { shouldDirty: true }); }} renderInput={params => <TextField {...params} label="Reporting manager" helperText="Search active employees by name." />} />
+          {managers.isError && <ErrorState error={managers.error} onRetry={() => void managers.refetch()} />}
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField label="Phone" fullWidth autoComplete="tel" {...form.register('phone')} error={!!form.formState.errors.phone} helperText={form.formState.errors.phone?.message} />
+            <Controller name="joining_date" control={form.control} render={({ field }) => <DatePicker label="Joining date" value={field.value ? dayjs(field.value) : null} onChange={value => field.onChange(value?.isValid() ? value.format('YYYY-MM-DD') : '')} slotProps={{ textField: { fullWidth: true } }} />} />
+          </Stack>
+          <Stack direction="row" spacing={2}><Button type="submit" variant="contained" disabled={create.isPending || form.formState.isSubmitting}>{create.isPending ? 'Creating employee…' : 'Create employee'}</Button><Button onClick={() => void cancel()} disabled={create.isPending}>Cancel</Button></Stack>
+        </Stack>
+      </Box>
+    </CardContent></Card>
+  </Box>;
 }

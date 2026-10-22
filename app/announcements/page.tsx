@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState, useEffect } from 'react';
 import {
   Box,
@@ -75,7 +77,7 @@ export default function AnnouncementsPage() {
         const data: PaginatedResponse = await res.json();
         setAnnouncements(data.items);
       }
-    } catch (err) {
+    } catch  {
       setError('Failed to load announcements');
     } finally {
       setLoading(false);
@@ -112,7 +114,7 @@ export default function AnnouncementsPage() {
         const err = await res.json();
         setError(err.detail || 'Failed to create announcement');
       }
-    } catch (err) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -151,7 +153,7 @@ export default function AnnouncementsPage() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setOpenModal(true)}
-            sx={{ bgcolor: '#7C3AED', textTransform: 'none', fontWeight: 600 }}
+            sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 600 }}
           >
             Post Announcement
           </Button>
@@ -162,7 +164,7 @@ export default function AnnouncementsPage() {
       {success && <Alert severity="success" sx={{ mb: 2 }}>{success}</Alert>}
 
       {announcements.length === 0 ? (
-        <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb' }}>
+        <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3' }}>
           <CardContent sx={{ textAlign: 'center', py: 6 }}>
             <CampaignIcon sx={{ fontSize: 48, color: '#d1d5db', mb: 1 }} />
             <Typography sx={{ color: 'text.secondary' }}>
@@ -280,7 +282,7 @@ export default function AnnouncementsPage() {
           <Button
             onClick={handleSubmit}
             variant="contained"
-            sx={{ bgcolor: '#7C3AED', textTransform: 'none' }}
+            sx={{ bgcolor: '#17634f', textTransform: 'none' }}
           >
             Post Announcement
           </Button>

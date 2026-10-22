@@ -1,24 +1,32 @@
 'use client';
 
+import { createRazorpay, type RazorpayOptions, type RazorpayPaymentResponse } from '@/lib/payments';
+
+import type { TenantPublic, PlanPublic, TenantFeaturePublic } from '@/types/api.generated';
+
+import { notify } from '@/lib/feedback';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import React, { useEffect, useState } from 'react';
 import { API_BASE_URL } from '@/lib/apiBase';
 import { useAuth } from '@/components/auth/AuthContext';
 
 export default function SubscriptionsAdminPage() {
   const { token } = useAuth();
-  const [tenants, setTenants] = useState([] as any[]);
-  const [plans, setPlans] = useState([] as any[]);
+  const [tenants, setTenants] = useState<TenantPublic[]>([]);
+  const [plans, setPlans] = useState<PlanPublic[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [newTenantName, setNewTenantName] = useState('');
   const [newTenantDomain, setNewTenantDomain] = useState('');
   const [newPlanName, setNewPlanName] = useState('');
   const [newPlanPrice, setNewPlanPrice] = useState('0');
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<{id:string;full_name:string;email:string;role:string;tenant_id:string|null;tenant?:{name:string}|null}[]>([]);
   const [assigningUser, setAssigningUser] = useState<string | null>(null);
   const [selectedTenantForUser, setSelectedTenantForUser] = useState<string | null>(null);
   const [selectedTenantForFeatures, setSelectedTenantForFeatures] = useState<string | null>(null);
-  const [tenantFeatures, setTenantFeatures] = useState<any[]>([]);
+  const [tenantFeatures, setTenantFeatures] = useState<TenantFeaturePublic[]>([]);
   const [assigningPlanTenant, setAssigningPlanTenant] = useState<string | null>(null);
   const [selectedPlanForTenant, setSelectedPlanForTenant] = useState<string | null>(null);
 
@@ -118,7 +126,7 @@ export default function SubscriptionsAdminPage() {
     }
   }
 
-  async function toggleFeature(tenantId: string, feature?: any) {
+  async function toggleFeature(tenantId: string, feature?: TenantFeaturePublic) {
     if (!token) return;
     try {
       if (!feature) {
@@ -160,7 +168,7 @@ export default function SubscriptionsAdminPage() {
       // Load Razorpay script
       await new Promise<void>((resolve, reject) => {
         if (typeof window === 'undefined') return reject();
-        if ((window as any).Razorpay) return resolve();
+        if (window.Razorpay) return resolve();
         const s = document.createElement('script');
         s.src = 'https://checkout.razorpay.com/v1/checkout.js';
         s.onload = () => resolve();
@@ -172,20 +180,21 @@ export default function SubscriptionsAdminPage() {
         key: razorpay_key_id,
         amount: order.amount,
         currency: order.currency,
-        name: 'UpsatirsHR ',
-        description: 'Subscription purchase',
+        name: 'KriyoHR',
+        description: 'KriyoTech Labs · Subscription purchase',
+        theme: { color: '#17634f' },
         order_id: order.id,
-        handler: function (response: any) {
+        handler: function (response: RazorpayPaymentResponse) {
           // Payment completed — frontend might poll or rely on webhook
-          alert('Payment successful. You may need to refresh subscription state.');
+          notify('The payment provider responded. Refresh the subscription to verify its current status.', 'info');
         },
         prefill: {
           name: '',
           email: '',
         },
-      } as any;
+      } satisfies RazorpayOptions;
 
-      const rzp = new (window as any).Razorpay(options);
+      const rzp = createRazorpay(options);
       rzp.open();
     } catch (e) {
       setError(String(e));
@@ -317,7 +326,7 @@ export default function SubscriptionsAdminPage() {
                 <option key={p.id} value={p.id}>{p.name} — {(p.price_cents/100).toFixed(2)}</option>
               ))}
             </select>
-            <button onClick={() => assignPlanToTenant(assigningPlanTenant)} className="px-3 py-1 bg-indigo-600 text-white">Purchase</button>
+            <button onClick={() => assignPlanToTenant(assigningPlanTenant)} className="px-3 py-1 bg-brand-600 text-white">Purchase</button>
             <button onClick={() => setAssigningPlanTenant(null)} className="px-3 py-1 bg-gray-300">Close</button>
           </div>
         </section>

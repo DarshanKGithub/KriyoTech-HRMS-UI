@@ -1,8 +1,11 @@
 'use client';
+import { PageHeader } from '@/components/common/PageHeader';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
 
 import { useEffect, useMemo, useState } from 'react';
 import Avatar from '@mui/material/Avatar';
-import IconButton from '@mui/material/IconButton';
+
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Dialog from '@mui/material/Dialog';
@@ -11,27 +14,13 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Container,
-  Grid,
-  TextField,
-  Alert,
-  Chip,
-  Divider,
-  Paper,
-} from '@mui/material';
+import { Box, Button, Card, CardContent, CircularProgress, Container, Grid, TextField, Alert, Chip } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import { iconMap } from '@/components/shell/iconMapping';
-import BusinessCenterRoundedIcon from '@mui/icons-material/BusinessCenterRounded';
+
+
 import { getApiBaseUrl } from '@/lib/apiBase';
 
 interface ProfileData {
@@ -97,7 +86,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const authContext = useAuth();
   const { hasPermission } = usePermissions();
-  
+
   // Profile State
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
@@ -181,7 +170,7 @@ export default function SettingsPage() {
         try {
           authContext.updateUser({ full_name: data.full_name, avatar_url: data.avatar_url });
         } catch {}
-      } catch (err) {
+      } catch  {
         setError('Failed to load profile');
       } finally {
         setLoading(false);
@@ -391,33 +380,26 @@ export default function SettingsPage() {
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="lg" disableGutters>
       <Breadcrumbs sx={{ mb: 3 }} />
-      <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, color: '#0f172a' }}>
-          Settings & Profile
-        </Typography>
-        <Typography sx={{ color: '#64748b' }}>
-          Manage your account information, update your profile picture, and change your password.
-        </Typography>
-      </Box>
+      <PageHeader title="Make it yours" eyebrow="Account settings" description="Your profile, account details and personal preferences." />
 
       {/* Profile Section */}
-      <Card sx={{ borderRadius: 3, boxShadow: '0 24px 80px rgba(15, 23, 42, 0.08)', mb: 4 }}>
+      <Card sx={{ borderRadius: 3, boxShadow: '0 24px 80px rgba(23, 43, 39, 0.08)', mb: 4 }}>
         <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-          <Box sx={{ fontSize: '1.25rem', fontWeight: 800, mb: 3, color: '#1e293b' }}>Profile Information</Box>
+          <Box sx={{ fontSize: '1.25rem', fontWeight: 700, mb: 3, color: '#172b27' }}>Profile Information</Box>
           {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
           {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
 
           <Grid container spacing={4}>
             <Grid item xs={12} md={4}>
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 2 }}>
-                <Avatar src={resolveAvatarUrl(profile.avatar_url)} sx={{ width: 120, height: 120, bgcolor: '#928ddd', fontSize: 32 }}>
+                <Avatar src={resolveAvatarUrl(profile.avatar_url)} sx={{ width: 120, height: 120, bgcolor: '#47876e', fontSize: 32 }}>
                   {initials}
                 </Avatar>
                 <Box>
                   <Typography variant="h6" sx={{ fontWeight: 700 }}>{profile.full_name}</Typography>
-                  <Typography variant="body2" sx={{ color: '#64748b' }}>{profile.role}</Typography>
+                  <Typography variant="body2" sx={{ color: '#52645e' }}>{profile.role}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
                   <label htmlFor="avatar-upload">
@@ -500,9 +482,9 @@ export default function SettingsPage() {
       </Card>
 
       {/* Change Password Section */}
-      <Card sx={{ borderRadius: 3, boxShadow: '0 24px 80px rgba(15, 23, 42, 0.08)', mb: 4 }}>
+      <Card sx={{ borderRadius: 3, boxShadow: '0 24px 80px rgba(23, 43, 39, 0.08)', mb: 4 }}>
         <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-          <Box sx={{ fontSize: '1.25rem', fontWeight: 800, mb: 3, color: '#1e293b' }}>Change Password</Box>
+          <Box sx={{ fontSize: '1.25rem', fontWeight: 700, mb: 3, color: '#172b27' }}>Change Password</Box>
 
           {passwordError && <Alert severity="error" sx={{ mb: 2 }}>{passwordError}</Alert>}
           {passwordSuccess && <Alert severity="success" sx={{ mb: 2 }}>{passwordSuccess}</Alert>}
@@ -561,7 +543,7 @@ export default function SettingsPage() {
         <DialogTitle>Update Profile Picture</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }} alignItems="center">
-            <Avatar src={avatarPreviewUrl ?? resolveAvatarUrl(profile.avatar_url)} sx={{ width: 128, height: 128, bgcolor: '#928ddd', fontSize: 36 }}>
+            <Avatar src={avatarPreviewUrl ?? resolveAvatarUrl(profile.avatar_url)} sx={{ width: 128, height: 128, bgcolor: '#47876e', fontSize: 36 }}>
               {initials}
             </Avatar>
             <Typography variant="body2" color="text.secondary" textAlign="center">

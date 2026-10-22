@@ -1,4 +1,9 @@
 'use client';
+import { PageHeader } from '@/components/common/PageHeader';
+
+import { getErrorMessage } from '@/lib/api';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
 
 import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
@@ -6,7 +11,7 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
-import CircularProgress from '@mui/material/CircularProgress';
+
 import Alert from '@mui/material/Alert';
 import Skeleton from '@mui/material/Skeleton';
 import Grid from '@mui/material/Grid';
@@ -20,10 +25,10 @@ import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+
 import LogoutIcon from '@mui/icons-material/Logout';
-import ScheduleIcon from '@mui/icons-material/Schedule';
-import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
+
+
 import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
 import FingerprintIcon from '@mui/icons-material/Fingerprint';
 import PinDropIcon from '@mui/icons-material/PinDrop';
@@ -37,12 +42,12 @@ import { getApiBaseUrl } from '@/lib/apiBase';
 const API_BASE_URL = getApiBaseUrl();
 
 const commonCardStyles = {
-  borderRadius: 0,
-  boxShadow: '0 6px 20px rgba(0, 0, 0, 0.15)',
+  borderRadius: '20px',
+  boxShadow: '0 4px 24px -12px rgba(32, 56, 47, 0.12)',
   bgcolor: '#ffffff',
   height: '100%',
-  
-  
+
+
 };
 
 
@@ -286,7 +291,7 @@ export default function AttendancePage() {
 
   async function handleGeoCheckIn() {
     if (!auth.token || !auth.user) return;
-    
+
     if (!navigator.geolocation) {
       setError('Geolocation is not supported by your browser');
       return;
@@ -321,7 +326,7 @@ export default function AttendancePage() {
         setChecking(false);
       }
     }, (err) => {
-      setError('Failed to get location: ' + err.message);
+      setError('Failed to get location: ' + getErrorMessage(err));
       setChecking(false);
     });
   }
@@ -612,8 +617,8 @@ export default function AttendancePage() {
       setSuccess('Attendance updated successfully');
       await fetchAttendanceSummary();
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.message || 'Failed to update attendance');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err) || 'Failed to update attendance');
     } finally {
       setAdjusting(false);
     }
@@ -623,32 +628,32 @@ export default function AttendancePage() {
     const normalized = status?.toLowerCase() || 'absent';
     switch (normalized) {
       case 'present':
-        return { bg: 'rgba(16, 185, 129, 0.1)', text: '#10b981' };
+        return { bg: 'rgba(23, 99, 79, 0.1)', text: '#17634f' };
       case 'late':
         return { bg: 'rgba(251, 191, 36, 0.12)', text: '#ca8a04' };
       case 'absent':
-        return { bg: 'rgba(239, 68, 68, 0.1)', text: '#ef4444' };
+        return { bg: 'rgba(180, 35, 56, 0.1)', text: '#b42338' };
       case 'half-day':
-        return { bg: 'rgba(245, 158, 11, 0.1)', text: '#f59e0b' };
+        return { bg: 'rgba(147, 98, 0, 0.1)', text: '#936200' };
       case 'work-from-home':
-        return { bg: 'rgba(59, 130, 246, 0.1)', text: '#8b5cf6' };
+        return { bg: 'rgba(59, 130, 246, 0.1)', text: '#17634f' };
       case 'holiday':
         return { bg: 'rgba(14, 165, 233, 0.1)', text: '#0369a1' };
       default:
-        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#64748b' };
+        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#52645e' };
     }
   };
 
   const attendanceStats = [
-    { label: 'Today status', value: formatAttendanceStatusLabel(todayAttendance?.status ?? 'pending'), accent: '#6366f1' },
-    { label: 'Check-in', value: todayAttendance ? formatTime(todayAttendance.check_in_time) : '—', accent: '#10b981' },
-    { label: 'Check-out', value: todayAttendance ? formatTime(todayAttendance.check_out_time) : '—', accent: '#f59e0b' },
-    { label: 'Worked hours', value: todayAttendance ? formatAttendanceStatusLabel(calculateDuration(todayAttendance.check_in_time, todayAttendance.check_out_time) ?? 'Pending') : '—', accent: '#8b5cf6' },
+    { label: 'Today status', value: formatAttendanceStatusLabel(todayAttendance?.status ?? 'pending'), accent: '#17634f' },
+    { label: 'Check-in', value: todayAttendance ? formatTime(todayAttendance.check_in_time) : '—', accent: '#17634f' },
+    { label: 'Check-out', value: todayAttendance ? formatTime(todayAttendance.check_out_time) : '—', accent: '#936200' },
+    { label: 'Worked hours', value: todayAttendance ? formatAttendanceStatusLabel(calculateDuration(todayAttendance.check_in_time, todayAttendance.check_out_time) ?? 'Pending') : '—', accent: '#17634f' },
   ];
 
   if (auth.status === 'loading' || loading) {
     return (
-      <Box sx={{ minHeight: '100vh', bgcolor: '#f4f6fc', p: { xs: 2, md: 4 } }}>
+      <Box sx={{ minHeight: '100vh', bgcolor: '#f5f7f5', p: { xs: 2, md: 4 } }}>
         <Box sx={{ mx: 'auto', maxWidth: 1120 }}>
           <Stack spacing={3}>
             <Skeleton variant="rounded" height={140} sx={{ borderRadius: 4 }} />
@@ -675,15 +680,10 @@ export default function AttendancePage() {
   }
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
+    <Box sx={{ width: '100%' }}>
       <Breadcrumbs />
-      
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#1e293b', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <FingerprintIcon sx={{ color: '#6366f1' }} /> 
-          Attendance Dashboard
-        </Typography>
-      </Stack>
+
+      <PageHeader title="Time & attendance" description="Keep track of your workday, breaks and attendance records." />
 
       <Stack spacing={4}>
         {/* Soft UI Hero Banner */}
@@ -693,8 +693,8 @@ export default function AttendancePage() {
             <Grid item xs={12} sm={4} key={stat.label}>
               <Card sx={{ ...commonCardStyles, '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 8px 32px rgba(0,0,0,0.04)' } }}>
                 <CardContent sx={{ p: 3 }}>
-                  <Typography sx={{ color: '#64748b', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.label}</Typography>
-                  <Typography variant="h4" sx={{ mt: 1, fontWeight: 900, color: stat.accent }}>{stat.value}</Typography>
+                  <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.label}</Typography>
+                  <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: stat.accent }}>{stat.value}</Typography>
                 </CardContent>
               </Card>
             </Grid>
@@ -708,18 +708,18 @@ export default function AttendancePage() {
 
         <Grid container spacing={3} sx={{ mb: 0 }}>
           {[
-            { label: 'Present', value: statusSummary.present, color: '#10b981' },
-            { label: 'Half Day', value: statusSummary.halfDay, color: '#f59e0b' },
-            { label: 'Late', value: statusSummary.late, color: '#ef4444' },
-            { label: 'Absent', value: statusSummary.absent, color: '#64748b' },
-            { label: 'WFH', value: statusSummary.workFromHome, color: '#8b5cf6' },
+            { label: 'Present', value: statusSummary.present, color: '#17634f' },
+            { label: 'Half Day', value: statusSummary.halfDay, color: '#936200' },
+            { label: 'Late', value: statusSummary.late, color: '#b42338' },
+            { label: 'Absent', value: statusSummary.absent, color: '#52645e' },
+            { label: 'WFH', value: statusSummary.workFromHome, color: '#17634f' },
             { label: 'Holiday', value: statusSummary.holiday, color: '#0f766e' },
           ].map((stat) => (
             <Grid item xs={12} sm={6} md={4} key={stat.label}>
               <Card sx={{ ...commonCardStyles, '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 8px 32px rgba(0,0,0,0.04)' } }}>
                 <CardContent sx={{ p: 3 }}>
-                  <Typography sx={{ color: '#64748b', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.label}</Typography>
-                  <Typography variant="h4" sx={{ mt: 1, fontWeight: 900, color: stat.color }}>{stat.value}</Typography>
+                  <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.label}</Typography>
+                  <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: stat.color }}>{stat.value}</Typography>
                 </CardContent>
               </Card>
             </Grid>
@@ -732,44 +732,44 @@ export default function AttendancePage() {
             <Card sx={commonCardStyles}>
               <CardContent sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                  <Typography sx={{ color: '#1e293b', fontWeight: 800, fontSize: '1.1rem' }}>Check In</Typography>
-                  <FingerprintIcon sx={{ color: '#10b981', opacity: 0.2, fontSize: 32 }} />
+                  <Typography sx={{ color: '#172b27', fontWeight: 700, fontSize: '1.1rem' }}>Check In</Typography>
+                  <FingerprintIcon sx={{ color: '#17634f', opacity: 0.2, fontSize: 32 }} />
                 </Box>
-                
+
                 {todayAttendance?.check_in_time ? (
                   <Stack spacing={1.5} sx={{ mb: 4, flex: 1 }}>
-                    <Typography variant="h3" sx={{ fontWeight: 900, color: '#10b981', letterSpacing: '-0.02em' }}>
+                    <Typography variant="h3" sx={{ fontWeight: 700, color: '#17634f', letterSpacing: '-0.02em' }}>
                       {formatTime(todayAttendance.check_in_time)}
                     </Typography>
                     {todayAttendance.is_late && (
                       <Chip
                         label={`Late by ${todayAttendance.late_minutes} min`}
-                        sx={{ bgcolor: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b', width: 'fit-content', fontWeight: 700 }}
+                        sx={{ bgcolor: 'rgba(147, 98, 0, 0.1)', color: '#936200', width: 'fit-content', fontWeight: 700 }}
                       />
                     )}
-                    <Typography sx={{ color: '#64748b', fontWeight: 600 }}>
+                    <Typography sx={{ color: '#52645e', fontWeight: 600 }}>
                       {formatDate(todayAttendance.attendance_date)}
                     </Typography>
                   </Stack>
                 ) : (
                   <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', mb: 4 }}>
-                    <Typography sx={{ color: '#94a3b8', fontSize: '1.1rem', fontWeight: 500 }}>Ready to start your day?</Typography>
+                    <Typography sx={{ color: '#82948c', fontSize: '1.1rem', fontWeight: 500 }}>Ready to start your day?</Typography>
                   </Box>
                 )}
-                
+
                 <Stack spacing={2} sx={{ mt: 'auto' }}>
                   <Button
                     variant="contained"
                     onClick={handleCheckIn}
                     disabled={checking || !!todayAttendance?.check_in_time || !canMarkAttendance}
-                    sx={{ 
-                      py: 1.5, 
-                      borderRadius: 2, 
-                      bgcolor: '#10b981', 
-                      fontWeight: 700, 
+                    sx={{
+                      py: 1.5,
+                      borderRadius: 2,
+                      bgcolor: '#17634f',
+                      fontWeight: 700,
                       fontSize: '1rem',
-                      boxShadow: '0 4px 12px rgba(16, 185, 129, 0.2)',
-                      '&:hover': { bgcolor: '#059669' }
+                      boxShadow: '0 4px 12px rgba(23, 99, 79, 0.2)',
+                      '&:hover': { bgcolor: '#17634f' }
                     }}
                     fullWidth
                   >
@@ -780,13 +780,13 @@ export default function AttendancePage() {
                     startIcon={<PinDropIcon />}
                     onClick={handleGeoCheckIn}
                     disabled={checking || !!todayAttendance?.check_in_time || !canMarkAttendance}
-                    sx={{ 
-                      py: 1.2, 
-                      borderRadius: 2, 
-                      borderColor: '#e2e8f0', 
-                      color: '#475569', 
+                    sx={{
+                      py: 1.2,
+                      borderRadius: 2,
+                      borderColor: '#dce5e0',
+                      color: '#52645e',
                       fontWeight: 700,
-                      '&:hover': { bgcolor: '#f8fafc', borderColor: '#cbd5e1' }
+                      '&:hover': { bgcolor: '#f5f7f5', borderColor: '#cbd8d0' }
                     }}
                     fullWidth
                   >
@@ -801,30 +801,30 @@ export default function AttendancePage() {
             <Card sx={commonCardStyles}>
               <CardContent sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                  <Typography sx={{ color: '#1e293b', fontWeight: 800, fontSize: '1.1rem' }}>Check Out</Typography>
-                  <LogoutIcon sx={{ color: '#ef4444', opacity: 0.2, fontSize: 32 }} />
+                  <Typography sx={{ color: '#172b27', fontWeight: 700, fontSize: '1.1rem' }}>Check Out</Typography>
+                  <LogoutIcon sx={{ color: '#b42338', opacity: 0.2, fontSize: 32 }} />
                 </Box>
-                
+
                 {todayAttendance?.check_out_time ? (
                   <Stack spacing={1.5} sx={{ mb: 4, flex: 1 }}>
-                    <Typography variant="h3" sx={{ fontWeight: 900, color: '#ef4444', letterSpacing: '-0.02em' }}>
+                    <Typography variant="h3" sx={{ fontWeight: 700, color: '#b42338', letterSpacing: '-0.02em' }}>
                       {formatTime(todayAttendance.check_out_time)}
                     </Typography>
                     {todayAttendance.is_half_day && (
                       <Chip
                         label="Half Day Marked"
-                        sx={{ bgcolor: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b', width: 'fit-content', fontWeight: 700 }}
+                        sx={{ bgcolor: 'rgba(147, 98, 0, 0.1)', color: '#936200', width: 'fit-content', fontWeight: 700 }}
                       />
                     )}
                   </Stack>
                 ) : (
                   <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', mb: 4 }}>
-                    <Typography sx={{ color: '#94a3b8', fontSize: '1.1rem', fontWeight: 500 }}>
+                    <Typography sx={{ color: '#82948c', fontSize: '1.1rem', fontWeight: 500 }}>
                       {todayAttendance?.breaks?.find((b) => !b.end_time) ? 'You are currently on break.' : 'You are currently punched in.'}
                     </Typography>
                   </Box>
                 )}
-                
+
                 <Stack spacing={2} sx={{ mt: 'auto' }}>
                   {todayAttendance?.check_in_time && !todayAttendance?.check_out_time && (
                     <Button
@@ -834,10 +834,10 @@ export default function AttendancePage() {
                       sx={{
                         py: 1.2,
                         borderRadius: 2,
-                        borderColor: todayAttendance?.breaks?.find((b) => !b.end_time) ? '#f59e0b' : '#3b82f6',
-                        color: todayAttendance?.breaks?.find((b) => !b.end_time) ? '#f59e0b' : '#3b82f6',
+                        borderColor: todayAttendance?.breaks?.find((b) => !b.end_time) ? '#936200' : '#245f92',
+                        color: todayAttendance?.breaks?.find((b) => !b.end_time) ? '#936200' : '#245f92',
                         fontWeight: 700,
-                        '&:hover': { bgcolor: todayAttendance?.breaks?.find((b) => !b.end_time) ? 'rgba(245, 158, 11, 0.1)' : 'rgba(59, 130, 246, 0.1)' }
+                        '&:hover': { bgcolor: todayAttendance?.breaks?.find((b) => !b.end_time) ? 'rgba(147, 98, 0, 0.1)' : 'rgba(59, 130, 246, 0.1)' }
                       }}
                       fullWidth
                     >
@@ -848,13 +848,13 @@ export default function AttendancePage() {
                     variant="contained"
                     onClick={handleCheckOut}
                     disabled={checking || !todayAttendance?.check_in_time || !!todayAttendance?.check_out_time || !!todayAttendance?.breaks?.find((b) => !b.end_time) || !canMarkAttendance}
-                    sx={{ 
-                      py: 1.5, 
-                      borderRadius: 2, 
-                      bgcolor: '#ef4444', 
-                      fontWeight: 700, 
+                    sx={{
+                      py: 1.5,
+                      borderRadius: 2,
+                      bgcolor: '#b42338',
+                      fontWeight: 700,
                       fontSize: '1rem',
-                      boxShadow: '0 4px 12px rgba(239, 68, 68, 0.2)',
+                      boxShadow: '0 4px 12px rgba(180, 35, 56, 0.2)',
                       '&:hover': { bgcolor: '#dc2626' }
                     }}
                     fullWidth
@@ -872,7 +872,7 @@ export default function AttendancePage() {
             <Grid item xs={12}>
               <Card sx={commonCardStyles}>
                 <CardContent sx={{ p: 4 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1e293b', mb: 2 }}>Adjust Attendance Time</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27', mb: 2 }}>Adjust Attendance Time</Typography>
                   <Grid container spacing={3}>
                     <Grid item xs={12} md={6}>
                       <TextField
@@ -941,7 +941,7 @@ export default function AttendancePage() {
           <Grid item xs={12}>
             <Card sx={commonCardStyles}>
               <CardContent sx={{ p: 4, pb: '32px !important' }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#1e293b', mb: 2 }}>
+                <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27', mb: 2 }}>
                   Monthly Attendance Log
                 </Typography>
 
@@ -949,14 +949,14 @@ export default function AttendancePage() {
                   <Box sx={{ overflowX: 'auto' }}>
                     <Table sx={{ minWidth: 600 }}>
                       <TableHead>
-                        <TableRow sx={{ '& th': { borderBottom: '1px solid #f1f5f9', py: 2 } }}>
-                          <TableCell sx={{ fontWeight: 700, color: '#64748b', fontSize: '0.85rem', textTransform: 'uppercase' }}>Date</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#64748b', fontSize: '0.85rem', textTransform: 'uppercase' }}>Check In</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#64748b', fontSize: '0.85rem', textTransform: 'uppercase' }}>Check Out</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#64748b', fontSize: '0.85rem', textTransform: 'uppercase' }}>Breaks</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#64748b', fontSize: '0.85rem', textTransform: 'uppercase' }}>Status</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#64748b', fontSize: '0.85rem', textTransform: 'uppercase' }}>Remark</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#64748b', fontSize: '0.85rem', textTransform: 'uppercase', align: 'right' }}>Late</TableCell>
+                        <TableRow sx={{ '& th': { borderBottom: '1px solid #edf4ef', py: 2 } }}>
+                          <TableCell sx={{ fontWeight: 700, color: '#52645e', fontSize: '0.85rem', textTransform: 'uppercase' }}>Date</TableCell>
+                          <TableCell sx={{ fontWeight: 700, color: '#52645e', fontSize: '0.85rem', textTransform: 'uppercase' }}>Check In</TableCell>
+                          <TableCell sx={{ fontWeight: 700, color: '#52645e', fontSize: '0.85rem', textTransform: 'uppercase' }}>Check Out</TableCell>
+                          <TableCell sx={{ fontWeight: 700, color: '#52645e', fontSize: '0.85rem', textTransform: 'uppercase' }}>Breaks</TableCell>
+                          <TableCell sx={{ fontWeight: 700, color: '#52645e', fontSize: '0.85rem', textTransform: 'uppercase' }}>Status</TableCell>
+                          <TableCell sx={{ fontWeight: 700, color: '#52645e', fontSize: '0.85rem', textTransform: 'uppercase' }}>Remark</TableCell>
+                          <TableCell sx={{ fontWeight: 700, color: '#52645e', fontSize: '0.85rem', textTransform: 'uppercase', align: 'right' }}>Late</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -964,32 +964,32 @@ export default function AttendancePage() {
                           const recordStatus = deriveAttendanceStatus(record);
                           const colors = getStatusColor(recordStatus);
                           return (
-                            <TableRow key={record.id} sx={{ '& td': { borderBottom: '1px solid #f8fafc', py: 2.5 } }}>
-                              <TableCell sx={{ color: '#1e293b', fontWeight: 600 }}>{formatDate(record.attendance_date)}</TableCell>
-                              <TableCell sx={{ color: '#475569', fontWeight: 500 }}>
+                            <TableRow key={record.id} sx={{ '& td': { borderBottom: '1px solid #f5f7f5', py: 2.5 } }}>
+                              <TableCell sx={{ color: '#172b27', fontWeight: 600 }}>{formatDate(record.attendance_date)}</TableCell>
+                              <TableCell sx={{ color: '#52645e', fontWeight: 500 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                   {formatTime(record.check_in_time)}
                                   {record.check_in_latitude && (
                                     <Tooltip title={`Lat: ${record.check_in_latitude}, Lng: ${record.check_in_longitude}`}>
-                                      <PinDropIcon sx={{ fontSize: '1rem', color: '#6366f1' }} />
+                                      <PinDropIcon sx={{ fontSize: '1rem', color: '#17634f' }} />
                                     </Tooltip>
                                   )}
                                 </Box>
                               </TableCell>
-                              <TableCell sx={{ color: '#475569', fontWeight: 500 }}>
+                              <TableCell sx={{ color: '#52645e', fontWeight: 500 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                   {formatTime(record.check_out_time)}
                                   {record.check_out_latitude && (
                                     <Tooltip title={`Lat: ${record.check_out_latitude}, Lng: ${record.check_out_longitude}`}>
-                                      <PinDropIcon sx={{ fontSize: '1rem', color: '#6366f1' }} />
+                                      <PinDropIcon sx={{ fontSize: '1rem', color: '#17634f' }} />
                                     </Tooltip>
                                   )}
                                 </Box>
                               </TableCell>
-                              <TableCell sx={{ color: '#475569', fontWeight: 500 }}>
+                              <TableCell sx={{ color: '#52645e', fontWeight: 500 }}>
                                 {record.breaks && record.breaks.length > 0 ? (
                                   <Tooltip title={
-                                    record.breaks.map(b => 
+                                    record.breaks.map(b =>
                                       `${b.break_type}: ${formatTime(b.start_time)} - ${b.end_time ? formatTime(b.end_time) : 'Ongoing'}`
                                     ).join('\n')
                                   } style={{ whiteSpace: 'pre-line' }}>
@@ -1009,10 +1009,10 @@ export default function AttendancePage() {
                                   }}
                                 />
                               </TableCell>
-                              <TableCell sx={{ color: '#475569', fontWeight: 500, maxWidth: 280, whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                              <TableCell sx={{ color: '#52645e', fontWeight: 500, maxWidth: 280, whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                 {formatAttendanceRemark(record)}
                               </TableCell>
-                              <TableCell align="right" sx={{ color: '#64748b', fontWeight: 500 }}>
+                              <TableCell align="right" sx={{ color: '#52645e', fontWeight: 500 }}>
                                 {record.is_late ? `${record.late_minutes} min` : '-'}
                               </TableCell>
                             </TableRow>
@@ -1023,9 +1023,9 @@ export default function AttendancePage() {
                   </Box>
                 ) : (
                   <Box sx={{ py: 6, textAlign: 'center' }}>
-                    <InsightsRoundedIcon sx={{ fontSize: 48, color: '#cbd5e1', mb: 2 }} />
-                    <Typography sx={{ color: '#1e293b', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No attendance records found</Typography>
-                    <Typography sx={{ color: '#64748b' }}>Check in to populate your timeline and attendance analytics.</Typography>
+                    <InsightsRoundedIcon sx={{ fontSize: 48, color: '#cbd8d0', mb: 2 }} />
+                    <Typography sx={{ color: '#172b27', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No attendance records found</Typography>
+                    <Typography sx={{ color: '#52645e' }}>Check in to populate your timeline and attendance analytics.</Typography>
                   </Box>
                 )}
               </CardContent>

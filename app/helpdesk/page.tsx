@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -49,7 +51,7 @@ export default function HelpdeskPage() {
   const employeeId = useEmployeeId();
   const { hasPermission } = usePermissions();
   const isAdmin = hasPermission('manage_helpdesk');
-  
+
   // State
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(false);
@@ -58,13 +60,13 @@ export default function HelpdeskPage() {
   const [openModal, setOpenModal] = useState(false);
   const [detailModal, setDetailModal] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
-  
+
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('General');
   const [priority, setPriority] = useState('Medium');
   const [status, setStatus] = useState('Open');
-  
+
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -104,7 +106,7 @@ export default function HelpdeskPage() {
       setError('Subject and description are required');
       return;
     }
-    
+
     try {
       const res = await fetch(`${API_BASE_URL}/engagement/tickets`, {
         method: 'POST',
@@ -133,7 +135,7 @@ export default function HelpdeskPage() {
         const err = await res.json();
         setError(err.detail || 'Failed to submit ticket');
       }
-    } catch (e) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -159,7 +161,7 @@ export default function HelpdeskPage() {
         const err = await res.json();
         setError(err.detail || 'Failed to update ticket');
       }
-    } catch (e) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -206,11 +208,11 @@ export default function HelpdeskPage() {
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
         <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <SupportAgentRoundedIcon color="primary" /> 
+          <SupportAgentRoundedIcon color="primary" />
           {isAdmin ? 'Request Hub Management' : 'My Request Hub'}
         </Typography>
-        <Button 
-          variant="contained" 
+        <Button
+          variant="contained"
           onClick={() => {
             setOpenModal(true);
             setSubject('');
@@ -218,7 +220,7 @@ export default function HelpdeskPage() {
             setCategory('General');
             setPriority('Medium');
           }}
-          sx={{ bgcolor: '#7C3AED', borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3 }}
+          sx={{ bgcolor: '#17634f', borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3 }}
         >
           Create New Ticket
         </Button>
@@ -227,7 +229,7 @@ export default function HelpdeskPage() {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 2 }}>{success}</Alert>}
 
-      <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+      <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
         <CardContent sx={{ p: 0 }}>
           {loading ? (
             <Box sx={{ p: 3 }}>
@@ -238,14 +240,14 @@ export default function HelpdeskPage() {
           ) : tickets.length === 0 ? (
             <Card sx={{ borderRadius: 2, boxShadow: 'none' }}>
               <CardContent sx={{ py: 6, textAlign: 'center' }}>
-                <SupportAgentRoundedIcon sx={{ fontSize: 40, color: '#cbd5e1', mb: 1 }} />
-                <Typography sx={{ fontWeight: 800, color: 'text.primary' }}>{isAdmin ? 'No tickets yet.' : 'You have not submitted any helpdesk tickets.'}</Typography>
+                <SupportAgentRoundedIcon sx={{ fontSize: 40, color: '#cbd8d0', mb: 1 }} />
+                <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>{isAdmin ? 'No tickets yet.' : 'You have not submitted any helpdesk tickets.'}</Typography>
                 <Typography sx={{ color: 'text.secondary' }}>Create the first ticket to get support started.</Typography>
               </CardContent>
             </Card>
           ) : (
             <Table>
-              <TableHead sx={{ bgcolor: '#f9fafb' }}>
+              <TableHead sx={{ bgcolor: '#f8faf9' }}>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 600 }}>Date</TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>Subject</TableCell>
@@ -258,31 +260,31 @@ export default function HelpdeskPage() {
               </TableHead>
               <TableBody>
                 {tickets.map(t => (
-                  <TableRow key={t.id} sx={{ '&:hover': { bgcolor: '#f9fafb' } }}>
+                  <TableRow key={t.id} sx={{ '&:hover': { bgcolor: '#f8faf9' } }}>
                     <TableCell>{new Date(t.created_at).toLocaleDateString()}</TableCell>
                     <TableCell sx={{ fontWeight: 500 }}>{t.subject}</TableCell>
                     {isAdmin && <TableCell sx={{ fontSize: '0.85rem' }}>{t.employee_id}</TableCell>}
                     <TableCell>{t.category}</TableCell>
                     <TableCell>
-                      <Chip 
-                        label={t.priority} 
-                        size="small" 
-                        sx={{ 
+                      <Chip
+                        label={t.priority}
+                        size="small"
+                        sx={{
                           bgcolor: getPriorityColor(t.priority).bg,
                           color: getPriorityColor(t.priority).text,
                           fontWeight: 600
-                        }} 
+                        }}
                       />
                     </TableCell>
                     <TableCell>
-                      <Chip 
-                        label={t.status} 
-                        size="small" 
-                        sx={{ 
+                      <Chip
+                        label={t.status}
+                        size="small"
+                        sx={{
                           bgcolor: getStatusColor(t.status).bg,
                           color: getStatusColor(t.status).text,
                           fontWeight: 600
-                        }} 
+                        }}
                       />
                     </TableCell>
                     <TableCell>
@@ -290,7 +292,7 @@ export default function HelpdeskPage() {
                         <IconButton
                           size="small"
                           onClick={() => openDetails(t)}
-                          sx={{ color: '#7C3AED' }}
+                          sx={{ color: '#17634f' }}
                         >
                           <VisibilityIcon fontSize="small" />
                         </IconButton>
@@ -318,25 +320,25 @@ export default function HelpdeskPage() {
         <DialogTitle sx={{ fontWeight: 700 }}>Raise a Helpdesk Ticket</DialogTitle>
         <DialogContent>
           <Stack spacing={3} sx={{ mt: 1 }}>
-            <TextField 
-              label="Subject" 
-              fullWidth 
+            <TextField
+              label="Subject"
+              fullWidth
               value={subject}
               onChange={e => setSubject(e.target.value)}
             />
-            <TextField 
-              label="Description" 
-              fullWidth 
-              multiline 
-              rows={4} 
+            <TextField
+              label="Description"
+              fullWidth
+              multiline
+              rows={4}
               value={description}
               onChange={e => setDescription(e.target.value)}
             />
             <Stack direction="row" spacing={2}>
-              <TextField 
+              <TextField
                 select
-                label="Category" 
-                fullWidth 
+                label="Category"
+                fullWidth
                 value={category}
                 onChange={e => setCategory(e.target.value)}
               >
@@ -344,10 +346,10 @@ export default function HelpdeskPage() {
                   <MenuItem key={c} value={c}>{c}</MenuItem>
                 ))}
               </TextField>
-              <TextField 
+              <TextField
                 select
-                label="Priority" 
-                fullWidth 
+                label="Priority"
+                fullWidth
                 value={priority}
                 onChange={e => setPriority(e.target.value)}
               >
@@ -360,7 +362,7 @@ export default function HelpdeskPage() {
         </DialogContent>
         <DialogActions sx={{ p: 3, pt: 0 }}>
           <Button onClick={() => setOpenModal(false)} sx={{ textTransform: 'none' }}>Cancel</Button>
-          <Button onClick={submitTicket} variant="contained" sx={{ bgcolor: '#7C3AED', textTransform: 'none' }}>Submit Ticket</Button>
+          <Button onClick={submitTicket} variant="contained" sx={{ bgcolor: '#17634f', textTransform: 'none' }}>Submit Ticket</Button>
         </DialogActions>
       </Dialog>
 
@@ -385,9 +387,9 @@ export default function HelpdeskPage() {
                 </Box>
                 <Box sx={{ flex: 1 }}>
                   <Typography sx={{ fontSize: '0.875rem', color: '#666', mb: 0.5 }}>Priority</Typography>
-                  <Chip 
+                  <Chip
                     label={selectedTicket.priority}
-                    sx={{ 
+                    sx={{
                       bgcolor: getPriorityColor(selectedTicket.priority).bg,
                       color: getPriorityColor(selectedTicket.priority).text,
                       fontWeight: 600
@@ -435,7 +437,7 @@ export default function HelpdeskPage() {
                 setDetailModal(false);
               }}
               variant="contained"
-              sx={{ bgcolor: '#7C3AED' }}
+              sx={{ bgcolor: '#17634f' }}
             >
               Update Status
             </Button>

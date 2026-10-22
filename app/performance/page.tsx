@@ -1,10 +1,17 @@
 'use client';
+import { PageHeader } from '@/components/common/PageHeader';
+
+
+
+import type { GoalPublic, KPIPublic, PerformanceAppraisalPublic } from '@/types/api.generated';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
 
 import { useState, useEffect } from 'react';
-import { Box, Card, CardContent, Typography, Stack, CircularProgress, Alert, LinearProgress, Chip, Grid, Tab, Tabs, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem } from '@mui/material';
+import { Box, Card, CardContent, Typography, Stack, CircularProgress, Alert, LinearProgress, Chip, Grid, Tab, Tabs, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import TargetIcon from '@mui/icons-material/EmojiEvents';
-import SchoolIcon from '@mui/icons-material/School';
+
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import AddIcon from '@mui/icons-material/Add';
 import { useAuth } from '@/components/auth/AuthContext';
@@ -24,10 +31,10 @@ export default function PerformancePage() {
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
-  const [performanceScore, setPerformanceScore] = useState<any>(null);
-  const [goals, setGoals] = useState<any[]>([]);
-  const [kpis, setKpis] = useState<any[]>([]);
-  const [appraisals, setAppraisals] = useState<any[]>([]);
+  const [performanceScore, setPerformanceScore] = useState<{score:number;kpi_count:number;total_goals:number;completed_goals:number;total_kpis:number;active_kpis:number} | null>(null);
+  const [goals, setGoals] = useState<GoalPublic[]>([]);
+  const [kpis, setKpis] = useState<KPIPublic[]>([]);
+  const [appraisals, setAppraisals] = useState<PerformanceAppraisalPublic[]>([]);
   const [openGoalDialog, setOpenGoalDialog] = useState(false);
   const [goalForm, setGoalForm] = useState({
     title: '',
@@ -67,7 +74,7 @@ export default function PerformancePage() {
       if (goalsRes.ok) setGoals(await goalsRes.json());
       if (kpisRes.ok) setKpis(await kpisRes.json());
       if (appraisalsRes.ok) setAppraisals(await appraisalsRes.json());
-    } catch (e: any) {
+    } catch (e: unknown) {
       setError('Failed to load performance data');
       console.error(e);
     } finally {
@@ -91,7 +98,7 @@ export default function PerformancePage() {
         body: JSON.stringify({
           ...goalForm,
           employee_id: employeeId,
-          target_value: parseFloat(goalForm.target_value as any),
+          target_value: Number(goalForm.target_value),
           status: 'Active',
         }),
       });
@@ -104,7 +111,7 @@ export default function PerformancePage() {
       } else {
         setError('Failed to create goal');
       }
-    } catch (e) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -115,24 +122,9 @@ export default function PerformancePage() {
   const recentAppraisals = appraisals.slice(0, 3);
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 } }}>
+    <Box>
       <Breadcrumbs />
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <TrendingUpIcon color="primary" />
-          Performance & KPI Management
-        </Typography>
-        {canManagePerformance && (
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setOpenGoalDialog(true)}
-            sx={{ bgcolor: '#6d28d9', textTransform: 'none' }}
-          >
-            Set Goal
-          </Button>
-        )}
-      </Stack>
+      <PageHeader title="Growth & performance" description="Turn goals into progress. Review performance and support your team's development." action={canManagePerformance && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenGoalDialog(true)}>Set goal</Button>} />
 
       {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
       {message && <Alert severity="success" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
@@ -144,11 +136,11 @@ export default function PerformancePage() {
           {/* KPI Summary Cards */}
           <Grid container spacing={2.0} sx={{ mb: 2 }}>
             <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: 'none' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
                 <CardContent>
                   <Stack spacing={1}>
                     <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Performance Score</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                    <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
                       {performanceScore?.score?.toFixed(1) || '0'}%
                     </Typography>
                     <LinearProgress
@@ -157,8 +149,8 @@ export default function PerformancePage() {
                       sx={{
                         height: 6,
                         borderRadius: 3,
-                        backgroundColor: '#e5e7eb',
-                        '& .MuiLinearProgress-bar': { backgroundColor: '#6d28d9' },
+                        backgroundColor: '#e0e7e3',
+                        '& .MuiLinearProgress-bar': { backgroundColor: '#124d3e' },
                       }}
                     />
                     <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
@@ -170,11 +162,11 @@ export default function PerformancePage() {
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: 'none' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
                 <CardContent>
                   <Stack spacing={1}>
                     <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Active Goals</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                    <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
                       {activeGoals.length}
                     </Typography>
                     <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
@@ -186,11 +178,11 @@ export default function PerformancePage() {
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: 'none' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
                 <CardContent>
                   <Stack spacing={1}>
                     <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Active KPIs</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                    <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
                       {activeKpis.length}
                     </Typography>
                     <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
@@ -202,11 +194,11 @@ export default function PerformancePage() {
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: 'none' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
                 <CardContent>
                   <Stack spacing={1}>
                     <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Appraisals</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                    <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
                       {appraisals.length}
                     </Typography>
                     <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
@@ -219,7 +211,7 @@ export default function PerformancePage() {
           </Grid>
 
           {/* Tabs for Goals, KPIs, and Appraisals */}
-          <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: '1px solid #e5e7eb' }}>
+          <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: '1px solid #e0e7e3' }}>
             <Tab label="Active Goals" icon={<TargetIcon fontSize="small" />} iconPosition="start" />
             <Tab label="KPI Tracking" icon={<TrendingUpIcon fontSize="small" />} iconPosition="start" />
             <Tab label="Appraisals" icon={<AssignmentIcon fontSize="small" />} iconPosition="start" />
@@ -227,14 +219,14 @@ export default function PerformancePage() {
 
           {/* Goals Tab */}
           {activeTab === 0 && (
-            <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
               <CardContent>
                 {activeGoals.length === 0 ? (
                   <Typography sx={{ color: 'text.secondary', py: 3 }}>No active goals. Create one to get started.</Typography>
                 ) : (
                   <Stack spacing={2}>
                     {activeGoals.map((goal) => (
-                      <Card key={goal.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e5e7eb' }}>
+                      <Card key={goal.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e0e7e3' }}>
                         <CardContent>
                           <Stack spacing={1.5}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: 2 }}>
@@ -267,8 +259,8 @@ export default function PerformancePage() {
                               sx={{
                                 height: 8,
                                 borderRadius: 2,
-                                backgroundColor: '#e5e7eb',
-                                '& .MuiLinearProgress-bar': { backgroundColor: '#6d28d9' },
+                                backgroundColor: '#e0e7e3',
+                                '& .MuiLinearProgress-bar': { backgroundColor: '#124d3e' },
                               }}
                             />
                           </Stack>
@@ -283,7 +275,7 @@ export default function PerformancePage() {
 
           {/* KPI Tracking Tab */}
           {activeTab === 1 && (
-            <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
               <CardContent>
                 {activeKpis.length === 0 ? (
                   <Typography sx={{ color: 'text.secondary', py: 3 }}>No active KPIs set yet.</Typography>
@@ -292,7 +284,7 @@ export default function PerformancePage() {
                     {activeKpis.map((kpi) => {
                       const achievement = kpi.target_value > 0 ? ((kpi.achieved_value || 0) / kpi.target_value) * 100 : 0;
                       return (
-                        <Card key={kpi.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e5e7eb' }}>
+                        <Card key={kpi.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e0e7e3' }}>
                           <CardContent>
                             <Stack spacing={1.5}>
                               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
@@ -319,9 +311,9 @@ export default function PerformancePage() {
                                 sx={{
                                   height: 8,
                                   borderRadius: 2,
-                                  backgroundColor: '#e5e7eb',
+                                  backgroundColor: '#e0e7e3',
                                   '& .MuiLinearProgress-bar': {
-                                    backgroundColor: achievement >= 100 ? '#16a34a' : '#6d28d9',
+                                    backgroundColor: achievement >= 100 ? '#16a34a' : '#124d3e',
                                   },
                                 }}
                               />
@@ -338,14 +330,14 @@ export default function PerformancePage() {
 
           {/* Appraisals Tab */}
           {activeTab === 2 && (
-            <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
               <CardContent>
                 {recentAppraisals.length === 0 ? (
                   <Typography sx={{ color: 'text.secondary', py: 3 }}>No performance appraisals yet.</Typography>
                 ) : (
                   <Stack spacing={2}>
                     {recentAppraisals.map((appraisal) => (
-                      <Card key={appraisal.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e5e7eb' }}>
+                      <Card key={appraisal.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e0e7e3' }}>
                         <CardContent>
                           <Stack spacing={1}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -402,7 +394,7 @@ export default function PerformancePage() {
               type="number"
               fullWidth
               value={goalForm.target_value}
-              onChange={(e) => setGoalForm({ ...goalForm, target_value: e.target.value as any })}
+              onChange={(e) => setGoalForm({ ...goalForm, target_value: Number(e.target.value) })}
               placeholder="e.g., 100"
             />
             <TextField
@@ -425,7 +417,7 @@ export default function PerformancePage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenGoalDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createGoal} sx={{ bgcolor: '#6d28d9' }}>
+          <Button variant="contained" onClick={createGoal} sx={{ bgcolor: '#124d3e' }}>
             Create Goal
           </Button>
         </DialogActions>

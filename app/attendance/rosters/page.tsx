@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState } from 'react';
 import {
   Box,
@@ -21,12 +23,12 @@ import { getApiBaseUrl } from '@/lib/apiBase';
 const API_BASE = getApiBaseUrl();
 
 const commonCardStyles = {
-  borderRadius: 0,
-  boxShadow: '0 6px 20px rgba(0, 0, 0, 0.15)',
+  borderRadius: '10px',
+  boxShadow: '0 2px 12px rgba(23, 43, 39, 0.045)',
   bgcolor: '#ffffff',
   height: '100%',
-  
-  
+
+
 };
 
 
@@ -68,7 +70,7 @@ export default function RostersPage() {
         const err = await res.json();
         setError(err.detail || 'Failed to create roster');
       }
-    } catch (e) {
+    } catch  {
       setError('Network error');
     } finally {
       setLoading(false);
@@ -79,8 +81,8 @@ export default function RostersPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#1e293b', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <CalendarMonthIcon sx={{ color: '#6366f1' }} /> 
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <CalendarMonthIcon sx={{ color: '#17634f' }} />
           Shift Roster Management
         </Typography>
       </Stack>
@@ -90,84 +92,84 @@ export default function RostersPage() {
           <Stack spacing={3}>
             <Card sx={commonCardStyles}>
               <CardContent sx={{ p: 4, textAlign: 'center', py: 6 }}>
-                <CalendarMonthIcon sx={{ fontSize: 64, color: '#6366f1', mb: 2, opacity: 0.2 }} />
-                <Typography variant="h6" sx={{ color: '#1e293b', fontWeight: 800, mb: 1 }}>Organize Your Team</Typography>
-                <Typography sx={{ color: '#64748b', fontSize: '0.95rem' }}>Create distinct shift schedules and manage employee working hours with ease.</Typography>
+                <CalendarMonthIcon sx={{ fontSize: 64, color: '#17634f', mb: 2, opacity: 0.2 }} />
+                <Typography variant="h6" sx={{ color: '#172b27', fontWeight: 700, mb: 1 }}>Organize Your Team</Typography>
+                <Typography sx={{ color: '#52645e', fontSize: '0.95rem' }}>Create distinct shift schedules and manage employee working hours with ease.</Typography>
               </CardContent>
             </Card>
           </Stack>
         </Grid>
-        
+
         <Grid item xs={12} md={8}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 4 }}>
-              <Typography variant="h6" sx={{ mb: 1, fontWeight: 800, color: '#1e293b' }}>Create New Roster</Typography>
-              <Typography sx={{ mb: 4, color: '#64748b', fontSize: '0.95rem' }}>Define a new shift roster block.</Typography>
-              
+              <Typography variant="h6" sx={{ mb: 1, fontWeight: 700, color: '#172b27' }}>Create New Roster</Typography>
+              <Typography sx={{ mb: 4, color: '#52645e', fontSize: '0.95rem' }}>Define a new shift roster block.</Typography>
+
               {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}
               {success && <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }}>{success}</Alert>}
-              
+
               <Stack spacing={4}>
-                <TextField 
-                  label="Roster Name" 
-                  fullWidth 
+                <TextField
+                  label="Roster Name"
+                  fullWidth
                   value={rosterForm.name}
                   onChange={(e) => setRosterForm({...rosterForm, name: e.target.value})}
                   placeholder="e.g. Q3 Night Shifts"
                   sx={{
                     '& .MuiOutlinedInput-root': {
                       borderRadius: 2,
-                      bgcolor: '#fafbfd'
+                      bgcolor: '#f8faf9'
                     }
                   }}
                 />
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
-                  <TextField 
-                    label="Start Date" 
+                  <TextField
+                    label="Start Date"
                     type="date"
                     InputLabelProps={{ shrink: true }}
-                    fullWidth 
+                    fullWidth
                     value={rosterForm.start_date}
                     onChange={(e) => setRosterForm({...rosterForm, start_date: e.target.value})}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         borderRadius: 2,
-                        bgcolor: '#fafbfd'
+                        bgcolor: '#f8faf9'
                       }
                     }}
                   />
-                  <TextField 
-                    label="End Date" 
+                  <TextField
+                    label="End Date"
                     type="date"
                     InputLabelProps={{ shrink: true }}
-                    fullWidth 
+                    fullWidth
                     value={rosterForm.end_date}
                     onChange={(e) => setRosterForm({...rosterForm, end_date: e.target.value})}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         borderRadius: 2,
-                        bgcolor: '#fafbfd'
+                        bgcolor: '#f8faf9'
                       }
                     }}
                   />
                 </Stack>
-                
+
                 <Box>
-                  <Button 
-                    variant="contained" 
+                  <Button
+                    variant="contained"
                     startIcon={<AddIcon />}
                     onClick={handleCreateRoster}
                     disabled={loading}
                     size="large"
-                    sx={{ 
-                      bgcolor: '#6366f1', 
+                    sx={{
+                      bgcolor: '#17634f',
                       borderRadius: 2,
                       fontWeight: 700,
                       textTransform: 'none',
-                      boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
+                      boxShadow: '0 4px 12px rgba(23, 99, 79, 0.2)',
                       px: 4,
                       '&:hover': {
-                        bgcolor: '#4f46e5'
+                        bgcolor: '#124d3e'
                       }
                     }}
                   >

@@ -85,7 +85,7 @@ export default function ServicesPage() {
     <Box sx={{ p: { xs: 2, md: 4 }, maxWidth: 1400, mx: 'auto' }}>
       <Breadcrumbs sx={{ mb: 2 }} />
       <Stack spacing={1} sx={{ mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: '-0.04em' }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.04em' }}>
           Services
         </Typography>
         <Typography sx={{ color: 'text.secondary' }}>
@@ -93,6 +93,7 @@ export default function ServicesPage() {
         </Typography>
       </Stack>
 
+      <Alert severity="info" sx={{ mb: 3 }}>These service labels are saved in this browser only. Client feature access is managed through feature packages and subscriptions.</Alert>
       <Grid container spacing={2.5}>
         {serviceCards.map((service) => {
           const Icon = iconMap[service.icon] || BusinessCenterRoundedIcon;
@@ -107,17 +108,17 @@ export default function ServicesPage() {
                   p: 2,
                   borderRadius: 3,
                   textAlign: 'center',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid #dce5e0',
                   minHeight: 140,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  
+
                 }}
               >
                 <Stack alignItems="center" spacing={1}>
                   <Box sx={{ width: 72, height: 72, borderRadius: 2.5, display: 'grid', placeItems: 'center', bgcolor: 'background.paper', border: '1px solid #eef2f7' }}>
-                    <Icon sx={{ fontSize: 30, color: '#7C3AED' }} />
+                    <Icon sx={{ fontSize: 30, color: '#17634f' }} />
                   </Box>
                   <Typography sx={{ fontSize: 13, color: 'text.primary', fontWeight: 600 }}>{service.label}</Typography>
                 </Stack>
@@ -135,20 +136,20 @@ export default function ServicesPage() {
               p: 2,
               borderRadius: 3,
               textAlign: 'center',
-              border: '1px dashed #c4b5fd',
+              border: '1px dashed #c9e0d3',
               minHeight: 140,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               bgcolor: '#f8fbff',
-              '&:hover': { boxShadow: '0 12px 28px -18px rgba(124, 58, 237, 0.35)' }
+              '&:hover': { boxShadow: '0 12px 28px -18px rgba(23, 99, 79, 0.35)' }
             }}
           >
             <Stack alignItems="center" spacing={1}>
-              <Box sx={{ width: 72, height: 72, borderRadius: 2.5, display: 'grid', placeItems: 'center', bgcolor: 'background.paper', border: '2px solid #7C3AED', color: '#7C3AED', fontSize: 30, fontWeight: 700 }}>
+              <Box sx={{ width: 72, height: 72, borderRadius: 2.5, display: 'grid', placeItems: 'center', bgcolor: 'background.paper', border: '2px solid #17634f', color: '#17634f', fontSize: 30, fontWeight: 700 }}>
                 +
               </Box>
-              <Typography sx={{ fontSize: 13, color: '#6d28d9', fontWeight: 700 }}>Add Service</Typography>
+              <Typography sx={{ fontSize: 13, color: '#124d3e', fontWeight: 700 }}>Add Service</Typography>
             </Stack>
           </Paper>
         </Grid>

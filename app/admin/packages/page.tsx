@@ -1,5 +1,9 @@
 'use client';
 
+import { confirmAction } from '@/lib/feedback';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { API_BASE_URL } from '@/lib/apiBase';
 import { useAuth } from '@/components/auth/AuthContext';
@@ -105,14 +109,14 @@ export default function AdminPackageManagerPage() {
   const [packages, setPackages] = useState<CustomPackage[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [featureOptions, setFeatureOptions] = useState<FeatureOption[]>([]);
-  
+
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [selectedPlanFeatures, setSelectedPlanFeatures] = useState<string[]>([]);
 
   // Dialog States
   const [packageDialogOpen, setPackageDialogOpen] = useState(false);
   const [editingPackageId, setEditingPackageId] = useState<string | null>(null);
-  
+
   const [packageName, setPackageName] = useState('');
   const [packageDescription, setPackageDescription] = useState('');
   const [packagePrice, setPackagePrice] = useState('');
@@ -205,14 +209,14 @@ export default function AdminPackageManagerPage() {
       };
       const url = editingPackageId ? `${API_BASE_URL}/admin/packages/${editingPackageId}` : `${API_BASE_URL}/admin/packages`;
       const method = editingPackageId ? 'PATCH' : 'POST';
-      
+
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error(`Failed to ${editingPackageId ? 'update' : 'create'} package`);
-      
+
       await loadData();
       setPackageDialogOpen(false);
       resetPackageForm();
@@ -246,7 +250,7 @@ export default function AdminPackageManagerPage() {
 
   async function deletePackage(packageId: string) {
     if (!token) return;
-    if (!confirm('Delete this custom package? This cannot be undone.')) return;
+    if (!await confirmAction('Delete this custom package? This cannot be undone.')) return;
     try {
       const res = await fetch(`${API_BASE_URL}/admin/packages/${packageId}`, {
         method: 'DELETE',
@@ -285,7 +289,7 @@ export default function AdminPackageManagerPage() {
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Breadcrumbs items={[{ label: 'Admin', href: '/admin' }, { label: 'Package Management' }]} />
-      
+
       <Box sx={{ mb: 4, mt: 2 }}>
         <Typography variant="h4" component="h1" fontWeight="bold">
           Package & Features Manager
@@ -315,8 +319,8 @@ export default function AdminPackageManagerPage() {
           <CustomTabPanel value={tabIndex} index={0}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
               <Typography variant="h6">All Custom Packages</Typography>
-              <Button 
-                variant="contained" 
+              <Button
+                variant="contained"
                 startIcon={<AddRoundedIcon />}
                 onClick={openCreateDialog}
               >
@@ -332,8 +336,8 @@ export default function AdminPackageManagerPage() {
               )}
               {packages.map((pkg) => (
                 <Grid item xs={12} sm={6} md={4} key={pkg.id}>
-                  <Card elevation={0} sx={{ border: '1px solid #e2e8f0', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <CardHeader 
+                  <Card elevation={0} sx={{ border: '1px solid #dce5e0', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <CardHeader
                       title={pkg.name}
                       subheader={pkg.description || 'No description provided.'}
                       action={
@@ -353,7 +357,7 @@ export default function AdminPackageManagerPage() {
                         {formatMoney(pkg.price_cents)}
                       </Typography>
                       <Typography variant="body2" color="text.secondary" fontWeight="bold">Includes Features:</Typography>
-                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#64748b' }}>
+                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#52645e' }}>
                         {pkg.feature_keys.map(key => (
                           <li key={key}>{key}</li>
                         ))}
@@ -367,7 +371,7 @@ export default function AdminPackageManagerPage() {
 
           {/* TAB 1: PLAN FEATURES MANAGER */}
           <CustomTabPanel value={tabIndex} index={1}>
-            <Card elevation={0} sx={{ border: '1px solid #e2e8f0', maxWidth: 800 }}>
+            <Card elevation={0} sx={{ border: '1px solid #dce5e0', maxWidth: 800 }}>
               <CardHeader title="Define Plan Bundles" subheader="Select a base plan and check which modules are included by default." />
               <Divider />
               <CardContent>
@@ -389,19 +393,19 @@ export default function AdminPackageManagerPage() {
                 </FormControl>
 
                 {selectedPlanId ? (
-                  <Box sx={{ p: 3, bgcolor: '#f8fafc', borderRadius: 2 }}>
+                  <Box sx={{ p: 3, bgcolor: '#f5f7f5', borderRadius: 2 }}>
                     <Typography variant="subtitle2" sx={{ mb: 2 }}>Included Features</Typography>
                     <Grid container spacing={2}>
                       {featureOptions.map((feature) => (
                         <Grid item xs={12} sm={6} key={feature.key}>
-                          <label className="flex cursor-pointer items-start gap-3 rounded border border-slate-200 bg-white p-3 text-sm hover:border-indigo-300">
-                            <Checkbox 
+                          <label className="flex cursor-pointer items-start gap-3 rounded border border-slate-200 bg-white p-3 text-sm hover:border-brand-300">
+                            <Checkbox
                               size="small"
                               checked={selectedPlanFeatures.includes(feature.key)}
                               onChange={(e) => {
                                 setSelectedPlanFeatures(prev => {
-                                  return e.target.checked 
-                                    ? [...prev, feature.key] 
+                                  return e.target.checked
+                                    ? [...prev, feature.key]
                                     : prev.filter(key => key !== feature.key);
                                 });
                               }}
@@ -437,20 +441,20 @@ export default function AdminPackageManagerPage() {
             <Stack spacing={3}>
               <TextField label="Package Name" fullWidth required value={packageName} onChange={e => setPackageName(e.target.value)} placeholder="e.g. Analytics Expansion" />
               <TextField label="Description" fullWidth multiline rows={2} value={packageDescription} onChange={e => setPackageDescription(e.target.value)} />
-              
+
               <Box>
                 <Typography variant="subtitle2" sx={{ mb: 1 }}>Package Features</Typography>
                 <Grid container spacing={1}>
                   {featureOptions.map(feature => (
                     <Grid item xs={12} sm={6} key={feature.key}>
-                      <label className="flex cursor-pointer items-center gap-2 rounded border border-slate-200 p-2 text-sm hover:border-indigo-300">
-                        <Checkbox 
+                      <label className="flex cursor-pointer items-center gap-2 rounded border border-slate-200 p-2 text-sm hover:border-brand-300">
+                        <Checkbox
                           size="small"
                           checked={packageFeatures.includes(feature.key)}
                           onChange={(e) => {
                             setPackageFeatures(prev => {
-                              return e.target.checked 
-                                ? [...prev, feature.key] 
+                              return e.target.checked
+                                ? [...prev, feature.key]
                                 : prev.filter(f => f !== feature.key);
                             });
                           }}
@@ -462,13 +466,13 @@ export default function AdminPackageManagerPage() {
                 </Grid>
               </Box>
 
-              <TextField 
-                label="Price (₹)" 
-                type="number" 
-                fullWidth 
-                required 
-                value={packagePrice} 
-                onChange={e => setPackagePrice(e.target.value)} 
+              <TextField
+                label="Price (₹)"
+                type="number"
+                fullWidth
+                required
+                value={packagePrice}
+                onChange={e => setPackagePrice(e.target.value)}
                 helperText={`Saved internally in cents as: ${formatMoney(packageTotalPrice)}`}
               />
             </Stack>

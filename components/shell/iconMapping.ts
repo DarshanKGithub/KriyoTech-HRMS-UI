@@ -19,7 +19,7 @@ import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
 import BadgeRoundedIcon from '@mui/icons-material/BadgeRounded';
 import ReportProblemRoundedIcon from '@mui/icons-material/ReportProblemRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
-import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
+
 import EngageIcon from '@mui/icons-material/FavoriteRounded';
 import WorkIcon from '@mui/icons-material/WorkRounded';
 import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
@@ -28,9 +28,9 @@ import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
 import SavingsRoundedIcon from '@mui/icons-material/SavingsRounded';
 import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
 import AccountBalanceWalletRoundedIcon from '@mui/icons-material/AccountBalanceWalletRounded';
-import EventBusyRoundedIcon from '@mui/icons-material/EventBusyRounded';
+
 import OrgChartIcon from '@mui/icons-material/AccountTreeRounded';
-import GradeRoundedIcon from '@mui/icons-material/GradeRounded';
+
 import EmojiEventsIcon from '@mui/icons-material/EmojiEventsRounded';
 
 import InsertChartOutlinedRoundedIcon from '@mui/icons-material/InsertChartOutlinedRounded';
@@ -48,7 +48,7 @@ import ConfirmationNumberRoundedIcon from '@mui/icons-material/ConfirmationNumbe
 import MarkEmailUnreadRoundedIcon from '@mui/icons-material/MarkEmailUnreadRounded';
 import DisplaySettingsRoundedIcon from '@mui/icons-material/DisplaySettingsRounded';
 
-export const iconMap: Record<string, React.ComponentType<any>> = {
+export const iconMap: Record<string, typeof DashboardRoundedIcon> = {
   'dashboard': DashboardRoundedIcon,
   'home': DashboardRoundedIcon,
   'leave': DirectionsRunRoundedIcon,

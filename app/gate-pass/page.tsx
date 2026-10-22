@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState, useEffect } from 'react';
 import {
   Box,
@@ -90,7 +92,7 @@ export default function GatePassPage() {
         const data: PaginatedResponse = await res.json();
         setGatePasses(data.items);
       }
-    } catch (err) {
+    } catch  {
       setError('Failed to load gate passes');
     } finally {
       setLoading(false);
@@ -133,7 +135,7 @@ export default function GatePassPage() {
         const err = await res.json();
         setError(err.detail || 'Failed to request gate pass');
       }
-    } catch (err) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -217,7 +219,7 @@ export default function GatePassPage() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setOpenModal(true)}
-            sx={{ bgcolor: '#7C3AED', textTransform: 'none', fontWeight: 600 }}
+            sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 600 }}
           >
             Request Gate Pass
           </Button>
@@ -227,7 +229,7 @@ export default function GatePassPage() {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 2 }}>{success}</Alert>}
 
-      <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb' }}>
+      <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3' }}>
         <CardContent sx={{ p: 0 }}>
           {gatePasses.length === 0 ? (
             <Typography sx={{ p: 4, textAlign: 'center', color: 'text.secondary' }}>
@@ -235,7 +237,7 @@ export default function GatePassPage() {
             </Typography>
           ) : (
             <Table>
-              <TableHead sx={{ bgcolor: '#f9fafb' }}>
+              <TableHead sx={{ bgcolor: '#f8faf9' }}>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 600 }}>Date Requested</TableCell>
                   {isAdmin && <TableCell sx={{ fontWeight: 600 }}>Employee</TableCell>}
@@ -250,7 +252,7 @@ export default function GatePassPage() {
                 {gatePasses.map((gp) => {
                   const colors = getStatusColor(gp.status);
                   return (
-                    <TableRow key={gp.id} sx={{ '&:hover': { bgcolor: '#f9fafb' } }}>
+                    <TableRow key={gp.id} sx={{ '&:hover': { bgcolor: '#f8faf9' } }}>
                       <TableCell sx={{ fontSize: '0.9rem' }}>
                         {new Date(gp.created_at).toLocaleDateString()}
                       </TableCell>
@@ -288,7 +290,7 @@ export default function GatePassPage() {
                                 size="small"
                                 onClick={() => handleApprove(gp.id)}
                                 disabled={approving === gp.id}
-                                sx={{ color: '#10b981' }}
+                                sx={{ color: '#17634f' }}
                               >
                                 <ThumbUpIcon fontSize="small" />
                               </IconButton>
@@ -296,7 +298,7 @@ export default function GatePassPage() {
                                 size="small"
                                 onClick={() => handleReject(gp.id)}
                                 disabled={approving === gp.id}
-                                sx={{ color: '#ef4444' }}
+                                sx={{ color: '#b42338' }}
                               >
                                 <ThumbDownIcon fontSize="small" />
                               </IconButton>
@@ -368,7 +370,7 @@ export default function GatePassPage() {
           <Button
             onClick={handleSubmit}
             variant="contained"
-            sx={{ bgcolor: '#7C3AED', textTransform: 'none' }}
+            sx={{ bgcolor: '#17634f', textTransform: 'none' }}
           >
             Request Gate Pass
           </Button>

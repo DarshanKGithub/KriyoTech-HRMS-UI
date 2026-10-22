@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -110,14 +112,14 @@ export default function NotificationSettingsPage() {
   return (
     <Box sx={{ p: { xs: 1, sm: 2, md: 3 } }}>
       <Breadcrumbs sx={{ mb: 2 }} />
-      <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.primary', mb: 2.5 }}>
+      <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', mb: 2.5 }}>
         Notification Settings
       </Typography>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 2 }}>{success}</Alert>}
 
-      <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+      <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
         <CardContent>
           {loading ? (
             <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>

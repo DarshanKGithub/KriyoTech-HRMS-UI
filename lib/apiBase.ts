@@ -4,13 +4,15 @@ function isPlaceholderUrl(url: string) {
   return !url || PLACEHOLDER_HOSTS.some((host) => url.includes(host));
 }
 
-function isLocalHostname(hostname: string) {
-  return hostname === 'localhost' || hostname === '127.0.0.1';
-}
-
 export function getApiBaseUrl(): string {
   const raw = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ?? '';
-  return raw.replace(/\/$/, '');
+  if (!isPlaceholderUrl(raw)) {
+    return raw.replace(/\/$/, '');
+  }
+
+  // Next.js and Django run on separate ports during local development.
+  // Keep production's same-origin behavior when no API URL is configured.
+  return process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:8000' : '';
 }
 
 /** @deprecated Prefer getApiBaseUrl() inside client fetch handlers. */
@@ -42,11 +44,15 @@ export function isNetworkFetchError(error: unknown): boolean {
 
 export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
   try {
-    return await fetch(input, init);
+    const response = await fetch(input, init);
+    if (response.status === 401 && !/\/auth\/login\/?(?:\?|$)/.test(input) && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('kriyohr:session-expired'));
+    }
+    return response;
   } catch (error) {
     if (isNetworkFetchError(error)) {
       throw new Error(
-        `Cannot reach the UpsatirsHR API at ${getApiBaseUrl()}. Make sure the backend is running (uvicorn on port 8000).`
+        `Cannot reach the KriyoHR API at ${getApiBaseUrl()}. Make sure the Django backend is running on port 8000.`
       );
     }
     throw error;

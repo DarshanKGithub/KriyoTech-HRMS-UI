@@ -1,113 +1,30 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/components/auth/AuthContext';
-import { getPermissionsForRole } from '@/components/auth/rolePermissions';
-import { getApiBaseUrl } from '@/lib/apiBase';
+import { apiRequest } from '@/lib/api';
+import { hasFeature } from '@/lib/entitlements';
 
-const API_BASE_URL = getApiBaseUrl();
-
-type PermissionPayload = {
-  role: string;
-  permissions: string[];
-};
-
-type PermissionState = {
-  status: 'idle' | 'loading' | 'ready' | 'error';
-  role: string | null;
-  permissions: string[];
-};
-
+type PermissionPayload = { role: string; permissions: string[] };
 export function usePermissions() {
-  const { status: authStatus, token, isAuthenticated, user } = useAuth();
-  const [state, setState] = useState<PermissionState>({
-    status: 'idle',
-    role: null,
-    permissions: []
+  const { token, isAuthenticated, user } = useAuth();
+  const query = useQuery({
+    queryKey: ['permissions', user?.id, user?.tenant_id, user?.role],
+    queryFn: ({ signal }) => apiRequest<PermissionPayload>('/auth/me/permissions', token, { signal }),
+    enabled: isAuthenticated && Boolean(token),
+    retry: false,
+    staleTime: 60_000,
   });
-
-  useEffect(() => {
-    if (authStatus !== 'ready') {
-      return;
-    }
-
-    if (!isAuthenticated || !token) {
-      setState({ status: 'ready', role: null, permissions: [] });
-      return;
-    }
-
-    let cancelled = false;
-    setState((prev) => ({ ...prev, status: 'loading' }));
-
-    void fetch(`${API_BASE_URL}/auth/me/permissions`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error('Unable to fetch permissions');
-        }
-        return (await res.json()) as PermissionPayload;
-      })
-      .then((payload) => {
-        if (cancelled) {
-          return;
-        }
-        const resolvedRole = payload.role ?? user?.role ?? null;
-        const resolvedPermissions = Array.isArray(payload.permissions) && payload.permissions.length > 0
-          ? payload.permissions
-          : getPermissionsForRole(resolvedRole);
-        setState({
-          status: 'ready',
-          role: resolvedRole,
-          permissions: resolvedPermissions
-        });
-      })
-      .catch(() => {
-        if (cancelled) {
-          return;
-        }
-        setState({
-          status: 'ready',
-          role: user?.role ?? null,
-          permissions: getPermissionsForRole(user?.role)
-        });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authStatus, isAuthenticated, token, user?.role]);
-
-  const permissionSet = useMemo(() => new Set(state.permissions), [state.permissions]);
-
-  const permissionSetWithWildcard = useMemo(() => permissionSet, [permissionSet]);
-
-  const hasPermission = useCallback(
-    (permission: string) => permissionSetWithWildcard.has('*') || permissionSetWithWildcard.has(permission),
-    [permissionSetWithWildcard]
-  );
-
-  const hasAnyPermission = useCallback(
-    (permissions: string[]) => {
-      if (permissions.length === 0) {
-        return true;
-      }
-      return permissions.some((permission) => hasPermission(permission));
-    },
-    [hasPermission]
-  );
-
-  const entitlementSet = useMemo(() => new Set(user?.entitlements ?? []), [user?.entitlements]);
-
-  const hasEntitlement = useCallback((featureKey: string) => entitlementSet.has(featureKey), [entitlementSet]);
-
+  // An empty/error response means no access. Never grant privileges from local role fallbacks.
+  const permissionSet = useMemo(() => new Set(query.data?.permissions ?? []), [query.data]);
+  const hasPermission = useCallback((permission: string) => permissionSet.has('*') || permissionSet.has(permission), [permissionSet]);
+  const hasAnyPermission = useCallback((permissions: string[]) => permissions.length === 0 || permissions.some(hasPermission), [hasPermission]);
+  const hasEntitlement = useCallback((feature: string) => hasFeature(user?.entitlements ?? [], feature), [user?.entitlements]);
   return {
-    ...state,
-    hasPermission,
-    hasAnyPermission,
-    hasEntitlement,
-    permissionSet
+    status: !isAuthenticated ? 'idle' : query.isPending ? 'loading' : query.isError ? 'error' : 'ready',
+    role: query.data?.role ?? user?.role ?? null,
+    permissions: query.data?.permissions ?? [], permissionSet, hasPermission, hasAnyPermission, hasEntitlement,
+    error: query.error, refetch: query.refetch,
   };
 }

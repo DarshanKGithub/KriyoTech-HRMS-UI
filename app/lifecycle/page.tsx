@@ -1,4 +1,7 @@
 'use client';
+import { PageHeader } from '@/components/common/PageHeader';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -132,7 +135,7 @@ export default function LifecyclePage() {
     { label: 'Offers', value: summary.offers, icon: BadgeIcon, color: '#dbeafe' },
     { label: 'Onboarding', value: summary.onboarding, icon: AssignmentTurnedInIcon, color: '#dcfce7' },
     { label: 'Exits', value: summary.exits, icon: ExitToAppIcon, color: '#fee2e2' },
-    { label: 'Assets', value: summary.assets, icon: Inventory2Icon, color: '#ede9fe' },
+    { label: 'Assets', value: summary.assets, icon: Inventory2Icon, color: '#e4f1eb' },
   ], [summary]);
 
   async function fetchData() {
@@ -286,19 +289,11 @@ export default function LifecyclePage() {
   }
 
   return (
-    <Box sx={{ px: { xs: 2, md: 4 }, py: 3 }}>
+    <Box>
       <Breadcrumbs />
 
       <Stack spacing={3}>
-        <Box>
-          <Chip label="Lifecycle" sx={{ bgcolor: '#e0f2fe', color: '#0369a1', fontWeight: 700 }} />
-          <Typography variant="h4" sx={{ mt: 1.5, fontWeight: 900, letterSpacing: '-0.04em', color: 'text.primary' }}>
-            Offer, onboarding, exit, and assets
-          </Typography>
-          <Typography sx={{ color: 'text.secondary', maxWidth: 840 }}>
-            This hub combines the main post-hire HR workflows into one place so the team can manage the employee lifecycle without jumping between screens.
-          </Typography>
-        </Box>
+        <PageHeader title="Every step of the journey" eyebrow="Employee lifecycle" description="Manage offers, onboarding, assets and exits in one connected workspace." />
 
         {error && <Alert severity="error">{error}</Alert>}
 
@@ -307,12 +302,12 @@ export default function LifecyclePage() {
             const Icon = card.icon;
             return (
               <Grid item xs={12} sm={6} lg={3} key={card.label}>
-                <Card sx={{ borderRadius: 4, border: '1px solid #e2e8f0' }}>
+                <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0' }}>
                   <CardContent>
                     <Stack direction="row" justifyContent="space-between" alignItems="center">
                       <Box>
                         <Typography sx={{ color: 'text.secondary', fontSize: 13, fontWeight: 700 }}>{card.label}</Typography>
-                        <Typography variant="h4" sx={{ mt: 1, fontWeight: 900, color: 'text.primary' }}>{card.value}</Typography>
+                        <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: 'text.primary' }}>{card.value}</Typography>
                       </Box>
                       <Box sx={{ width: 44, height: 44, borderRadius: 3, display: 'grid', placeItems: 'center', bgcolor: card.color }}>
                         <Icon sx={{ color: 'text.primary' }} />
@@ -329,11 +324,11 @@ export default function LifecyclePage() {
           <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 260 }}><CircularProgress /></Box>
         ) : (
           <Stack spacing={4}>
-            <Card sx={{ borderRadius: 4, border: '1px solid #e2e8f0' }}>
+            <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0' }}>
               <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                   <Box>
-                    <Typography variant="h6" sx={{ fontWeight: 800 }}>Offer management</Typography>
+                    <Typography variant="h6" sx={{ fontWeight: 700 }}>Offer management</Typography>
                     <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>Draft, send, and track offers.</Typography>
                   </Box>
                   <Button component={Link} href="/recruitment" variant="outlined" sx={{ textTransform: 'none', fontWeight: 700 }}>Recruitment</Button>
@@ -400,9 +395,9 @@ export default function LifecyclePage() {
               </CardContent>
             </Card>
 
-            <Card sx={{ borderRadius: 4, border: '1px solid #e2e8f0' }}>
+            <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0' }}>
               <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.5 }}>Onboarding and probation</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>Onboarding and probation</Typography>
                 <Typography sx={{ color: 'text.secondary', fontSize: 14, mb: 2 }}>Track new hire setup and probation progress.</Typography>
 
                 <Grid container spacing={2.5} sx={{ mb: 2 }}>
@@ -431,9 +426,9 @@ export default function LifecyclePage() {
               </CardContent>
             </Card>
 
-            <Card sx={{ borderRadius: 4, border: '1px solid #e2e8f0' }}>
+            <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0' }}>
               <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.5 }}>Exit management and full-and-final</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>Exit management and full-and-final</Typography>
                 <Typography sx={{ color: 'text.secondary', fontSize: 14, mb: 2 }}>Track resignations, termination, notice periods, and settlements.</Typography>
 
                 <Grid container spacing={2.5} sx={{ mb: 2 }}>
@@ -464,9 +459,9 @@ export default function LifecyclePage() {
               </CardContent>
             </Card>
 
-            <Card sx={{ borderRadius: 4, border: '1px solid #e2e8f0' }}>
+            <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0' }}>
               <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.5 }}>Asset and inventory</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>Asset and inventory</Typography>
                 <Typography sx={{ color: 'text.secondary', fontSize: 14, mb: 2 }}>Track laptops, devices, and assigned equipment.</Typography>
 
                 <Grid container spacing={2.5} sx={{ mb: 2 }}>
@@ -500,9 +495,9 @@ export default function LifecyclePage() {
           </Stack>
         )}
 
-        <Card sx={{ borderRadius: 4, border: '1px solid #e2e8f0' }}>
+        <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0' }}>
           <CardContent sx={{ p: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800 }}>What this page does</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>What this page does</Typography>
             <Typography sx={{ mt: 1, color: 'text.secondary', lineHeight: 1.8 }}>
               Lifecycle unifies the post-hire HR processes into one working surface. Offers connect hiring to joining, onboarding tracks the probation journey, exits cover settlement and offboarding, and inventory keeps company assets mapped to employees.
             </Typography>
@@ -511,9 +506,9 @@ export default function LifecyclePage() {
       </Stack>
 
       {statusTarget && (
-        <Card sx={{ position: 'fixed', right: 24, bottom: 24, zIndex: 1300, width: { xs: 'calc(100% - 48px)', sm: 420 }, borderRadius: 4, border: '1px solid #e2e8f0', boxShadow: '0 20px 40px rgba(15, 23, 42, 0.18)' }}>
+        <Card sx={{ position: 'fixed', right: 24, bottom: 24, zIndex: 1300, width: { xs: 'calc(100% - 48px)', sm: 420 }, borderRadius: 4, border: '1px solid #dce5e0', boxShadow: '0 20px 40px rgba(23, 43, 39, 0.18)' }}>
           <CardContent>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>Update status</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Update status</Typography>
             <Stack spacing={2}>
               <TextField
                 select

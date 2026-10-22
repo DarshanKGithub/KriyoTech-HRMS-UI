@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -157,7 +159,7 @@ export default function ShiftsPage() {
   }
 
   return (
-    <Box className="min-h-screen bg-[linear-gradient(180deg,#fcfcfe_0%,#f6f7ff_100%)] p-4 sm:p-6 lg:p-8">
+    <Box className="w-full">
       <Box className="mx-auto max-w-4xl">
         <Breadcrumbs />
         <Stack spacing={3}>
@@ -166,11 +168,11 @@ export default function ShiftsPage() {
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ xs: 'flex-start', md: 'center' }} justifyContent="space-between">
               <Box>
                 <Chip
-                  icon={<ClockIcon sx={{ color: '#4f4b9c !important' }} />}
+                  icon={<ClockIcon sx={{ color: '#17634f !important' }} />}
                   label="Shift Management"
-                  sx={{ bgcolor: 'rgba(178, 174, 242, 0.16)', color: '#4f4b9c', fontWeight: 800 }}
+                  sx={{ bgcolor: 'rgba(23, 99, 79, 0.16)', color: '#17634f', fontWeight: 700 }}
                 />
-                <Typography variant="h4" sx={{ mt: 1.5, fontWeight: 800, letterSpacing: '-0.03em', color: 'text.primary' }}>
+                <Typography variant="h4" sx={{ mt: 1.5, fontWeight: 700, letterSpacing: '-0.03em', color: 'text.primary' }}>
                   Manage Shifts
                 </Typography>
                 <Typography sx={{ mt: 0.8, color: 'text.secondary' }}>
@@ -194,7 +196,7 @@ export default function ShiftsPage() {
           {success && <Alert severity="success">{success}</Alert>}
 
           {/* Shifts Table */}
-          <Card sx={{ borderRadius: 4, border: '1px solid #e7e9ef' }}>
+          <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0' }}>
             <CardContent>
               {shifts.length > 0 ? (
                 <Box sx={{ overflowX: 'auto' }}>

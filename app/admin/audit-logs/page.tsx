@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -116,12 +118,12 @@ export default function AuditLogsPage() {
     void fetchLogs();
   }, [auth.token, page, pageSize, objectType, actorId]);
 
-  function handleObjectTypeChange(e: any) {
+  function handleObjectTypeChange(e: {target: {value: string}}) {
     setObjectType(e.target.value);
     setPage(1);
   }
 
-  function handleActorIdChange(e: any) {
+  function handleActorIdChange(e: {target: {value: string}}) {
     setActorId(e.target.value);
     setPage(1);
   }
@@ -145,7 +147,7 @@ export default function AuditLogsPage() {
   }
 
   return (
-    <Box className="min-h-screen bg-[linear-gradient(180deg,#fcfcfe_0%,#f6f7ff_100%)] p-4 sm:p-6 lg:p-8">
+    <Box className="w-full">
       <Box className="mx-auto max-w-7xl">
         <Breadcrumbs />
         <Stack spacing={3}>
@@ -154,23 +156,23 @@ export default function AuditLogsPage() {
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ xs: 'flex-start', md: 'center' }} justifyContent="space-between">
               <Box>
                 <Chip
-                  icon={<AuditIcon sx={{ color: '#4f4b9c !important' }} />}
+                  icon={<AuditIcon sx={{ color: '#17634f !important' }} />}
                   label="Audit Logs"
-                  sx={{ bgcolor: 'rgba(178, 174, 242, 0.16)', color: '#4f4b9c', fontWeight: 800 }}
+                  sx={{ bgcolor: 'rgba(23, 99, 79, 0.16)', color: '#17634f', fontWeight: 700 }}
                 />
-                <Typography variant="h4" sx={{ mt: 1.5, fontWeight: 800, letterSpacing: '-0.03em', color: 'text.primary' }}>
+                <Typography variant="h4" sx={{ mt: 1.5, fontWeight: 700, letterSpacing: '-0.03em', color: 'text.primary' }}>
                   System audit trail
                 </Typography>
                 <Typography sx={{ mt: 0.8, color: 'text.secondary' }}>
                   View all actions performed on the system including employee, department, and organizational changes.
                 </Typography>
               </Box>
-              <Chip label={`Admin Access`} sx={{ bgcolor: 'rgba(146, 141, 221, 0.16)', color: '#4f4b9c', fontWeight: 800 }} />
+              <Chip label={`Admin Access`} sx={{ bgcolor: 'rgba(71, 135, 110, 0.16)', color: '#17634f', fontWeight: 700 }} />
             </Stack>
           </Box>
 
           {/* Filters */}
-          <Card sx={{ borderRadius: 4, border: '1px solid #e7e9ef', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
+          <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
             <CardContent>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="flex-end" useFlexGap flexWrap="wrap">
                 <FormControl sx={{ minWidth: 200 }}>
@@ -219,7 +221,7 @@ export default function AuditLogsPage() {
 
           {/* Logs Table */}
           {!loading && logs.length > 0 && (
-            <Card sx={{ borderRadius: 4, border: '1px solid #e7e9ef', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
+            <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
               <CardContent sx={{ p: 0 }}>
                 <Box sx={{ overflowX: 'auto' }}>
                   <Table sx={{ minWidth: 900 }}>

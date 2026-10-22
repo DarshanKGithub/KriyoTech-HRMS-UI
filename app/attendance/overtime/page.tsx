@@ -1,5 +1,7 @@
 'use client';
 
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState, useEffect } from 'react';
 import {
   Box,
@@ -34,12 +36,12 @@ import { getApiBaseUrl } from '@/lib/apiBase';
 const API_BASE = getApiBaseUrl();
 
 const commonCardStyles = {
-  borderRadius: 0,
-  boxShadow: '0 6px 20px rgba(0, 0, 0, 0.15)',
+  borderRadius: '10px',
+  boxShadow: '0 2px 12px rgba(23, 43, 39, 0.045)',
   bgcolor: '#ffffff',
   height: '100%',
-  
-  
+
+
 };
 
 interface OvertimeRequest {
@@ -96,7 +98,7 @@ export default function OvertimePage() {
         setRequests(data.items);
         setTotal(data.total);
       }
-    } catch (err) {
+    } catch  {
       setError('Failed to load overtime requests');
     } finally {
       setLoading(false);
@@ -133,7 +135,7 @@ export default function OvertimePage() {
         const err = await res.json();
         setError(err.detail || 'Failed to create request');
       }
-    } catch (err) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -173,13 +175,13 @@ export default function OvertimePage() {
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'pending':
-        return { bg: 'rgba(245, 158, 11, 0.1)', text: '#f59e0b' };
+        return { bg: 'rgba(147, 98, 0, 0.1)', text: '#936200' };
       case 'approved':
-        return { bg: 'rgba(16, 185, 129, 0.1)', text: '#10b981' };
+        return { bg: 'rgba(23, 99, 79, 0.1)', text: '#17634f' };
       case 'rejected':
-        return { bg: 'rgba(239, 68, 68, 0.1)', text: '#ef4444' };
+        return { bg: 'rgba(180, 35, 56, 0.1)', text: '#b42338' };
       default:
-        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#64748b' };
+        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#52645e' };
     }
   };
 
@@ -190,21 +192,21 @@ export default function OvertimePage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#1e293b', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <MoreTimeIcon sx={{ color: '#6366f1' }} /> 
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <MoreTimeIcon sx={{ color: '#17634f' }} />
           Overtime Requests
         </Typography>
         <Button
           variant="contained"
           startIcon={<AddIcon />}
           onClick={() => setOpenModal(true)}
-          sx={{ 
-            bgcolor: '#6366f1', 
-            textTransform: 'none', 
-            fontWeight: 700, 
+          sx={{
+            bgcolor: '#17634f',
+            textTransform: 'none',
+            fontWeight: 700,
             borderRadius: 2,
-            boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
-            '&:hover': { bgcolor: '#4f46e5' }
+            boxShadow: '0 4px 12px rgba(23, 99, 79, 0.2)',
+            '&:hover': { bgcolor: '#124d3e' }
           }}
         >
           Request Overtime
@@ -215,24 +217,24 @@ export default function OvertimePage() {
         <Grid item xs={12} sm={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3 }}>
-              <Typography sx={{ color: '#64748b', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Requests</Typography>
-              <Typography variant="h4" sx={{ mt: 1, fontWeight: 900, color: '#6366f1' }}>{total}</Typography>
+              <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Requests</Typography>
+              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#17634f' }}>{total}</Typography>
             </CardContent>
           </Card>
         </Grid>
         <Grid item xs={12} sm={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3 }}>
-              <Typography sx={{ color: '#64748b', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Overtime Hours</Typography>
-              <Typography variant="h4" sx={{ mt: 1, fontWeight: 900, color: '#10b981' }}>{totalOvertimeHours.toFixed(1)}h</Typography>
+              <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Overtime Hours</Typography>
+              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#17634f' }}>{totalOvertimeHours.toFixed(1)}h</Typography>
             </CardContent>
           </Card>
         </Grid>
         <Grid item xs={12} sm={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3 }}>
-              <Typography sx={{ color: '#64748b', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pending Approvals</Typography>
-              <Typography variant="h4" sx={{ mt: 1, fontWeight: 900, color: '#f59e0b' }}>{pendingRequests}</Typography>
+              <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pending Approvals</Typography>
+              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#936200' }}>{pendingRequests}</Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -245,34 +247,34 @@ export default function OvertimePage() {
         <CardContent sx={{ p: 0 }}>
           {loading && requests.length === 0 ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress sx={{ color: '#6366f1' }} />
+              <CircularProgress sx={{ color: '#17634f' }} />
             </Box>
           ) : requests.length === 0 ? (
             <Box sx={{ py: 8, textAlign: 'center' }}>
-              <MoreTimeIcon sx={{ fontSize: 48, color: '#cbd5e1', mb: 2 }} />
-              <Typography sx={{ color: '#1e293b', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No overtime requests found</Typography>
-              <Typography sx={{ color: '#64748b' }}>Click 'Request Overtime' to log extra hours.</Typography>
+              <MoreTimeIcon sx={{ fontSize: 48, color: '#cbd8d0', mb: 2 }} />
+              <Typography sx={{ color: '#172b27', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No overtime requests found</Typography>
+              <Typography sx={{ color: '#52645e' }}>Click &apos;Request Overtime&apos; to log extra hours.</Typography>
             </Box>
           ) : (
             <Box sx={{ overflowX: 'auto' }}>
               <Table>
-                <TableHead sx={{ bgcolor: '#f8fafc' }}>
+                <TableHead sx={{ bgcolor: '#f5f7f5' }}>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 700, color: '#64748b', textTransform: 'uppercase', fontSize: '0.8rem' }}>Date</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#64748b', textTransform: 'uppercase', fontSize: '0.8rem' }}>Hours</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#64748b', textTransform: 'uppercase', fontSize: '0.8rem' }}>Reason</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#64748b', textTransform: 'uppercase', fontSize: '0.8rem' }}>Status</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#64748b', textTransform: 'uppercase', fontSize: '0.8rem', align: 'right' }}>Actions</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Date</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Hours</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Reason</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Status</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem', align: 'right' }}>Actions</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {requests.map((req) => {
                     const colors = getStatusColor(req.status);
                     return (
-                      <TableRow key={req.id} sx={{ '& td': { borderBottom: '1px solid #f1f5f9', py: 2.5 } }}>
-                        <TableCell sx={{ fontWeight: 600, color: '#1e293b' }}>{new Date(req.date).toLocaleDateString()}</TableCell>
-                        <TableCell sx={{ fontWeight: 700, color: '#1e293b' }}>{req.hours}h</TableCell>
-                        <TableCell sx={{ color: '#475569', fontWeight: 500 }}>{req.reason || '-'}</TableCell>
+                      <TableRow key={req.id} sx={{ '& td': { borderBottom: '1px solid #edf4ef', py: 2.5 } }}>
+                        <TableCell sx={{ fontWeight: 600, color: '#172b27' }}>{new Date(req.date).toLocaleDateString()}</TableCell>
+                        <TableCell sx={{ fontWeight: 700, color: '#172b27' }}>{req.hours}h</TableCell>
+                        <TableCell sx={{ color: '#52645e', fontWeight: 500 }}>{req.reason || '-'}</TableCell>
                         <TableCell>
                           <Chip
                             label={req.status}
@@ -294,7 +296,7 @@ export default function OvertimePage() {
                                 startIcon={<ThumbUpIcon sx={{ fontSize: '1.1rem !important' }} />}
                                 onClick={() => handleApprove(req.id)}
                                 disabled={approving === req.id}
-                                sx={{ bgcolor: '#10b981', boxShadow: 'none', px: 1.5, py: 0.5, borderRadius: 1.5, minWidth: 0, textTransform: 'none', fontWeight: 600 }}
+                                sx={{ bgcolor: '#17634f', boxShadow: 'none', px: 1.5, py: 0.5, borderRadius: 1.5, minWidth: 0, textTransform: 'none', fontWeight: 600 }}
                               >
                                 Approve
                               </Button>
@@ -304,13 +306,13 @@ export default function OvertimePage() {
                                 startIcon={<ThumbDownIcon sx={{ fontSize: '1.1rem !important' }} />}
                                 onClick={() => handleReject(req.id)}
                                 disabled={approving === req.id}
-                                sx={{ bgcolor: '#ef4444', boxShadow: 'none', px: 1.5, py: 0.5, borderRadius: 1.5, minWidth: 0, textTransform: 'none', fontWeight: 600 }}
+                                sx={{ bgcolor: '#b42338', boxShadow: 'none', px: 1.5, py: 0.5, borderRadius: 1.5, minWidth: 0, textTransform: 'none', fontWeight: 600 }}
                               >
                                 Reject
                               </Button>
                             </Stack>
                           ) : (
-                            <Typography sx={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 500 }}>Processed</Typography>
+                            <Typography sx={{ color: '#82948c', fontSize: '0.85rem', fontWeight: 500 }}>Processed</Typography>
                           )}
                         </TableCell>
                       </TableRow>
@@ -323,14 +325,14 @@ export default function OvertimePage() {
         </CardContent>
       </Card>
 
-      <Dialog 
-        open={openModal} 
-        onClose={() => setOpenModal(false)} 
-        maxWidth="sm" 
+      <Dialog
+        open={openModal}
+        onClose={() => setOpenModal(false)}
+        maxWidth="sm"
         fullWidth
         PaperProps={{ sx: { borderRadius: 4, p: 1 } }}
       >
-        <DialogTitle sx={{ fontWeight: 800, color: '#1e293b', fontSize: '1.25rem' }}>Request Overtime</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, color: '#172b27', fontSize: '1.25rem' }}>Request Overtime</DialogTitle>
         <DialogContent>
           <Stack spacing={3} sx={{ mt: 1 }}>
             <TextField
@@ -343,7 +345,7 @@ export default function OvertimePage() {
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 2,
-                  bgcolor: '#fafbfd'
+                  bgcolor: '#f8faf9'
                 }
               }}
             />
@@ -357,7 +359,7 @@ export default function OvertimePage() {
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 2,
-                  bgcolor: '#fafbfd'
+                  bgcolor: '#f8faf9'
                 }
               }}
             />
@@ -371,18 +373,18 @@ export default function OvertimePage() {
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 2,
-                  bgcolor: '#fafbfd'
+                  bgcolor: '#f8faf9'
                 }
               }}
             />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 3 }}>
-          <Button onClick={() => setOpenModal(false)} sx={{ textTransform: 'none', fontWeight: 600, color: '#64748b' }}>Cancel</Button>
+          <Button onClick={() => setOpenModal(false)} sx={{ textTransform: 'none', fontWeight: 600, color: '#52645e' }}>Cancel</Button>
           <Button
             onClick={handleSubmit}
             variant="contained"
-            sx={{ bgcolor: '#6366f1', textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3, '&:hover': { bgcolor: '#4f46e5' } }}
+            sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3, '&:hover': { bgcolor: '#124d3e' } }}
           >
             Submit Request
           </Button>

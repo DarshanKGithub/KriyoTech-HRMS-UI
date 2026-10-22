@@ -1,7 +1,15 @@
 'use client';
 
+
+
+import type { EmployeeTrainingPublic, CertificationPublic, TrainingCoursePublic, CertificationVerifyPublic } from '@/types/api.generated';
+
+import { confirmAction } from '@/lib/feedback';
+
+import { apiFetch as fetch } from '@/lib/apiBase';
+
 import { useState, useEffect } from 'react';
-import { Box, Card, CardContent, Typography, Stack, CircularProgress, Alert, Table, TableHead, TableRow, TableCell, TableBody, Tabs, Tab, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem, Chip } from '@mui/material';
+import { Box, Card, CardContent, Typography, Stack, CircularProgress, Alert, Table, TableHead, TableRow, TableCell, TableBody, Tabs, Tab, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip } from '@mui/material';
 import SchoolIcon from '@mui/icons-material/School';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import AddIcon from '@mui/icons-material/Add';
@@ -23,9 +31,9 @@ export default function TrainingCertificationPage() {
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
-  const [trainings, setTrainings] = useState<any[]>([]);
-  const [certifications, setCertifications] = useState<any[]>([]);
-  const [allCourses, setAllCourses] = useState<any[]>([]);
+  const [trainings, setTrainings] = useState<EmployeeTrainingPublic[]>([]);
+  const [certifications, setCertifications] = useState<CertificationPublic[]>([]);
+  const [allCourses, setAllCourses] = useState<TrainingCoursePublic[]>([]);
   const [openCertDialog, setOpenCertDialog] = useState(false);
   const [certForm, setCertForm] = useState({
     name: '',
@@ -36,7 +44,7 @@ export default function TrainingCertificationPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [verifyId, setVerifyId] = useState('');
-  const [verifyResult, setVerifyResult] = useState<any>(null);
+  const [verifyResult, setVerifyResult] = useState<CertificationVerifyPublic | null>(null);
 
   const canManagePerformance = hasPermission('manage_performance');
 
@@ -64,7 +72,7 @@ export default function TrainingCertificationPage() {
       if (trainingsRes.ok) setTrainings(await trainingsRes.json());
       if (certsRes.ok) setCertifications(await certsRes.json());
       if (coursesRes.ok) setAllCourses(await coursesRes.json());
-    } catch (e: any) {
+    } catch (e: unknown) {
       setError('Failed to load training data');
       console.error(e);
     } finally {
@@ -101,7 +109,7 @@ export default function TrainingCertificationPage() {
         const err = await res.json().catch(() => null);
         setError(err?.detail || 'Failed to add certification');
       }
-    } catch (e) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -128,7 +136,7 @@ export default function TrainingCertificationPage() {
   }
 
   async function deleteCertification(certId: string) {
-    if (!confirm('Are you sure you want to delete this certification?')) return;
+    if (!await confirmAction('Are you sure you want to delete this certification?')) return;
 
     try {
       const res = await fetch(`${API_BASE}/performance/certifications/${certId}`, {
@@ -142,7 +150,7 @@ export default function TrainingCertificationPage() {
       } else {
         setError('Failed to delete certification');
       }
-    } catch (e) {
+    } catch  {
       setError('Network error');
     }
   }
@@ -165,7 +173,7 @@ export default function TrainingCertificationPage() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setOpenCertDialog(true)}
-            sx={{ bgcolor: '#6d28d9', textTransform: 'none' }}
+            sx={{ bgcolor: '#124d3e', textTransform: 'none' }}
           >
             Add Certification
           </Button>
@@ -181,50 +189,50 @@ export default function TrainingCertificationPage() {
         <>
           {/* Summary Cards */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2.5, mb: 4 }}>
-            <Card sx={{ borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
               <CardContent>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Enrolled Trainings</Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', mt: 1 }}>
+                <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary', mt: 1 }}>
                   {enrolledTrainings.length}
                 </Typography>
               </CardContent>
             </Card>
-            <Card sx={{ borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
               <CardContent>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Completed</Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', mt: 1 }}>
+                <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary', mt: 1 }}>
                   {completedTrainings.length}
                 </Typography>
               </CardContent>
             </Card>
-            <Card sx={{ borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
               <CardContent>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Active Certs</Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', mt: 1 }}>
+                <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary', mt: 1 }}>
                   {activeCerts.length}
                 </Typography>
               </CardContent>
             </Card>
-            <Card sx={{ borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
               <CardContent>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Expired Certs</Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: expiredCerts.length > 0 ? '#dc2626' : '#15162c', mt: 1 }}>
+                <Typography variant="h4" sx={{ fontWeight: 700, color: expiredCerts.length > 0 ? '#dc2626' : '#15162c', mt: 1 }}>
                   {expiredCerts.length}
                 </Typography>
               </CardContent>
             </Card>
           </Box>
 
-          <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: '1px solid #e5e7eb' }}>
+          <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: '1px solid #e0e7e3' }}>
             <Tab label="Training Enrollments" icon={<AssignmentIcon fontSize="small" />} iconPosition="start" />
             <Tab label="Certifications" icon={<SchoolIcon fontSize="small" />} iconPosition="start" />
           </Tabs>
 
           {/* Training Enrollments Tab */}
           {activeTab === 0 && (
-            <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
               <Table>
-                <TableHead sx={{ bgcolor: '#f9fafb' }}>
+                <TableHead sx={{ bgcolor: '#f8faf9' }}>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 600 }}>Course</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Instructor</TableCell>
@@ -270,7 +278,7 @@ export default function TrainingCertificationPage() {
           {/* Certifications Tab */}
           {activeTab === 1 && (
             <>
-            <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none', mb: 3, p: 2 }}>
+            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none', mb: 3, p: 2 }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
                 <TextField
                   label="Verify by ID"
@@ -279,7 +287,7 @@ export default function TrainingCertificationPage() {
                   onChange={(e) => setVerifyId(e.target.value.toUpperCase())}
                   fullWidth
                 />
-                <Button variant="contained" onClick={verifyCertification} sx={{ bgcolor: '#6d28d9', textTransform: 'none', whiteSpace: 'nowrap' }}>
+                <Button variant="contained" onClick={verifyCertification} sx={{ bgcolor: '#124d3e', textTransform: 'none', whiteSpace: 'nowrap' }}>
                   Verify Certificate
                 </Button>
               </Stack>
@@ -289,9 +297,9 @@ export default function TrainingCertificationPage() {
                 </Alert>
               )}
             </Card>
-            <Card sx={{ borderRadius: 2, border: '1px solid #e5e7eb', boxShadow: 'none' }}>
+            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
               <Table>
-                <TableHead sx={{ bgcolor: '#f9fafb' }}>
+                <TableHead sx={{ bgcolor: '#f8faf9' }}>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 600 }}>Verification ID</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Certification</TableCell>
@@ -314,7 +322,7 @@ export default function TrainingCertificationPage() {
                       const isExpired = c.expiry_date && new Date(c.expiry_date) < new Date();
                       return (
                         <TableRow key={c.id}>
-                          <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#6d28d9' }}>{c.verification_id || '—'}</TableCell>
+                          <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#124d3e' }}>{c.verification_id || '—'}</TableCell>
                           <TableCell sx={{ fontWeight: 500 }}>{c.name}</TableCell>
                           <TableCell>{c.issuing_authority}</TableCell>
                           <TableCell>{new Date(c.issue_date).toLocaleDateString()}</TableCell>
@@ -335,7 +343,7 @@ export default function TrainingCertificationPage() {
                               size="small"
                               startIcon={<DeleteIcon />}
                               onClick={() => deleteCertification(c.id)}
-                              sx={{ color: '#ef4444', textTransform: 'none' }}
+                              sx={{ color: '#b42338', textTransform: 'none' }}
                             >
                               Delete
                             </Button>
@@ -391,7 +399,7 @@ export default function TrainingCertificationPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenCertDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={addCertification} sx={{ bgcolor: '#6d28d9' }}>
+          <Button variant="contained" onClick={addCertification} sx={{ bgcolor: '#124d3e' }}>
             Add Certificate
           </Button>
         </DialogActions>

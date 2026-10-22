@@ -1,4 +1,7 @@
 'use client';
+import { PageHeader } from '@/components/common/PageHeader';
+import dayjs from 'dayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
@@ -80,12 +83,12 @@ const leaveRequestSchema = z.object({
 });
 
 const commonCardStyles = {
-  borderRadius: 0,
-  boxShadow: '0 6px 20px rgba(0, 0, 0, 0.15)',
+  borderRadius: '20px',
+  boxShadow: '0 4px 24px -12px rgba(32, 56, 47, 0.12)',
   bgcolor: '#ffffff',
   height: '100%',
-  
-  
+
+
 };
 
 type LeaveRequestFormValues = z.infer<typeof leaveRequestSchema>;
@@ -397,7 +400,7 @@ export default function LeavesPage() {
       setRequests([]);
       if (isNetworkFetchError(err)) {
         setApiUnreachable(err instanceof Error ? err.message : `Cannot reach API at ${getApiBaseUrl()}`);
-        setError(err instanceof Error ? err.message : 'Unable to connect to the UpsatirsHR API.');
+        setError(err instanceof Error ? err.message : 'Unable to connect to the KriyoHR API.');
       }
     }
   }
@@ -557,13 +560,13 @@ export default function LeavesPage() {
   const getStatusColor = (status: string) => {
     switch (normalizeStatus(status)) {
       case 'approved':
-        return '#10b981';
+        return '#17634f';
       case 'rejected':
-        return '#ef4444';
+        return '#b42338';
       case 'pending':
       case 'pending_manager':
       case 'pending_hr':
-        return '#f59e0b';
+        return '#936200';
       default:
         return '#6b7280';
     }
@@ -655,9 +658,9 @@ export default function LeavesPage() {
   const selectedCount = selectedPendingRequestIds.length;
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#fcfcfe', py: 3, px: { xs: 1, sm: 2, md: 3 } }}>
+    <Box>
       <Box className="mx-auto max-w-7xl">
-        <Breadcrumbs sx={{ mb: 3 }} />
+        <Breadcrumbs sx={{ mb: 2 }} /><PageHeader title="A little time for you" eyebrow="Leave & approvals" description="Plan time away, submit requests and keep approvals moving." />
         {/* Alerts */}
         {apiUnreachable && (
           <Alert severity="warning" onClose={() => setApiUnreachable(null)} sx={{ mb: 2 }}>
@@ -681,21 +684,21 @@ export default function LeavesPage() {
               </Grid>
             </Box>
           ) : (
-            <Card ref={formRef} sx={{ ...commonCardStyles, border: '1px solid #e7e9ef', overflow: 'hidden' }}>
+            <Card ref={formRef} sx={{ ...commonCardStyles, border: '1px solid #dce5e0', overflow: 'hidden' }}>
               <Box sx={{ p: 2, borderBottom: '1px solid #eef2f7', bgcolor: '#fcfdff' }}>
                 <Grid container spacing={1.5}>
                   {[
                     { label: 'Total Requests', value: leaveAnalytics.totalRequests, color: 'text.primary' },
                     { label: 'Pending', value: leaveAnalytics.pending, color: '#d97706' },
-                    { label: 'Approved', value: leaveAnalytics.approved, color: '#059669' },
+                    { label: 'Approved', value: leaveAnalytics.approved, color: '#17634f' },
                     { label: 'Rejected', value: leaveAnalytics.rejected, color: '#dc2626' },
-                    { label: 'Requested Days', value: leaveAnalytics.totalDaysRequested, color: '#4f46e5' },
+                    { label: 'Requested Days', value: leaveAnalytics.totalDaysRequested, color: '#124d3e' },
                   ].map((metric) => (
                     <Grid key={metric.label} item xs={6} sm={4} md={3} lg={2}>
                       <Card sx={{ ...commonCardStyles, border: '1px solid #eef2f7' }}>
                         <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 } }}>
                           <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 600 }}>{metric.label}</Typography>
-                          <Typography sx={{ fontSize: '1.1rem', color: metric.color, fontWeight: 800 }}>{metric.value}</Typography>
+                          <Typography sx={{ fontSize: '1.1rem', color: metric.color, fontWeight: 700 }}>{metric.value}</Typography>
                         </CardContent>
                       </Card>
                     </Grid>
@@ -704,13 +707,13 @@ export default function LeavesPage() {
               </Box>
 
               {/* Tab Navigation */}
-              <Box sx={{ borderBottom: '1px solid #e7e9ef', bgcolor: '#fafbfd' }}>
+              <Box sx={{ borderBottom: '1px solid #dce5e0', bgcolor: '#f8faf9' }}>
                 <Tabs
                   value={tabValue}
                   onChange={handleTabChange}
                   sx={{
                     '& .MuiTabs-indicator': {
-                      bgcolor: '#6366f1',
+                      bgcolor: '#17634f',
                       height: 3,
                       borderRadius: 3
                     },
@@ -718,10 +721,10 @@ export default function LeavesPage() {
                       textTransform: 'none',
                       fontWeight: 700,
                       fontSize: '0.95rem',
-                      color: '#64748b',
+                      color: '#52645e',
                       py: 1.5,
                       '&.Mui-selected': {
-                        color: '#6366f1',
+                        color: '#17634f',
                       },
                     },
                   }}
@@ -759,16 +762,16 @@ export default function LeavesPage() {
                                 error={!!errors.leave_type_id}
                                 MenuProps={{ PaperProps: { sx: { bgcolor: '#ffffff' } } }}
                                 sx={{
-                                  bgcolor: '#fafbfd',
+                                  bgcolor: '#f8faf9',
                                   borderRadius: 1.5,
                                   '& .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#e7e9ef',
+                                    borderColor: '#dce5e0',
                                   },
                                   '&:hover .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#d0cee4',
+                                    borderColor: '#cbd8d0',
                                   },
                                   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#928ddd',
+                                    borderColor: '#47876e',
                                   },
                                 }}
                               >
@@ -795,24 +798,7 @@ export default function LeavesPage() {
                             name="start_date"
                             control={control}
                             render={({ field }) => (
-                              <TextField
-                                {...field}
-                                type="date"
-                                fullWidth
-                                size="small"
-                                error={!!errors.start_date}
-                                helperText={errors.start_date?.message}
-                                InputLabelProps={{ shrink: true }}
-                                sx={{
-                                  '& .MuiOutlinedInput-root': {
-                                    bgcolor: '#fafbfd',
-                                    borderRadius: 1.5,
-                                    '& fieldset': { borderColor: '#e7e9ef' },
-                                    '&:hover fieldset': { borderColor: '#d0cee4' },
-                                    '&.Mui-focused fieldset': { borderColor: '#928ddd' },
-                                  },
-                                }}
-                              />
+                              <DatePicker label="From date" value={field.value ? dayjs(field.value) : null} onChange={value => field.onChange(value?.isValid() ? value.format('YYYY-MM-DD') : '')} inputRef={field.ref} slotProps={{ textField: { fullWidth: true, required: true, name: field.name, onBlur: field.onBlur, error: Boolean(errors.start_date), helperText: errors.start_date?.message } }} />
                             )}
                           />
                         </Grid>
@@ -824,24 +810,7 @@ export default function LeavesPage() {
                             name="end_date"
                             control={control}
                             render={({ field }) => (
-                              <TextField
-                                {...field}
-                                type="date"
-                                fullWidth
-                                size="small"
-                                error={!!errors.end_date}
-                                helperText={errors.end_date?.message}
-                                InputLabelProps={{ shrink: true }}
-                                sx={{
-                                  '& .MuiOutlinedInput-root': {
-                                    bgcolor: '#fafbfd',
-                                    borderRadius: 1.5,
-                                    '& fieldset': { borderColor: '#e7e9ef' },
-                                    '&:hover fieldset': { borderColor: '#d0cee4' },
-                                    '&.Mui-focused fieldset': { borderColor: '#928ddd' },
-                                  },
-                                }}
-                              />
+                              <DatePicker label="To date" value={field.value ? dayjs(field.value) : null} onChange={value => field.onChange(value?.isValid() ? value.format('YYYY-MM-DD') : '')} inputRef={field.ref} slotProps={{ textField: { fullWidth: true, required: true, name: field.name, onBlur: field.onBlur, error: Boolean(errors.end_date), helperText: errors.end_date?.message } }} />
                             )}
                           />
                         </Grid>
@@ -850,8 +819,8 @@ export default function LeavesPage() {
 
 
                       {/* Applying To */}
-                      <Box sx={{ p: 2.5, bgcolor: '#fafbfd', borderRadius: 1.5, border: '1px solid #e7e9ef', display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Avatar sx={{ bgcolor: '#928ddd', width: 40, height: 40, fontSize: '0.9rem' }}>
+                      <Box sx={{ p: 2.5, bgcolor: '#f8faf9', borderRadius: 1.5, border: '1px solid #dce5e0', display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Avatar sx={{ bgcolor: '#47876e', width: 40, height: 40, fontSize: '0.9rem' }}>
                           {auth.user?.full_name?.charAt(0).toUpperCase()}
                         </Avatar>
                         <Box sx={{ flex: 1 }}>
@@ -878,8 +847,8 @@ export default function LeavesPage() {
                                   label={email}
                                   onDelete={() => setCcEmails(ccEmails.filter((_, i) => i !== idx))}
                                   sx={{
-                                    bgcolor: 'rgba(146, 141, 221, 0.1)',
-                                    color: '#928ddd',
+                                    bgcolor: 'rgba(71, 135, 110, 0.1)',
+                                    color: '#47876e',
                                     fontWeight: 500,
                                     fontSize: '0.85rem',
                                     mb: 1,
@@ -897,11 +866,11 @@ export default function LeavesPage() {
                               size="small"
                               sx={{
                                 '& .MuiOutlinedInput-root': {
-                                  bgcolor: '#fafbfd',
+                                  bgcolor: '#f8faf9',
                                   borderRadius: 1.5,
-                                  '& fieldset': { borderColor: '#e7e9ef' },
-                                  '&:hover fieldset': { borderColor: '#d0cee4' },
-                                  '&.Mui-focused fieldset': { borderColor: '#928ddd' },
+                                  '& fieldset': { borderColor: '#dce5e0' },
+                                  '&:hover fieldset': { borderColor: '#cbd8d0' },
+                                  '&.Mui-focused fieldset': { borderColor: '#47876e' },
                                 },
                               }}
                             />
@@ -918,15 +887,15 @@ export default function LeavesPage() {
                                 }
                               }}
                               sx={{
-                                bgcolor: 'rgba(146, 141, 221, 0.1)',
-                                color: '#928ddd',
-                                '&:hover': { bgcolor: 'rgba(146, 141, 221, 0.2)' },
+                                bgcolor: 'rgba(71, 135, 110, 0.1)',
+                                color: '#47876e',
+                                '&:hover': { bgcolor: 'rgba(71, 135, 110, 0.2)' },
                               }}
                             >
                               <AddIcon />
                             </IconButton>
                           </Stack>
-                          
+
                           <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', mt: 1 }}>
                             {ccOptions?.manager && !ccEmails.includes(ccOptions.manager.email.toLowerCase()) && (
                               <Chip
@@ -974,11 +943,11 @@ export default function LeavesPage() {
                               helperText={errors.contact_details?.message}
                               sx={{
                                 '& .MuiOutlinedInput-root': {
-                                  bgcolor: '#fafbfd',
+                                  bgcolor: '#f8faf9',
                                   borderRadius: 1.5,
-                                  '& fieldset': { borderColor: '#e7e9ef' },
-                                  '&:hover fieldset': { borderColor: '#d0cee4' },
-                                  '&.Mui-focused fieldset': { borderColor: '#928ddd' },
+                                  '& fieldset': { borderColor: '#dce5e0' },
+                                  '&:hover fieldset': { borderColor: '#cbd8d0' },
+                                  '&.Mui-focused fieldset': { borderColor: '#47876e' },
                                 },
                               }}
                             />
@@ -1005,11 +974,11 @@ export default function LeavesPage() {
                               helperText={errors.reason?.message}
                               sx={{
                                 '& .MuiOutlinedInput-root': {
-                                  bgcolor: '#fafbfd',
+                                  bgcolor: '#f8faf9',
                                   borderRadius: 1.5,
-                                  '& fieldset': { borderColor: '#e7e9ef' },
-                                  '&:hover fieldset': { borderColor: '#d0cee4' },
-                                  '&.Mui-focused fieldset': { borderColor: '#928ddd' },
+                                  '& fieldset': { borderColor: '#dce5e0' },
+                                  '&:hover fieldset': { borderColor: '#cbd8d0' },
+                                  '&.Mui-focused fieldset': { borderColor: '#47876e' },
                                 },
                               }}
                             />
@@ -1027,15 +996,15 @@ export default function LeavesPage() {
                           variant="outlined"
                           startIcon={<CloudUploadIcon />}
                           sx={{
-                            borderColor: '#e7e9ef',
+                            borderColor: '#dce5e0',
                             color: 'text.secondary',
                             textTransform: 'none',
                             fontWeight: 500,
                             borderRadius: 1.5,
                             py: 1,
                             '&:hover': {
-                              borderColor: '#928ddd',
-                              bgcolor: 'rgba(146, 141, 221, 0.04)',
+                              borderColor: '#47876e',
+                              bgcolor: 'rgba(71, 135, 110, 0.04)',
                             },
                           }}
                         >
@@ -1076,7 +1045,7 @@ export default function LeavesPage() {
                                   justifyContent: 'space-between',
                                   alignItems: 'center',
                                   p: 1,
-                                  bgcolor: '#fafbfd',
+                                  bgcolor: '#f8faf9',
                                   borderRadius: 1,
                                 }}
                               >
@@ -1096,13 +1065,13 @@ export default function LeavesPage() {
                       </Box>
 
                       {/* Submit Buttons */}
-                      <Stack direction="row" spacing={2} sx={{ pt: 2, borderTop: '1px solid #e7e9ef' }}>
+                      <Stack direction="row" spacing={2} sx={{ pt: 2, borderTop: '1px solid #dce5e0' }}>
                         <Button
                           type="submit"
                           variant="contained"
                           disabled={submitting || !formLeaveTypeId || !formStartDate || !formEndDate || !canRequestLeave}
                           sx={{
-                            bgcolor: '#928ddd',
+                            bgcolor: '#47876e',
                             color: '#fff',
                             fontWeight: 600,
                             px: 3,
@@ -1127,7 +1096,7 @@ export default function LeavesPage() {
                           }}
                           sx={{
                             color: 'text.secondary',
-                            borderColor: '#e7e9ef',
+                            borderColor: '#dce5e0',
                             fontWeight: 600,
                             px: 3,
                             py: 1,
@@ -1135,8 +1104,8 @@ export default function LeavesPage() {
                             textTransform: 'none',
                             fontSize: '0.95rem',
                             '&:hover': {
-                              bgcolor: '#fafbfd',
-                              borderColor: '#d0cee4',
+                              bgcolor: '#f8faf9',
+                              borderColor: '#cbd8d0',
                             },
                           }}
                         >
@@ -1194,7 +1163,7 @@ export default function LeavesPage() {
                     <Box sx={{ overflowX: 'auto' }}>
                       <Table sx={{ minWidth: 700 }}>
                         <TableHead>
-                          <TableRow sx={{ borderBottom: '2px solid #e7e9ef' }}>
+                          <TableRow sx={{ borderBottom: '2px solid #dce5e0' }}>
                             {canApproveLeave && (
                               <TableCell padding="checkbox">
                                 <Checkbox
@@ -1220,7 +1189,7 @@ export default function LeavesPage() {
                         </TableHead>
                         <TableBody>
                           {filteredPendingRequests.map((r) => (
-                            <TableRow key={r.id} sx={{ borderBottom: '1px solid #e7e9ef', '&:hover': { bgcolor: '#f9fafb' } }}>
+                            <TableRow key={r.id} sx={{ borderBottom: '1px solid #dce5e0', '&:hover': { bgcolor: '#f8faf9' } }}>
                               {canApproveLeave && (
                                 <TableCell padding="checkbox">
                                   <Checkbox
@@ -1262,7 +1231,7 @@ export default function LeavesPage() {
                                         variant="contained"
                                         onClick={() => approve(r.id, true)}
                                         sx={{
-                                          bgcolor: '#10b981',
+                                          bgcolor: '#17634f',
                                           color: '#fff',
                                           fontWeight: 600,
                                           textTransform: 'none',
@@ -1270,7 +1239,7 @@ export default function LeavesPage() {
                                           py: 0.5,
                                           px: 1.5,
                                           borderRadius: 1.5,
-                                          '&:hover': { bgcolor: '#059669' },
+                                          '&:hover': { bgcolor: '#17634f' },
                                         }}
                                       >
                                         Approve
@@ -1280,15 +1249,15 @@ export default function LeavesPage() {
                                         variant="outlined"
                                         onClick={() => approve(r.id, false)}
                                         sx={{
-                                          color: '#ef4444',
-                                          borderColor: '#ef4444',
+                                          color: '#b42338',
+                                          borderColor: '#b42338',
                                           fontWeight: 600,
                                           textTransform: 'none',
                                           fontSize: '0.8rem',
                                           py: 0.5,
                                           px: 1.5,
                                           borderRadius: 1.5,
-                                          '&:hover': { bgcolor: '#fef2f2', borderColor: '#ef4444' },
+                                          '&:hover': { bgcolor: '#fef2f2', borderColor: '#b42338' },
                                         }}
                                       >
                                         Reject
@@ -1322,7 +1291,7 @@ export default function LeavesPage() {
                         <Box
                           key={r.id}
                           sx={{
-                            border: '1px solid #e7e9ef',
+                            border: '1px solid #dce5e0',
                             borderLeft: `4px solid ${getStatusColor(r.status)}`,
                             borderRadius: 1.5,
                             p: 2,
@@ -1374,7 +1343,7 @@ export default function LeavesPage() {
       {/* History Dialog */}
       <Dialog open={!!historyDialogRequest} onClose={() => setHistoryDialogRequest(null)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 700, pb: 1 }}>Leave Approval History</DialogTitle>
-        <DialogContent dividers sx={{ bgcolor: '#fafbfd' }}>
+        <DialogContent dividers sx={{ bgcolor: '#f8faf9' }}>
           {historyLoading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
               <CircularProgress />
@@ -1382,7 +1351,7 @@ export default function LeavesPage() {
           ) : historyItems.length > 0 ? (
             <List sx={{ pt: 0 }}>
               {historyItems.map((item, idx) => (
-                <ListItem key={item.id} sx={{ bgcolor: '#fff', mb: 1, borderRadius: 1.5, border: '1px solid #e7e9ef' }}>
+                <ListItem key={item.id} sx={{ bgcolor: '#fff', mb: 1, borderRadius: 1.5, border: '1px solid #dce5e0' }}>
                   <ListItemText
                     primary={
                       <Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>
