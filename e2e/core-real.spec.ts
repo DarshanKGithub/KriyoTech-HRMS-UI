@@ -23,7 +23,7 @@ test('real PostgreSQL: login, company setup, compensation, payroll approval and 
   expect((await policySaved).status()).toBe(200);
   await page.getByLabel('Select employee for balances and salary').fill('a-employee');
   await page.getByRole('option', { name: 'a-employee', exact: true }).click();
-  await page.getByLabel('Leave type', { exact: true }).click();
+  await page.getByRole('combobox', { name: /^Leave type/ }).click();
   await page.getByRole('option', { name: 'Browser annual leave' }).click();
   await page.getByLabel('Granted days for the year').fill('12.5');
   const balanceSaved = page.waitForResponse(response => response.url().includes('/org/leave-balances') && response.request().method()==='PUT');
@@ -33,6 +33,7 @@ test('real PostgreSQL: login, company setup, compensation, payroll approval and 
   const salarySaved = page.waitForResponse(response => response.url().includes('/financials/salary-structures') && response.request().method()==='POST');
   await page.getByRole('button', { name: 'Save compensation' }).click();
   expect((await salarySaved).status()).toBe(200);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({path:'docs/company-setup-verified.png',fullPage:true});
   await page.goto('/payroll/run');
   await page.getByLabel('Payroll month').fill('2026-09');
@@ -41,6 +42,7 @@ test('real PostgreSQL: login, company setup, compensation, payroll approval and 
   await expect(row).toContainText('draft');
   await row.getByRole('button', {name:'Approve draft'}).click();
   await expect(row).toContainText('approved');
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({path:'docs/payroll-run-verified.png',fullPage:true});
   await page.goto('/payroll/payslips');
   const downloadPromise=page.waitForEvent('download');

@@ -1,0 +1,2 @@
+import { defineConfig,devices } from '@playwright/test';
+export default defineConfig({testDir:'./e2e',testMatch:['core-real.spec.ts','release-acceptance.spec.ts'],workers:1,timeout:240_000,expect:{timeout:20_000},reporter:'list',outputDir:'.next/release-browser-results',use:{baseURL:'http://localhost:3011',headless:true,actionTimeout:20000,navigationTimeout:30000,launchOptions:{executablePath:process.env.E2E_CHROMIUM_PATH},trace:'retain-on-failure'},projects:[{name:'desktop',use:{...devices['Desktop Chrome']}}]});

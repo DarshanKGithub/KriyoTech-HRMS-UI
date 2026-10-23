@@ -71,7 +71,7 @@ export default function CreateEmployeePage() {
       <Box component="form" noValidate onSubmit={form.handleSubmit(submit)}>
         <Stack spacing={3}>
           {create.isError && <ErrorState error={create.error} />}
-          <Alert severity="info">Share the initial password securely with the employee. Automated invitation delivery is not available.</Alert>
+          <Alert severity="info">Create the employee, then send a secure invitation from Account security so they can verify their email and choose a password. Share the initial password only through a secure channel if immediate access is needed.</Alert>
           <Typography component="h2" variant="h6">Account details</Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField label="Full name" required fullWidth {...form.register('full_name')} error={!!form.formState.errors.full_name} helperText={form.formState.errors.full_name?.message} autoComplete="name" />

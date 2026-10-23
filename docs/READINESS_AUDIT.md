@@ -2,6 +2,8 @@
 
 Date: 22 October 2026
 
+> Follow-up: the four core priorities were implemented after this audit. See [Core HR delivery](CORE_HR_DELIVERY.md) for current fixes, verification and operational boundaries.
+
 ## Decision
 
 The product is suitable for local demonstrations and continued development. It is

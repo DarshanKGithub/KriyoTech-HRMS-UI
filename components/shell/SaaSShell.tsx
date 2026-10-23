@@ -18,7 +18,7 @@ interface SaaSShellProps {
 export function SaaSShell({ children, title = 'KriyoHR', subtitle = 'Where Workforce Meets Insight' }: SaaSShellProps) {
   const pathname = usePathname();
   const isProtectedDashboardRoute = pathname?.startsWith('/dashboard') ?? false;
-  const isAuthRoute = (pathname?.startsWith('/login') ?? false) || (pathname?.startsWith('/forgot-password') ?? false);
+  const isAuthRoute = (pathname?.startsWith('/login') ?? false) || (pathname?.startsWith('/forgot-password') ?? false) || (pathname?.startsWith('/reset-password') ?? false) || (pathname?.startsWith('/accept-invitation') ?? false);
 
   if (isProtectedDashboardRoute || isAuthRoute) {
     return <>{children}</>;

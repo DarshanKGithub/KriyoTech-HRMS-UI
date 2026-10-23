@@ -33,9 +33,11 @@
     "**/*.d.ts",
     "**/*.ts",
     "**/*.tsx",
+    ".next-release-final/types/**/*.ts",
+    ".next-release-preview/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-core-preview/types/**/*.ts"
+    ".next-release-runtime/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

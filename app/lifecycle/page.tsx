@@ -1,4 +1,7 @@
 'use client';
+import { EmployeePicker } from '@/components/lifecycle/EmployeePicker';
+import { useQuery } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/api';
 import { PageHeader } from '@/components/common/PageHeader';
 
 import { apiFetch as fetch } from '@/lib/apiBase';
@@ -39,6 +42,7 @@ const API_BASE = getApiBaseUrl();
 type Offer = {
   id: string;
   employee_id: string;
+  employee_name?: string | null;
   candidate_id?: string | null;
   title: string;
   salary_amount: number;
@@ -52,6 +56,7 @@ type Offer = {
 type Onboarding = {
   id: string;
   employee_id: string;
+  employee_name?: string | null;
   probation_end_date?: string | null;
   checklist: string;
   owner_id?: string | null;
@@ -63,6 +68,7 @@ type Onboarding = {
 type ExitCase = {
   id: string;
   employee_id: string;
+  employee_name?: string | null;
   exit_type: string;
   reason?: string | null;
   notice_period_end?: string | null;
@@ -80,6 +86,7 @@ type Asset = {
   category: string;
   serial_number?: string | null;
   employee_id?: string | null;
+  employee_name?: string | null;
   status: string;
   assigned_on?: string | null;
   notes?: string | null;
@@ -120,6 +127,7 @@ export default function LifecyclePage() {
   const [exitForm, setExitForm] = useState({ employee_id: '', exit_type: 'Resignation', reason: '', notice_period_end: '', last_working_day: '', settlement_amount: '', status: 'Requested' });
   const [assetForm, setAssetForm] = useState({ asset_tag: '', name: '', category: 'IT Equipment', serial_number: '', employee_id: '', status: 'Available', notes: '' });
 
+  const candidates = useQuery({queryKey:['lifecycle-candidates',user?.tenant_id],queryFn:()=>apiRequest<{id:string;first_name:string;last_name:string}[]>('/recruitment/candidates',token),enabled:Boolean(token)});
   const canManageOffers = hasPermission('manage_recruitment');
   const canManageOnboarding = hasPermission('create_employee');
   const canManageExits = hasPermission('delete_employee');
@@ -139,7 +147,6 @@ export default function LifecyclePage() {
   ], [summary]);
 
   async function fetchData() {
-    setLoading(true);
     setError(null);
 
     try {
@@ -152,6 +159,7 @@ export default function LifecyclePage() {
         fetch(`${API_BASE}/lifecycle/assets`, { headers }),
       ]);
 
+      if ([summaryRes,offersRes,onboardingRes,exitsRes,assetsRes].some(response=>!response.ok)) throw new Error('Unable to load lifecycle data.');
       if (summaryRes.ok) setSummary(await summaryRes.json());
       if (offersRes.ok) setOffers(await offersRes.json());
       if (onboardingRes.ok) setOnboarding(await onboardingRes.json());
@@ -201,7 +209,7 @@ export default function LifecyclePage() {
         employee_id: onboardingForm.employee_id,
         probation_end_date: onboardingForm.probation_end_date || null,
         checklist: onboardingForm.checklist,
-        owner_id: onboardingForm.owner_id || null,
+        owner_id: user?.id || null,
         status: onboardingForm.status,
       });
       setOnboardingForm({ employee_id: '', probation_end_date: '', checklist: '[]', owner_id: '', status: 'Initiated' });
@@ -336,10 +344,10 @@ export default function LifecyclePage() {
 
                 <Grid container spacing={2.5} sx={{ mb: 2 }}>
                   <Grid item xs={12} md={4}>
-                    <TextField fullWidth label="Employee ID" value={offerForm.employee_id} onChange={(e) => setOfferForm({ ...offerForm, employee_id: e.target.value })} />
+                    <EmployeePicker label="Offer employee" value={offerForm.employee_id} onChange={id => setOfferForm({ ...offerForm, employee_id: id })} />
                   </Grid>
                   <Grid item xs={12} md={4}>
-                    <TextField fullWidth label="Candidate ID" value={offerForm.candidate_id} onChange={(e) => setOfferForm({ ...offerForm, candidate_id: e.target.value })} />
+                    <TextField id="lifecycle-candidate" select fullWidth label="Candidate (optional)" value={offerForm.candidate_id} onChange={event=>setOfferForm({...offerForm,candidate_id:event.target.value})}><MenuItem value="">No candidate link</MenuItem>{candidates.data?.map(item=><MenuItem key={item.id} value={item.id}>{item.first_name} {item.last_name}</MenuItem>)}</TextField>
                   </Grid>
                   <Grid item xs={12} md={4}>
                     <TextField fullWidth label="Offer title" value={offerForm.title} onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })} />
@@ -382,7 +390,7 @@ export default function LifecyclePage() {
                     ) : offers.map((offer) => (
                       <TableRow key={offer.id} hover>
                         <TableCell sx={{ fontWeight: 600 }}>{offer.title}</TableCell>
-                        <TableCell>{offer.employee_id}</TableCell>
+                        <TableCell>{offer.employee_name ?? 'Employee'}</TableCell>
                         <TableCell>{offer.salary_amount}</TableCell>
                         <TableCell><Chip label={offer.status} size="small" /></TableCell>
                         <TableCell>
@@ -401,11 +409,11 @@ export default function LifecyclePage() {
                 <Typography sx={{ color: 'text.secondary', fontSize: 14, mb: 2 }}>Track new hire setup and probation progress.</Typography>
 
                 <Grid container spacing={2.5} sx={{ mb: 2 }}>
-                  <Grid item xs={12} md={4}><TextField fullWidth label="Employee ID" value={onboardingForm.employee_id} onChange={(e) => setOnboardingForm({ ...onboardingForm, employee_id: e.target.value })} /></Grid>
+                  <Grid item xs={12} md={4}><EmployeePicker label="Onboarding employee" value={onboardingForm.employee_id} onChange={id => setOnboardingForm({ ...onboardingForm, employee_id: id })} /></Grid>
                   <Grid item xs={12} md={4}><TextField fullWidth label="Probation end date" type="date" InputLabelProps={{ shrink: true }} value={onboardingForm.probation_end_date} onChange={(e) => setOnboardingForm({ ...onboardingForm, probation_end_date: e.target.value })} /></Grid>
-                  <Grid item xs={12} md={4}><TextField fullWidth label="Owner ID" value={onboardingForm.owner_id} onChange={(e) => setOnboardingForm({ ...onboardingForm, owner_id: e.target.value })} /></Grid>
+                  <Grid item xs={12} md={4}><TextField fullWidth label="Onboarding owner" value={user?.full_name ?? ''} InputProps={{readOnly:true}} /></Grid>
                   <Grid item xs={12} md={4}><TextField select fullWidth label="Status" value={onboardingForm.status} onChange={(e) => setOnboardingForm({ ...onboardingForm, status: e.target.value })}>{onboardingStatuses.map((status) => <MenuItem key={status} value={status}>{status}</MenuItem>)}</TextField></Grid>
-                  <Grid item xs={12} md={8}><TextField fullWidth label="Checklist JSON" value={onboardingForm.checklist} onChange={(e) => setOnboardingForm({ ...onboardingForm, checklist: e.target.value })} helperText={'Store checklist items as JSON text, e.g. ["Laptop", "Account setup"]'} /></Grid>
+                  <Grid item xs={12} md={8}><TextField fullWidth multiline label="Onboarding tasks (one per line)" value={(JSON.parse(onboardingForm.checklist) as string[]).join('\n')} onChange={event=>setOnboardingForm({...onboardingForm,checklist:JSON.stringify(event.target.value.split('\n'))})} helperText="Marking the plan completed confirms that all listed tasks are finished." /></Grid>
                   <Grid item xs={12}><Button variant="contained" onClick={submitOnboarding} disabled={!canManageOnboarding || !onboardingForm.employee_id} sx={{ textTransform: 'none', fontWeight: 700 }}>Create onboarding plan</Button></Grid>
                 </Grid>
 
@@ -415,7 +423,7 @@ export default function LifecyclePage() {
                   <TableBody>
                     {onboarding.length === 0 ? <TableRow><TableCell colSpan={4} align="center" sx={{ py: 4, color: 'text.secondary' }}>No onboarding plans yet.</TableCell></TableRow> : onboarding.map((item) => (
                       <TableRow key={item.id} hover>
-                        <TableCell sx={{ fontWeight: 600 }}>{item.employee_id}</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>{item.employee_name ?? 'Unassigned'}</TableCell>
                         <TableCell>{item.probation_end_date || 'N/A'}</TableCell>
                         <TableCell><Chip label={item.status} size="small" /></TableCell>
                         <TableCell><Button size="small" variant="outlined" onClick={() => openStatusDialog('onboarding', item.id, item.status)} sx={{ textTransform: 'none' }}>Change status</Button></TableCell>
@@ -432,7 +440,7 @@ export default function LifecyclePage() {
                 <Typography sx={{ color: 'text.secondary', fontSize: 14, mb: 2 }}>Track resignations, termination, notice periods, and settlements.</Typography>
 
                 <Grid container spacing={2.5} sx={{ mb: 2 }}>
-                  <Grid item xs={12} md={4}><TextField fullWidth label="Employee ID" value={exitForm.employee_id} onChange={(e) => setExitForm({ ...exitForm, employee_id: e.target.value })} /></Grid>
+                  <Grid item xs={12} md={4}><EmployeePicker label="Exiting employee" value={exitForm.employee_id} onChange={id => setExitForm({ ...exitForm, employee_id: id })} /></Grid>
                   <Grid item xs={12} md={4}><TextField fullWidth label="Exit type" value={exitForm.exit_type} onChange={(e) => setExitForm({ ...exitForm, exit_type: e.target.value })} /></Grid>
                   <Grid item xs={12} md={4}><TextField select fullWidth label="Status" value={exitForm.status} onChange={(e) => setExitForm({ ...exitForm, status: e.target.value })}>{exitStatuses.map((status) => <MenuItem key={status} value={status}>{status}</MenuItem>)}</TextField></Grid>
                   <Grid item xs={12} md={4}><TextField fullWidth label="Notice end" type="date" InputLabelProps={{ shrink: true }} value={exitForm.notice_period_end} onChange={(e) => setExitForm({ ...exitForm, notice_period_end: e.target.value })} /></Grid>
@@ -448,7 +456,7 @@ export default function LifecyclePage() {
                   <TableBody>
                     {exits.length === 0 ? <TableRow><TableCell colSpan={4} align="center" sx={{ py: 4, color: 'text.secondary' }}>No exit cases yet.</TableCell></TableRow> : exits.map((item) => (
                       <TableRow key={item.id} hover>
-                        <TableCell sx={{ fontWeight: 600 }}>{item.employee_id}</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>{item.employee_name ?? 'Unassigned'}</TableCell>
                         <TableCell>{item.exit_type}</TableCell>
                         <TableCell><Chip label={item.status} size="small" /></TableCell>
                         <TableCell><Button size="small" variant="outlined" onClick={() => openStatusDialog('exit', item.id, item.status)} sx={{ textTransform: 'none' }}>Change status</Button></TableCell>
@@ -469,7 +477,7 @@ export default function LifecyclePage() {
                   <Grid item xs={12} md={4}><TextField fullWidth label="Asset name" value={assetForm.name} onChange={(e) => setAssetForm({ ...assetForm, name: e.target.value })} /></Grid>
                   <Grid item xs={12} md={4}><TextField fullWidth label="Category" value={assetForm.category} onChange={(e) => setAssetForm({ ...assetForm, category: e.target.value })} /></Grid>
                   <Grid item xs={12} md={3}><TextField fullWidth label="Serial number" value={assetForm.serial_number} onChange={(e) => setAssetForm({ ...assetForm, serial_number: e.target.value })} /></Grid>
-                  <Grid item xs={12} md={3}><TextField fullWidth label="Assigned employee ID" value={assetForm.employee_id} onChange={(e) => setAssetForm({ ...assetForm, employee_id: e.target.value })} /></Grid>
+                  <Grid item xs={12} md={3}><EmployeePicker label="Assign asset to employee" value={assetForm.employee_id} onChange={id=>setAssetForm({...assetForm,employee_id:id})} /></Grid>
                   <Grid item xs={12} md={3}><TextField select fullWidth label="Status" value={assetForm.status} onChange={(e) => setAssetForm({ ...assetForm, status: e.target.value })}>{assetStatuses.map((status) => <MenuItem key={status} value={status}>{status}</MenuItem>)}</TextField></Grid>
                   <Grid item xs={12} md={3}><Button fullWidth variant="contained" onClick={submitAsset} disabled={!canManageAssets || !assetForm.asset_tag || !assetForm.name} sx={{ height: '100%' }}>Add asset</Button></Grid>
                   <Grid item xs={12}><TextField fullWidth multiline minRows={2} label="Notes" value={assetForm.notes} onChange={(e) => setAssetForm({ ...assetForm, notes: e.target.value })} /></Grid>
@@ -484,7 +492,7 @@ export default function LifecyclePage() {
                         <TableCell sx={{ fontWeight: 600 }}>{item.asset_tag}</TableCell>
                         <TableCell>{item.name}</TableCell>
                         <TableCell><Chip label={item.status} size="small" /></TableCell>
-                        <TableCell>{item.employee_id || 'Unassigned'}</TableCell>
+                        <TableCell>{item.employee_name ?? 'Unassigned'}</TableCell>
                         <TableCell><Button size="small" variant="outlined" onClick={() => openStatusDialog('asset', item.id, item.status)} sx={{ textTransform: 'none' }}>Change status</Button></TableCell>
                       </TableRow>
                     ))}
@@ -513,6 +521,7 @@ export default function LifecyclePage() {
               <TextField
                 select
                 fullWidth
+                id="lifecycle-status-update"
                 label="Status"
                 value={statusValue}
                 onChange={(e) => setStatusValue(e.target.value)}

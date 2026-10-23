@@ -1,0 +1,6 @@
+{
+  "GHSA-vfj7-8cjw-p6xm": {
+    "expires": "2026-11-22",
+    "reason": "braces 3.0.3 has no patched release. Present only in trusted build/lint glob patterns through Tailwind 3 and Next ESLint tooling. Runtime dependencies are not affected. Reassess the upstream fix or a separately validated tooling migration before expiry."
+  }
+}

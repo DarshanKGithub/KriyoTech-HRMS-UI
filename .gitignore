@@ -7,3 +7,5 @@ dist/
 build/
 .venv/
 __pycache__/
+
+.artifacts/

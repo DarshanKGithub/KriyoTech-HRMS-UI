@@ -317,7 +317,7 @@ export default function SettingsPage() {
     if (!oldPassword) { setPasswordError('Current password is required'); return false; }
     if (!newPassword) { setPasswordError('New password is required'); return false; }
     if (!confirmPassword) { setPasswordError('Password confirmation is required'); return false; }
-    if (newPassword.length < 6) { setPasswordError('New password must be at least 6 characters'); return false; }
+    if (newPassword.length < 8) { setPasswordError('New password must be at least 8 characters'); return false; }
     if (newPassword !== confirmPassword) { setPasswordError('Passwords do not match'); return false; }
     if (oldPassword === newPassword) { setPasswordError('New password must be different from current password'); return false; }
     return true;
@@ -352,7 +352,9 @@ export default function SettingsPage() {
         throw new Error(data.detail || 'Failed to change password');
       }
 
-      setPasswordSuccess('Password changed successfully');
+      setPasswordSuccess('Password changed. Please sign in again.');
+      authContext?.logout();
+      router.push('/login');
       setOldPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -511,7 +513,7 @@ export default function SettingsPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={changing || !canEditProfile}
-                  helperText="Minimum 6 characters"
+                  helperText="Minimum 8 characters"
                 />
 
                 <TextField

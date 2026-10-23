@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState(signedOut);
     setSessionMessage(message);
   }, [queryClient]);
-  const logout = useCallback(() => expire(''), [expire]);
+  const logout = useCallback(() => { const token=state.token; if(token) void apiRequest('/auth/logout',token,{method:'POST'}).catch(()=>undefined); expire(''); }, [expire,state.token]);
 
   useEffect(() => {
     const controller = new AbortController();

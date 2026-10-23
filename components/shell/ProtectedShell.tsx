@@ -104,10 +104,10 @@ export function ProtectedShell({ children }: { children: ReactNode }) {
     </Stack>
   </Box>;
 
-  return <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+  return <Box sx={{ position: 'relative', minHeight: '100vh', bgcolor: 'background.default' }}>
     <Box component="a" href="#main-content" sx={{ position: 'fixed', top: -100, left: 16, zIndex: 1500, p: 1.5, bgcolor: 'background.paper', '&:focus': { top: 8 } }}>Skip to main content</Box>
     <Drawer variant={desktop ? 'permanent' : 'temporary'} open={desktop || mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }} sx={{ width: desktop ? width : 0, '& .MuiDrawer-paper': { width: (desktop ? width : expandedWidth) - 24, m: '12px', height: 'calc(100% - 24px)', border: 0, borderRadius: '22px', bgcolor: brand.colors.forest, overflowX: 'hidden' } }}>{sidebar}</Drawer>
-    <AppBar position="fixed" color="inherit" elevation={0} sx={{ top: 16, right: { xs: 16, lg: 24 }, ml: { lg: `${width + 24}px` }, width: { xs: 'calc(100% - 32px)', lg: `calc(100% - ${width + 48}px)` }, bgcolor: 'transparent' }}>
+    <AppBar position="absolute" color="inherit" elevation={0} sx={{ top: 16, right: { xs: 16, lg: 24 }, ml: { lg: `${width + 24}px` }, width: { xs: 'calc(100% - 32px)', lg: `calc(100% - ${width + 48}px)` }, bgcolor: 'transparent' }}>
       <Toolbar sx={{ minHeight: '60px !important', gap: 1.5, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 4, boxShadow: '0 3px 16px -12px #20382f30' }}>
         {!desktop && <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><MenuRounded /></IconButton>}
         <Box sx={{ flex: 1, minWidth: 0 }}><Typography variant="body2" fontWeight={600} noWrap>{policy?.label ?? 'Workspace'}</Typography><Typography variant="caption" color="text.secondary" noWrap>{auth.user.tenant?.name || (auth.user.role === 'Super Admin' ? 'Platform administration' : brand.tagline)}</Typography></Box>

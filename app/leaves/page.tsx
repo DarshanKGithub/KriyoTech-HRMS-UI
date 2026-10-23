@@ -629,6 +629,14 @@ export default function LeavesPage() {
   };
 
   const currentYearBalances = balancesWithDetails.filter((b) => b.year === selectedYear);
+  async function cancelLeave(id: string) {
+    if (!auth.token) return;
+    try {
+      const response = await fetch(buildApiUrl(`/leave/requests/${id}/cancel`), {method:'POST',headers:{Authorization:`Bearer ${auth.token}`}});
+      if (!response.ok) {const body=await response.json();throw new Error(body.detail || 'Unable to cancel leave');}
+      await fetchRequests();
+    } catch(error) {setError(error instanceof Error?error.message:'Unable to cancel leave');}
+  }
   const pendingRequests = requests.filter((r) => normalizeStatus(r.status).startsWith('pending'));
   const historyRequests = requests.filter((r) => !normalizeStatus(r.status).startsWith('pending'));
   const filteredPendingRequests = pendingRequests.filter((request) => {
@@ -1221,6 +1229,7 @@ export default function LeavesPage() {
                                     fontSize: '0.8rem',
                                   }}
                                 />
+                                {(r.employee_id===auth.user?.employee_id || ['HR','Admin','CEO'].includes(auth.user?.role ?? '')) && normalizeStatus(r.status).startsWith('pending') && <Button size="small" onClick={()=>void cancelLeave(r.id)}>Cancel request</Button>}
                               </TableCell>
                               {canApproveLeave && (
                                 <TableCell sx={{ py: 2 }}>
@@ -1312,6 +1321,7 @@ export default function LeavesPage() {
                               <Button size="small" variant="outlined" onClick={() => openHistory(r)} sx={{ textTransform: 'none', borderRadius: 1.5 }}>
                                 View History
                               </Button>
+                              {normalizeStatus(r.status)==='approved' && (r.employee_id===auth.user?.employee_id || ['HR','Admin','CEO'].includes(auth.user?.role ?? '')) && <Button onClick={()=>void cancelLeave(r.id)}>Cancel approved leave</Button>}
                               <Chip
                                 icon={getStatusIcon(r.status)}
                                 label={formatStatusLabel(r.status)}
@@ -1355,7 +1365,7 @@ export default function LeavesPage() {
                   <ListItemText
                     primary={
                       <Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>
-                        {item.action === 'create' ? 'Requested' : item.action === 'approve' ? 'Approved' : 'Rejected'}
+                        {item.action === 'create' ? 'Requested' : item.action === 'approve' ? 'Approved' : item.action === 'cancel' ? 'Cancelled' : 'Rejected'}
                         {item.actor_name ? ` by ${item.actor_name}` : ''}
                       </Typography>
                     }
