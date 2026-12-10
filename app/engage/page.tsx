@@ -1,251 +1,74 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import Stack from '@mui/material/Stack';
-import Card from '@mui/material/Card';
-
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import CircularProgress from '@mui/material/CircularProgress';
-
-import Grid from '@mui/material/Grid';
-import Alert from '@mui/material/Alert';
-
-import Avatar from '@mui/material/Avatar';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { useAuth } from '@/components/auth/AuthContext';
-import { API_BASE_URL, apiFetch } from '@/lib/apiBase';
+import { apiFetch, getApiBaseUrl } from '@/lib/apiBase';
+import { TailAdminBadge } from '@/components/tailadmin/Badge';
+import { TailAdminCard } from '@/components/tailadmin/Card';
+import { TailAdminIcon } from '@/components/tailadmin/Icon';
+import { ErrorState, EmptyState, LoadingState } from '@/components/common/States';
 
-import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
-import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
-import TrackChangesOutlinedIcon from '@mui/icons-material/TrackChangesOutlined';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-
-const commonCardStyles = {
-  borderRadius: '20px',
-  boxShadow: '0 4px 24px -12px rgba(16, 24, 40, 0.12)',
-  bgcolor: '#ffffff',
-  height: '100%',
-
-
+const API_BASE = getApiBaseUrl();
+type Announcement = { id: string; title: string; content: string; priority: string; created_at: string };
+type Ticket = { id: string; subject: string; category: string; status: string; created_at: string };
+type EngagementList<T> = { items: T[] };
+const color = (value: string): 'success' | 'error' | 'warning' | 'info' | 'primary' => {
+  const status = value.toLowerCase();
+  if (['resolved', 'closed', 'low'].includes(status)) return 'success';
+  if (['high', 'critical'].includes(status)) return 'error';
+  if (['open', 'normal', 'submitted'].includes(status)) return 'warning';
+  if (['investigating', 'in progress'].includes(status)) return 'info';
+  return 'primary';
 };
-
-type Announcement = {
-  id: string;
-  title: string;
-  content: string;
-  priority: string;
-  created_at: string;
-};
-
-type Ticket = {
-  id: string;
-  subject: string;
-  category: string;
-  status: string;
-  created_at: string;
-};
+const quickActions = [{ href: '/announcements', label: 'Read announcements' }, { href: '/helpdesk', label: 'Open helpdesk' }, { href: '/todo', label: 'Manage my tasks' }] as const;
 
 export default function EngagePage() {
-  const { token, user } = useAuth();
+  const { token } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
-
-  useEffect(() => {
-    if (!token) return;
-
-    const controller = new AbortController();
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const [announcementsRes, ticketsRes] = await Promise.allSettled([
-          apiFetch(`${API_BASE_URL}/engagement/announcements?page=1&size=5`, {
-            headers: { Authorization: `Bearer ${token}` },
-            signal: controller.signal,
-          }),
-          apiFetch(`${API_BASE_URL}/engagement/tickets?page=1&size=5`, {
-            headers: { Authorization: `Bearer ${token}` },
-            signal: controller.signal,
-          }),
-        ]);
-
-        let nextError: string | null = null;
-
-        if (announcementsRes.status === 'fulfilled') {
-          const announcementsData = announcementsRes.value.ok ? await announcementsRes.value.json() : { items: [] };
-          setAnnouncements(announcementsData.items || []);
-        } else {
-          setAnnouncements([]);
-          nextError = announcementsRes.reason instanceof Error ? announcementsRes.reason.message : 'Unable to load announcements.';
-        }
-
-        if (ticketsRes.status === 'fulfilled') {
-          const ticketsData = ticketsRes.value.ok ? await ticketsRes.value.json() : { items: [] };
-          setTickets(ticketsData.items || []);
-        } else {
-          setTickets([]);
-          nextError = nextError || (ticketsRes.reason instanceof Error ? ticketsRes.reason.message : 'Unable to load tickets.') ;
-        }
-
-        setError(nextError);
-      } catch {
-        setError('Unable to load engagement data right now.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    load();
-    return () => controller.abort();
+  const load = useCallback(async (signal?: AbortSignal) => {
+    if (!token) { setLoading(false); return; }
+    setLoading(true); setError(null);
+    const [announcementsRes, ticketsRes] = await Promise.allSettled([
+      apiFetch(`${API_BASE}/engagement/announcements?page=1&size=5`, { headers: { Authorization: `Bearer ${token}` }, signal }),
+      apiFetch(`${API_BASE}/engagement/tickets?page=1&size=5`, { headers: { Authorization: `Bearer ${token}` }, signal }),
+    ]);
+    if (signal?.aborted) return;
+    const errors: string[] = [];
+    if (announcementsRes.status === 'fulfilled' && announcementsRes.value.ok) {
+      try { const data: EngagementList<Announcement> = await announcementsRes.value.json(); setAnnouncements(data.items || []); }
+      catch { setAnnouncements([]); errors.push('Unable to read announcements.'); }
+    } else { setAnnouncements([]); errors.push(announcementsRes.status === 'rejected' ? (announcementsRes.reason instanceof Error ? announcementsRes.reason.message : 'Unable to load announcements.') : `Announcements could not be loaded (${announcementsRes.value.status}).`); }
+    if (ticketsRes.status === 'fulfilled' && ticketsRes.value.ok) {
+      try { const data: EngagementList<Ticket> = await ticketsRes.value.json(); setTickets(data.items || []); }
+      catch { setTickets([]); errors.push('Unable to read tickets.'); }
+    } else { setTickets([]); errors.push(ticketsRes.status === 'rejected' ? (ticketsRes.reason instanceof Error ? ticketsRes.reason.message : 'Unable to load tickets.') : `Tickets could not be loaded (${ticketsRes.value.status}).`); }
+    setError(errors.length ? errors.join(' ') : null);
+    setLoading(false);
   }, [token]);
-
-  const stats = useMemo(
-    () => [
-      { label: 'Announcements', value: announcements.length, icon: <CampaignOutlinedIcon />, color: '#465fff', bg: '#dde9ff' },
-      { label: 'Tickets', value: tickets.length, icon: <ConfirmationNumberOutlinedIcon />, color: '#465fff', bg: '#dcfce7' },
-      { label: 'Open focus', value: tickets.filter((ticket) => !['Resolved', 'Closed'].includes(ticket.status)).length, icon: <TrackChangesOutlinedIcon />, color: '#f79009', bg: '#fef3c7' },
-    ],
-    [announcements, tickets]
-  );
-
-  return (
-    <Box sx={{ bgcolor: '#f5f7f5', minHeight: '100vh', px: { xs: 2, md: 4 }, py: 3, overflowX: 'hidden' }}>
-      <Breadcrumbs />
-
-      <Stack spacing={4} sx={{ mt: 2 }}>
-        <Box>
-          <Chip label="Engage" sx={{ bgcolor: '#dde9ff', color: '#3641f5', fontWeight: 700, mb: 1.5, borderRadius: 2 }} />
-          <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.04em', color: '#262e89' }}>
-            Engagement hub
-          </Typography>
-          <Typography sx={{ color: '#667085', maxWidth: 820, mt: 0.5 }}>
-            Keep up with announcements, support tickets, and the latest workplace updates from a single place.
-          </Typography>
-        </Box>
-
-        {error && <Alert severity="warning" sx={{ borderRadius: 3 }}>{error}</Alert>}
-
-        <Grid container spacing={{ xs: 2, md: 3 }}>
-          {stats.map((item) => (
-            <Grid item xs={12} md={4} key={item.label}>
-              <Card sx={{ ...commonCardStyles, p: 2.5, width: '100%', display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
-                <Stack direction={{ xs: 'column', md: 'row' }} alignItems="center" spacing={1} sx={{ mb: { xs: 0, md: 2 } }}>
-                  <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: item.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: item.color, mb: { xs: 1, md: 0 } }}>
-                    {item.icon}
-                  </Box>
-                  <Box sx={{ textAlign: { xs: 'center', md: 'left' } }}>
-                    <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em' }}>{item.value}</Typography>
-                  </Box>
-                </Stack>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-
-        <Grid container spacing={{ xs: 2, md: 3 }}>
-          <Grid item xs={12} lg={7}>
-            <Card sx={{ ...commonCardStyles, p: 3 , height: '95%'}}>
-              <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={{ xs: 2, sm: 0 }} sx={{ mb: 3 }}>
-                <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89' }}>Announcements</Typography>
-                  <Typography sx={{ color: '#98a2b3', fontSize: '0.85rem' }}>Latest messages from leadership and HR.</Typography>
-                </Box>
-                <Button component={Link} href="/announcements" variant="outlined" sx={{ borderRadius: 2, textTransform: 'none', color: '#465fff', borderColor: '#dde9ff', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}>
-                  Open full feed
-                </Button>
-              </Stack>
-
-              {loading ? (
-                <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 220 }}><CircularProgress /></Box>
-              ) : announcements.length === 0 ? (
-                <Typography sx={{ color: '#98a2b3', textAlign: 'center', py: 15 }}>No announcements available yet.</Typography>
-              ) : (
-                <Stack spacing={2}>
-                  {announcements.map((announcement) => {
-                    const priorityColor = announcement.priority.toLowerCase() === 'high' ? '#f04438' : announcement.priority.toLowerCase() === 'low' ? '#465fff' : '#f79009';
-                    const priorityBg = announcement.priority.toLowerCase() === 'high' ? '#fee2e2' : announcement.priority.toLowerCase() === 'low' ? '#dcfce7' : '#fef3c7';
-
-                    return (
-                      <Box key={announcement.id} sx={{ p: 2.5, borderRadius: 3, bgcolor: '#f5f7f5', transition: 'all 0.2s', '&:hover': { bgcolor: '#edf4ef' } }}>
-                        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={{ xs: 1.5, sm: 0 }} sx={{ mb: 1.5 }}>
-                          <Stack direction="row" spacing={1.5} alignItems="center">
-                            <Avatar sx={{ width: 36, height: 36, bgcolor: '#dce5e0', color: '#667085', fontSize: '0.9rem', fontWeight: 700 }}>A</Avatar>
-                            <Box>
-                              <Typography sx={{ fontWeight: 700, color: '#262e89', fontSize: '0.95rem' }}>{announcement.title}</Typography>
-                              <Typography sx={{ color: '#98a2b3', fontSize: '0.75rem', fontWeight: 600 }}>
-                                {new Date(announcement.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                              </Typography>
-                            </Box>
-                          </Stack>
-                          <Chip label={announcement.priority} size="small" sx={{ bgcolor: priorityBg, color: priorityColor, fontWeight: 700, borderRadius: 1.5, fontSize: '0.7rem' }} />
-                        </Stack>
-                        <Typography sx={{ color: '#667085', fontSize: '0.85rem', lineHeight: 1.6, pl: { xs: 0, sm: 6 }, mt: { xs: 1, sm: 0 } }}>{announcement.content}</Typography>
-                      </Box>
-                    );
-                  })}
-                </Stack>
-              )}
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} lg={5}>
-            <Stack spacing={3}>
-              <Card sx={{ ...commonCardStyles, p: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89', mb: 1 }}>My tickets</Typography>
-                <Typography sx={{ color: '#98a2b3', fontSize: '0.85rem', mb: 3 }}>Track support requests and work items.</Typography>
-                {loading ? (
-                  <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 180 }}><CircularProgress size={24} /></Box>
-                ) : tickets.length === 0 ? (
-                  <Typography sx={{ color: '#98a2b3', textAlign: 'center', py: 2 }}>No tickets submitted yet.</Typography>
-                ) : (
-                  <Stack spacing={2}>
-                    {tickets.map((ticket) => {
-                       const statusColor = ticket.status === 'Resolved' ? '#465fff' : ticket.status === 'Open' ? '#465fff' : '#667085';
-                       const statusBg = ticket.status === 'Resolved' ? '#dcfce7' : ticket.status === 'Open' ? '#dbeafe' : '#edf4ef';
-                       return (
-                        <Box key={ticket.id} sx={{ pb: 2, borderBottom: '1px solid #edf4ef', '&:last-child': { borderBottom: 'none', pb: 0 } }}>
-                          <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={{ xs: 1, sm: 0 }}>
-                            <Box>
-                              <Typography sx={{ fontWeight: 700, color: '#262e89', fontSize: '0.9rem', mb: 0.5 }}>{ticket.subject}</Typography>
-                              <Typography sx={{ color: '#98a2b3', fontSize: '0.75rem', fontWeight: 600 }}>{ticket.category} • {new Date(ticket.created_at).toLocaleDateString()}</Typography>
-                            </Box>
-                            <Chip label={ticket.status} size="small" sx={{ bgcolor: statusBg, color: statusColor, fontWeight: 700, borderRadius: 1.5, fontSize: '0.7rem', mt: { xs: 0.5, sm: 0 } }} />
-                          </Stack>
-                        </Box>
-                      );
-                    })}
-                  </Stack>
-                )}
-              </Card>
-
-              <Card sx={{ ...commonCardStyles, p: 3, background: 'linear-gradient(135deg, #3641f5 0%, #465fff 100%)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
-                <Box sx={{ position: 'absolute', top: -50, right: -50, width: 150, height: 150, borderRadius: '50%', background: 'rgba(255,255,255,0.1)' }} />
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, position: 'relative', zIndex: 1 }}>Quick actions</Typography>
-                <Typography sx={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.85rem', mb: 3, position: 'relative', zIndex: 1 }}>Jump into the spaces employees use most.</Typography>
-                <Stack spacing={2} sx={{ position: 'relative', zIndex: 1 }}>
-                  <Button component={Link} href="/announcements" endIcon={<ChevronRightIcon />} sx={{ justifyContent: 'space-between', bgcolor: 'rgba(255,255,255,0.15)', color: '#fff', textTransform: 'none', fontWeight: 700, p: 1.5, borderRadius: 2, '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}>
-                    Read announcements
-                  </Button>
-                  <Button component={Link} href="/helpdesk" endIcon={<ChevronRightIcon />} sx={{ justifyContent: 'space-between', bgcolor: 'rgba(255,255,255,0.15)', color: '#fff', textTransform: 'none', fontWeight: 700, p: 1.5, borderRadius: 2, '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}>
-                    Open helpdesk
-                  </Button>
-                  <Button component={Link} href="/todo" endIcon={<ChevronRightIcon />} sx={{ justifyContent: 'space-between', bgcolor: 'rgba(255,255,255,0.15)', color: '#fff', textTransform: 'none', fontWeight: 700, p: 1.5, borderRadius: 2, '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}>
-                    Manage my tasks
-                  </Button>
-                </Stack>
-              </Card>
-            </Stack>
-          </Grid>
-        </Grid>
-      </Stack>
-    </Box>
-  );
+  useEffect(() => { const controller = new AbortController(); void load(controller.signal); return () => controller.abort(); }, [load]);
+  const stats = useMemo(() => [
+    { label: 'Announcements', value: announcements.length, icon: 'campaign' as const },
+    { label: 'Tickets', value: tickets.length, icon: 'tickets' as const },
+    { label: 'Open focus', value: tickets.filter(ticket => !['Resolved', 'Closed'].includes(ticket.status)).length, icon: 'goals' as const },
+  ], [announcements, tickets]);
+  return <div className="p-4 md:p-6">
+    <Breadcrumbs />
+    <header className="mb-6"><TailAdminBadge color="primary">Engage</TailAdminBadge><h1 className="mt-2 text-2xl font-semibold tracking-tight text-secondary">Engagement hub</h1><p className="mt-1 max-w-3xl text-sm leading-6 text-muted">Keep up with announcements, support tickets, and the latest workplace updates from a single place.</p></header>
+    {error && <div className="mb-5"><ErrorState error={error} onRetry={() => void load()} /></div>}
+    <div className="mb-6 grid gap-4 md:grid-cols-3">{stats.map(item => <TailAdminCard key={item.label} className="flex items-center gap-4 p-5"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><TailAdminIcon name={item.icon} className="size-5" /></span><div><p className="text-xs font-semibold uppercase tracking-wide text-muted">{item.label}</p><p className="mt-1 text-2xl font-semibold text-secondary">{loading ? '—' : item.value}</p></div></TailAdminCard>)}</div>
+    <div className="grid gap-5 lg:grid-cols-5">
+      <TailAdminCard className="p-5 sm:p-6 lg:col-span-3"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-secondary">Announcements</h2><p className="mt-1 text-sm text-muted">Latest messages from leadership and HR.</p></div><Link href="/announcements" className="inline-flex min-h-10 items-center rounded-lg border border-line bg-white px-3 text-sm font-medium text-brand-700 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Open full feed</Link></div>
+        {loading ? <LoadingState label="Loading announcements" /> : announcements.length ? <ul className="space-y-3">{announcements.map(item => <li key={item.id} className="rounded-xl border border-line bg-canvas p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold text-secondary">{item.title}</h3><p className="mt-1 text-xs text-muted">{new Date(item.created_at).toLocaleString()}</p></div><TailAdminBadge color={color(item.priority)}>{item.priority}</TailAdminBadge></div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-secondary">{item.content}</p></li>)}</ul> : <EmptyState title="No announcements available yet" />}
+      </TailAdminCard>
+      <div className="space-y-5 lg:col-span-2"><TailAdminCard className="p-5 sm:p-6"><div className="mb-4"><h2 className="text-lg font-semibold text-secondary">My tickets</h2><p className="mt-1 text-sm text-muted">Track support requests and work items.</p></div>
+        {loading ? <LoadingState label="Loading tickets" /> : tickets.length ? <ul className="divide-y divide-line">{tickets.map(ticket => <li key={ticket.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-secondary">{ticket.subject}</p><p className="mt-1 text-xs text-muted">{ticket.category} · {new Date(ticket.created_at).toLocaleDateString()}</p></div><TailAdminBadge color={color(ticket.status)}>{ticket.status}</TailAdminBadge></li>)}</ul> : <EmptyState title="No tickets submitted yet" />}
+      </TailAdminCard>
+      <TailAdminCard className="bg-brand-600 p-5 text-white sm:p-6"><h2 className="text-lg font-semibold">Quick actions</h2><p className="mt-1 text-sm text-white/80">Jump into the spaces employees use most.</p><div className="mt-4 space-y-2">{quickActions.map(({ href, label }) => <Link key={href} href={href} className="flex min-h-11 items-center justify-between rounded-lg bg-white/15 px-3 text-sm font-semibold text-white hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">{label}<span aria-hidden="true">›</span></Link>)}</div></TailAdminCard></div>
+    </div>
+  </div>;
 }
