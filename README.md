@@ -31,5 +31,5 @@ npm install
 npm run dev
 ```
 
-Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` to connect to the Django API.
+Set `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8003` to connect to the Django API.
 Run `npm run build` for a production build.

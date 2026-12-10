@@ -12,7 +12,7 @@ export function getApiBaseUrl(): string {
 
   // Next.js and Django run on separate ports during local development.
   // Keep production's same-origin behavior when no API URL is configured.
-  return process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:8000' : '';
+  return process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:8003' : '';
 }
 
 /** @deprecated Prefer getApiBaseUrl() inside client fetch handlers. */
@@ -52,7 +52,7 @@ export async function apiFetch(input: string, init?: RequestInit): Promise<Respo
   } catch (error) {
     if (isNetworkFetchError(error)) {
       throw new Error(
-        `Cannot reach the KriyoHR API at ${getApiBaseUrl()}. Make sure the Django backend is running on port 8000.`
+        `Cannot reach the KriyoHR API at ${getApiBaseUrl()}. Make sure the Django backend is running on port 8003.`
       );
     }
     throw error;

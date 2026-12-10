@@ -82,9 +82,9 @@ export default function PayrollPage() {
   const [error, setError] = useState<string | null>(null);
   const canProcessPayroll = hasPermission('process_payroll');
   const payrollHighlights = [
-    { label: 'Payroll cycle', value: 'Monthly', accent: '#17634f' },
-    { label: 'Payslips', value: `${payslips.length}`, accent: '#17634f' },
-    { label: 'Status', value: loading ? 'Syncing' : 'Ready', accent: '#17634f' },
+    { label: 'Payroll cycle', value: 'Monthly', accent: '#465fff' },
+    { label: 'Payslips', value: `${payslips.length}`, accent: '#465fff' },
+    { label: 'Status', value: loading ? 'Syncing' : 'Ready', accent: '#465fff' },
   ];
 
   useEffect(() => {
@@ -193,11 +193,11 @@ export default function PayrollPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'paid':
-        return '#17634f';
+        return '#465fff';
       case 'approved':
-        return '#17634f';
+        return '#465fff';
       case 'draft':
-        return '#936200';
+        return '#f79009';
       default:
         return '#6b7280';
     }
@@ -242,7 +242,7 @@ export default function PayrollPage() {
                 <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
                   <Stack spacing={3}>
                     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                      <PaymentIcon sx={{ fontSize: 28, color: '#17634f' }} />
+                      <PaymentIcon sx={{ fontSize: 28, color: '#465fff' }} />
                       <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
                         Current Salary Structure
                       </Typography>
@@ -304,10 +304,10 @@ export default function PayrollPage() {
                           <TableCell sx={{ color: 'text.primary', fontWeight: 600, textAlign: 'right', py: 2 }}>
                             ₹{p.gross_salary.toLocaleString()}
                           </TableCell>
-                          <TableCell sx={{ color: '#b42338', fontWeight: 500, textAlign: 'right', py: 2 }}>
+                          <TableCell sx={{ color: '#f04438', fontWeight: 500, textAlign: 'right', py: 2 }}>
                             ₹{p.total_deductions.toLocaleString()}
                           </TableCell>
-                          <TableCell sx={{ color: '#17634f', fontWeight: 700, textAlign: 'right', py: 2 }}>
+                          <TableCell sx={{ color: '#465fff', fontWeight: 700, textAlign: 'right', py: 2 }}>
                             ₹{p.net_salary.toLocaleString()}
                           </TableCell>
                           <TableCell sx={{ py: 2 }}>
@@ -329,15 +329,15 @@ export default function PayrollPage() {
                                 variant="outlined"
                                 onClick={() => viewPayslipDetails(p.id)}
                                 sx={{
-                                  color: '#17634f',
-                                  borderColor: '#17634f',
+                                  color: '#465fff',
+                                  borderColor: '#465fff',
                                   fontWeight: 600,
                                   textTransform: 'none',
                                   fontSize: '0.8rem',
                                   py: 0.5,
                                   px: 1.5,
                                   borderRadius: 1.5,
-                                  '&:hover': { bgcolor: '#f3f0ff', borderColor: '#17634f' },
+                                  '&:hover': { bgcolor: '#f3f0ff', borderColor: '#465fff' },
                                 }}
                               >
                                 <ReceiptIcon sx={{ fontSize: 16, mr: 0.5 }} />
@@ -425,7 +425,7 @@ export default function PayrollPage() {
                       <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
                         Deductions
                       </Typography>
-                      <Typography sx={{ color: '#b42338', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
+                      <Typography sx={{ color: '#f04438', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
                         ₹{selectedPayslip.total_deductions.toLocaleString()}
                       </Typography>
                     </Grid>
@@ -433,7 +433,7 @@ export default function PayrollPage() {
                       <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
                         Tax
                       </Typography>
-                      <Typography sx={{ color: '#936200', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
+                      <Typography sx={{ color: '#f79009', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
                         ₹{selectedPayslip.total_tax.toLocaleString()}
                       </Typography>
                     </Grid>
@@ -441,7 +441,7 @@ export default function PayrollPage() {
                       <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
                         Net Salary
                       </Typography>
-                      <Typography sx={{ color: '#17634f', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
+                      <Typography sx={{ color: '#465fff', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
                         ₹{selectedPayslip.net_salary.toLocaleString()}
                       </Typography>
                     </Grid>
@@ -519,10 +519,10 @@ export default function PayrollPage() {
                             sx={{
                               color:
                                 comp.component_type === 'earning'
-                                  ? '#17634f'
+                                  ? '#465fff'
                                   : comp.component_type === 'deduction'
-                                    ? '#b42338'
-                                    : '#936200',
+                                    ? '#f04438'
+                                    : '#f79009',
                               fontWeight: 700,
                             }}
                           >
@@ -545,7 +545,7 @@ export default function PayrollPage() {
             <Button
               variant="contained"
               sx={{
-                bgcolor: '#17634f',
+                bgcolor: '#465fff',
                 color: '#fff',
                 fontWeight: 600,
                 textTransform: 'none',

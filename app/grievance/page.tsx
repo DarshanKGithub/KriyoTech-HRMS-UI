@@ -242,7 +242,7 @@ export default function GrievancePage() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setOpenModal(true)}
-            sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 600 }}
+            sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 600 }}
           >
             File Grievance
           </Button>
@@ -309,7 +309,7 @@ export default function GrievancePage() {
                         <IconButton
                           size="small"
                           onClick={() => openDetails(g)}
-                          sx={{ color: '#17634f' }}
+                          sx={{ color: '#465fff' }}
                         >
                           <VisibilityIcon fontSize="small" />
                         </IconButton>
@@ -359,7 +359,7 @@ export default function GrievancePage() {
           <Button
             onClick={handleSubmit}
             variant="contained"
-            sx={{ bgcolor: '#17634f', textTransform: 'none' }}
+            sx={{ bgcolor: '#465fff', textTransform: 'none' }}
           >
             File Grievance
           </Button>
@@ -479,7 +479,7 @@ export default function GrievancePage() {
           <Button
             onClick={handleInvestigationSubmit}
             variant="contained"
-            sx={{ bgcolor: '#17634f', textTransform: 'none' }}
+            sx={{ bgcolor: '#465fff', textTransform: 'none' }}
           >
             Save Updates
           </Button>

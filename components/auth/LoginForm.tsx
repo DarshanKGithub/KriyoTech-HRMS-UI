@@ -3,29 +3,11 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import Checkbox from '@mui/material/Checkbox';
-import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
-import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
-import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined';
-import { brand } from '@/lib/brand';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import InputAdornment from '@mui/material/InputAdornment';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
 import { useAuth } from '@/components/auth/AuthContext';
+import { TailAdminButton } from '@/components/tailadmin/Button';
+import { TailAdminInput } from '@/components/tailadmin/Input';
 
-
-
-function isEmailValid(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
+function isEmailValid(value: string) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
 
 export function LoginForm() {
   const router = useRouter();
@@ -37,147 +19,39 @@ export function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
-
   function validateForm() {
     const nextErrors: { email?: string; password?: string } = {};
-
-    if (!email.trim()) {
-      nextErrors.email = 'Email is required.';
-    } else if (!isEmailValid(email.trim())) {
-      nextErrors.email = 'Enter a valid work email.';
-    }
-
-    if (!password.trim()) {
-      nextErrors.password = 'Password is required.';
-
-    }
-
+    if (!email.trim()) nextErrors.email = 'Email is required.';
+    else if (!isEmailValid(email.trim())) nextErrors.email = 'Enter a valid work email.';
+    if (!password.trim()) nextErrors.password = 'Password is required.';
     setFieldErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
     setFormError('');
-
-    if (!validateForm()) {
-      return;
-    }
-
+    if (!validateForm()) return;
     setSubmitting(true);
-
     try {
-      const session = await login(
-        {
-          email: email.trim(),
-          password,
-        },
-        { remember: rememberMe }
-      );
+      const session = await login({ email: email.trim(), password }, { remember: rememberMe });
       router.push(session.user.role === 'Super Admin' ? '/admin/clients' : '/dashboard');
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Unable to sign in right now.');
-    } finally {
-      setSubmitting(false);
-    }
+    } catch (error) { setFormError(error instanceof Error ? error.message : 'Unable to sign in right now.'); } finally { setSubmitting(false); }
   }
-
-  return (
-    <Box>
-        <Typography sx={{ color: 'primary.main', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', mb: 2 }}>YOUR WORKDAY, CONNECTED</Typography>
-        <Stack spacing={1.5}>
-          <Typography variant="h3" component="h1" sx={{ fontFamily: brand.headingFontFamily, fontSize: { xs: 36, sm: 40 }, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.1 }}>Hello again.</Typography>
-          <Typography sx={{ color: 'text.secondary', fontSize: 15 }}>Sign in and make yourself at work.</Typography>
-        </Stack>
-
-        {sessionMessage && !formError && <Alert severity="info" sx={{ mt: 3 }}>{sessionMessage}</Alert>}
-        {formError ? (
-          <Alert severity="error" sx={{ mt: 3, borderRadius: 2 }}>
-            {formError}
-          </Alert>
-        ) : null}
-
-        <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mt: 4 }}>
-          <Stack spacing={2.5}>
-            <TextField
-              fullWidth
-              type="email"
-              disabled={submitting}
-              label="Work email"
-              placeholder="name@company.com"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setFieldErrors((current) => ({ ...current, email: undefined }));
-              }}
-              error={Boolean(fieldErrors.email)}
-              helperText={fieldErrors.email}
-              InputLabelProps={{ sx: { color: 'text.secondary', fontWeight: 500 } }}
-              InputProps={{
-                sx: { borderRadius: 3, bgcolor: '#fff', minHeight: 54 },
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <MailOutlineRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
-              }}
-            />
-            <TextField
-              fullWidth
-              disabled={submitting}
-              type={showPassword ? 'text' : 'password'}
-              label="Password"
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setFieldErrors((current) => ({ ...current, password: undefined }));
-              }}
-              error={Boolean(fieldErrors.password)}
-              helperText={fieldErrors.password}
-              InputLabelProps={{ sx: { color: 'text.secondary', fontWeight: 500 } }}
-              InputProps={{
-                sx: { borderRadius: 3, bgcolor: '#fff', minHeight: 54 },
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <LockOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
-                endAdornment: <InputAdornment position="end"><IconButton aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} edge="end">{showPassword ? <VisibilityOffOutlined fontSize="small" /> : <VisibilityOutlined fontSize="small" />}</IconButton></InputAdornment>,
-              }}
-            />
-
-
-
-            <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{ mt: 0.25 }}>
-              <FormControlLabel
-                control={
-                  <Checkbox checked={rememberMe} disabled={submitting} onChange={event => setRememberMe(event.target.checked)} size="small" />
-                }
-                label={<Typography sx={{ fontSize: '0.9rem', color: 'text.secondary', fontWeight: 500 }}>Remember me</Typography>}
-              />
-              <Link href="/forgot-password" style={{ color: '#17634f', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none' }}>
-                Forgot password?
-              </Link>
-            </Stack>
-
-            <Button
-              fullWidth
-              type="submit"
-              size="large"
-              variant="contained"
-              disabled={submitting}
-              endIcon={!submitting && <ArrowForwardRounded />}
-              sx={{ minHeight: 54, mt: 1, borderRadius: 3, justifyContent: 'space-between', px: 2.5, bgcolor: 'primary.main', fontSize: 15 }}
-            >
-              {submitting ? 'Signing in...' : 'Sign in to KriyoHR'}
-            </Button>
-          </Stack>
-        </Box>
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3, textAlign: 'center' }}>Your organization. Your people. One workspace.</Typography>
-    </Box>
-  );
+  return <div>
+    <p className="mb-2 text-[11px] font-semibold tracking-[0.16em] text-brand-600">YOUR WORKDAY, CONNECTED</p>
+    <header className="space-y-1.5"><h1 className="text-3xl font-semibold leading-tight tracking-tight text-gray-900 dark:text-white">Hello again.</h1><p className="text-sm text-gray-500 dark:text-gray-400">Sign in and make yourself at work.</p></header>
+    {sessionMessage && !formError && <div role="status" className="mt-5 rounded-lg border border-info-200 bg-info-50 px-4 py-3 text-sm text-info-800">{sessionMessage}</div>}
+    {formError && <div role="alert" className="mt-5 rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">{formError}</div>}
+    <form noValidate onSubmit={handleSubmit} className="mt-7 space-y-5">
+      <TailAdminInput label="Work email" name="email" type="email" disabled={submitting} placeholder="name@company.com" autoComplete="email" value={email} onChange={event => { setEmail(event.target.value); setFieldErrors(current => ({ ...current, email: undefined })); }} error={fieldErrors.email} leading={<svg viewBox="0 0 20 20" fill="none" className="size-5" stroke="currentColor" strokeWidth="1.5"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="m3 5 7 5 7-5"/></svg>} />
+      <TailAdminInput label="Password" name="password" disabled={submitting} type={showPassword ? 'text' : 'password'} placeholder="Enter your password" autoComplete="current-password" value={password} onChange={event => { setPassword(event.target.value); setFieldErrors(current => ({ ...current, password: undefined })); }} error={fieldErrors.password} leading={<svg viewBox="0 0 20 20" fill="none" className="size-5" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="8" width="14" height="10" rx="2"/><path d="M6 8V5.5a4 4 0 0 1 8 0V8m-4 4v2"/></svg>} trailing={<button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} className="rounded p-1 text-gray-500 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-gray-400"><svg viewBox="0 0 20 20" fill="none" className="size-5" stroke="currentColor" strokeWidth="1.5"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z"/><circle cx="10" cy="10" r="2"/></svg></button>} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-400"><input type="checkbox" checked={rememberMe} disabled={submitting} onChange={event => setRememberMe(event.target.checked)} className="size-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"/>Remember me</label>
+        <Link href="/forgot-password" className="text-sm font-medium text-brand-600 hover:text-brand-700">Forgot password?</Link>
+      </div>
+      <TailAdminButton className="w-full justify-between" type="submit" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in to KriyoHR'}<span aria-hidden="true">→</span></TailAdminButton>
+    </form>
+    <p className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400">Your organization. Your people. One workspace.</p>
+  </div>;
 }

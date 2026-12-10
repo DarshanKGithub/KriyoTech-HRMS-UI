@@ -81,8 +81,8 @@ export default function RostersPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <CalendarMonthIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <CalendarMonthIcon sx={{ color: '#465fff' }} />
           Shift Roster Management
         </Typography>
       </Stack>
@@ -92,9 +92,9 @@ export default function RostersPage() {
           <Stack spacing={3}>
             <Card sx={commonCardStyles}>
               <CardContent sx={{ p: 4, textAlign: 'center', py: 6 }}>
-                <CalendarMonthIcon sx={{ fontSize: 64, color: '#17634f', mb: 2, opacity: 0.2 }} />
-                <Typography variant="h6" sx={{ color: '#172b27', fontWeight: 700, mb: 1 }}>Organize Your Team</Typography>
-                <Typography sx={{ color: '#52645e', fontSize: '0.95rem' }}>Create distinct shift schedules and manage employee working hours with ease.</Typography>
+                <CalendarMonthIcon sx={{ fontSize: 64, color: '#465fff', mb: 2, opacity: 0.2 }} />
+                <Typography variant="h6" sx={{ color: '#262e89', fontWeight: 700, mb: 1 }}>Organize Your Team</Typography>
+                <Typography sx={{ color: '#667085', fontSize: '0.95rem' }}>Create distinct shift schedules and manage employee working hours with ease.</Typography>
               </CardContent>
             </Card>
           </Stack>
@@ -103,8 +103,8 @@ export default function RostersPage() {
         <Grid item xs={12} md={8}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 4 }}>
-              <Typography variant="h6" sx={{ mb: 1, fontWeight: 700, color: '#172b27' }}>Create New Roster</Typography>
-              <Typography sx={{ mb: 4, color: '#52645e', fontSize: '0.95rem' }}>Define a new shift roster block.</Typography>
+              <Typography variant="h6" sx={{ mb: 1, fontWeight: 700, color: '#262e89' }}>Create New Roster</Typography>
+              <Typography sx={{ mb: 4, color: '#667085', fontSize: '0.95rem' }}>Define a new shift roster block.</Typography>
 
               {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}
               {success && <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }}>{success}</Alert>}
@@ -162,14 +162,14 @@ export default function RostersPage() {
                     disabled={loading}
                     size="large"
                     sx={{
-                      bgcolor: '#17634f',
+                      bgcolor: '#465fff',
                       borderRadius: 2,
                       fontWeight: 700,
                       textTransform: 'none',
-                      boxShadow: '0 4px 12px rgba(23, 99, 79, 0.2)',
+                      boxShadow: '0 4px 12px rgba(70, 95, 255, 0.2)',
                       px: 4,
                       '&:hover': {
-                        bgcolor: '#124d3e'
+                        bgcolor: '#3641f5'
                       }
                     }}
                   >

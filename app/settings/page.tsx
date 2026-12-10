@@ -389,19 +389,19 @@ export default function SettingsPage() {
       {/* Profile Section */}
       <Card sx={{ borderRadius: 3, boxShadow: '0 24px 80px rgba(23, 43, 39, 0.08)', mb: 4 }}>
         <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-          <Box sx={{ fontSize: '1.25rem', fontWeight: 700, mb: 3, color: '#172b27' }}>Profile Information</Box>
+          <Box sx={{ fontSize: '1.25rem', fontWeight: 700, mb: 3, color: '#262e89' }}>Profile Information</Box>
           {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
           {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
 
           <Grid container spacing={4}>
             <Grid item xs={12} md={4}>
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 2 }}>
-                <Avatar src={resolveAvatarUrl(profile.avatar_url)} sx={{ width: 120, height: 120, bgcolor: '#47876e', fontSize: 32 }}>
+                <Avatar src={resolveAvatarUrl(profile.avatar_url)} sx={{ width: 120, height: 120, bgcolor: '#7592ff', fontSize: 32 }}>
                   {initials}
                 </Avatar>
                 <Box>
                   <Typography variant="h6" sx={{ fontWeight: 700 }}>{profile.full_name}</Typography>
-                  <Typography variant="body2" sx={{ color: '#52645e' }}>{profile.role}</Typography>
+                  <Typography variant="body2" sx={{ color: '#667085' }}>{profile.role}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
                   <label htmlFor="avatar-upload">
@@ -486,7 +486,7 @@ export default function SettingsPage() {
       {/* Change Password Section */}
       <Card sx={{ borderRadius: 3, boxShadow: '0 24px 80px rgba(23, 43, 39, 0.08)', mb: 4 }}>
         <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-          <Box sx={{ fontSize: '1.25rem', fontWeight: 700, mb: 3, color: '#172b27' }}>Change Password</Box>
+          <Box sx={{ fontSize: '1.25rem', fontWeight: 700, mb: 3, color: '#262e89' }}>Change Password</Box>
 
           {passwordError && <Alert severity="error" sx={{ mb: 2 }}>{passwordError}</Alert>}
           {passwordSuccess && <Alert severity="success" sx={{ mb: 2 }}>{passwordSuccess}</Alert>}
@@ -545,7 +545,7 @@ export default function SettingsPage() {
         <DialogTitle>Update Profile Picture</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }} alignItems="center">
-            <Avatar src={avatarPreviewUrl ?? resolveAvatarUrl(profile.avatar_url)} sx={{ width: 128, height: 128, bgcolor: '#47876e', fontSize: 36 }}>
+            <Avatar src={avatarPreviewUrl ?? resolveAvatarUrl(profile.avatar_url)} sx={{ width: 128, height: 128, bgcolor: '#7592ff', fontSize: 36 }}>
               {initials}
             </Avatar>
             <Typography variant="body2" color="text.secondary" textAlign="center">

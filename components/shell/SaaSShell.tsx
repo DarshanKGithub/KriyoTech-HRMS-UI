@@ -1,51 +1,23 @@
-"use client";
+'use client';
 
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import Box from '@mui/material/Box';
-import Container from '@mui/material/Container';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import Chip from '@mui/material/Chip';
-import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
 
-interface SaaSShellProps {
-  children: ReactNode;
-  title?: string;
-  subtitle?: string;
-}
+interface SaaSShellProps { children: ReactNode; title?: string; subtitle?: string }
 
 export function SaaSShell({ children, title = 'KriyoHR', subtitle = 'Where Workforce Meets Insight' }: SaaSShellProps) {
   const pathname = usePathname();
   const isProtectedDashboardRoute = pathname?.startsWith('/dashboard') ?? false;
-  const isAuthRoute = (pathname?.startsWith('/login') ?? false) || (pathname?.startsWith('/forgot-password') ?? false) || (pathname?.startsWith('/reset-password') ?? false) || (pathname?.startsWith('/accept-invitation') ?? false);
-
-  if (isProtectedDashboardRoute || isAuthRoute) {
-    return <>{children}</>;
-  }
-
-  return (
-    <Box sx={{ minHeight: '100vh', width: '100%', bgcolor: 'background.default', py: { xs: 3, md: 5 } }}>
-      <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 3, md: 4, lg: 6 } }}>
-        <Stack spacing={4}>
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 3, flexWrap: 'wrap' }}>
-            <Box sx={{ maxWidth: 760 }}>
-              <Chip label="SaaS Workspace" sx={{ bgcolor: '#172b27', color: 'background.paper', fontWeight: 700, mb: 1.5 }} />
-              <Typography variant="h4" sx={{ fontWeight: 950, color: 'text.primary', letterSpacing: '-0.04em' }}>{title}</Typography>
-              <Typography sx={{ color: 'text.secondary', mt: 0.75, fontSize: '1rem' }}>{subtitle}</Typography>
-            </Box>
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ pt: 0.5 }}>
-              <InsightsRoundedIcon sx={{ color: '#17634f' }} />
-            </Stack>
-          </Box>
-
-          <Box sx={{ width: '100%' }}>
-            {children}
-          </Box>
-        </Stack>
-      </Container>
-    </Box>
-  );
+  const isAuthRoute = ['/login', '/forgot-password', '/reset-password', '/accept-invitation'].some((route) => pathname?.startsWith(route));
+  if (isProtectedDashboardRoute || isAuthRoute) return <>{children}</>;
+  return <main className="min-h-screen w-full bg-canvas py-6 dark:bg-gray-950 md:py-10">
+    <div className="mx-auto max-w-screen-2xl space-y-8 px-4 sm:px-6 lg:px-8">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-3xl"><span className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">SaaS Workspace</span><h1 className="mt-3 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white md:text-3xl">{title}</h1><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{subtitle}</p></div>
+        <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" className="size-5" stroke="currentColor" strokeWidth="1.8"><path d="M3 19V5m0 14h18M7 15l4-4 3 2 5-6"/><path d="M15 7h4v4"/></svg></span>
+      </header>
+      <div className="w-full">{children}</div>
+    </div>
+  </main>;
 }
-
 export default SaaSShell;

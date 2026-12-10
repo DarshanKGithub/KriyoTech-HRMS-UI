@@ -1,128 +1,40 @@
 'use client';
 
-import { apiFetch as fetch } from '@/lib/apiBase';
-
-import { useState, useEffect } from 'react';
-import { Box, Card, CardContent, Typography, Stack, CircularProgress, Alert } from '@mui/material';
-import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import { useCallback, useEffect, useState } from 'react';
+import { apiFetch, getApiBaseUrl } from '@/lib/apiBase';
 import { useAuth } from '@/components/auth/AuthContext';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import { API_BASE_URL } from '@/lib/apiBase';
+import { TailAdminCard } from '@/components/tailadmin/Card';
+import { TailAdminIcon } from '@/components/tailadmin/Icon';
 
-interface OrgNode {
-  id: string;
-  full_name: string;
-  designation: string | null;
-  department: string | null;
-  manager_id: string | null;
-  children: OrgNode[];
+interface OrgNode { id: string; full_name: string; designation: string | null; department: string | null; manager_id: string | null; children: OrgNode[] }
+const API_BASE = getApiBaseUrl();
+function OrgNodeComponent({ node, level = 0 }: { node: OrgNode; level?: number }) {
+  return <div className="relative mt-3" style={{ marginLeft: level ? 18 : 0 }}>
+    {level > 0 && <><span aria-hidden="true" className="absolute -left-4 top-6 h-px w-4 bg-gray-300"/><span aria-hidden="true" className="absolute -left-4 -top-3 h-9 w-px bg-gray-300"/></>}
+    <TailAdminCard className={`relative z-10 inline-block min-w-64 p-4 ${level === 0 ? 'border-brand-100 bg-brand-50/40' : ''}`}>
+      <p className="text-sm font-semibold text-secondary">{node.full_name}</p><p className="mt-0.5 text-sm text-muted">{node.designation || 'No Designation'}</p><span className="mt-2 inline-flex rounded-md bg-blue-light-50 px-2 py-1 text-xs font-semibold text-blue-light-700">{node.department || 'No Department'}</span>
+    </TailAdminCard>
+    {node.children?.length > 0 && <div className="relative mt-1">{node.children.length > 1 && <span aria-hidden="true" className="absolute left-4 top-0 bottom-5 w-px bg-gray-300"/>}{node.children.map(child => <OrgNodeComponent key={child.id} node={child} level={level + 1} />)}</div>}
+  </div>;
 }
-
-const OrgNodeComponent = ({ node, level = 0 }: { node: OrgNode; level?: number }) => {
-  return (
-    <Box sx={{ pl: level > 0 ? 4 : 0, position: 'relative', mt: 2 }}>
-      {/* Vertical Line for children */}
-      {level > 0 && (
-        <Box sx={{ position: 'absolute', left: 16, top: -16, bottom: 24, width: 2, bgcolor: '#e0e7e3' }} />
-      )}
-      {/* Horizontal Line connecting to card */}
-      {level > 0 && (
-        <Box sx={{ position: 'absolute', left: 16, top: 24, width: 16, height: 2, bgcolor: '#e0e7e3' }} />
-      )}
-
-      <Card
-        sx={{
-          display: 'inline-block',
-          minWidth: 250,
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-          border: '1px solid #e0e7e3',
-          borderRadius: 2,
-          position: 'relative',
-          zIndex: 1,
-          bgcolor: level === 0 ? '#f0fdf4' : 'white'
-        }}
-      >
-        <CardContent sx={{ p: 2, pb: '16px !important' }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'text.primary' }}>
-            {node.full_name}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
-            {node.designation || 'No Designation'}
-          </Typography>
-          <Typography variant="caption" sx={{ display: 'inline-block', mt: 1, px: 1, py: 0.25, bgcolor: '#e0f2fe', color: '#0369a1', borderRadius: 1, fontWeight: 600 }}>
-            {node.department || 'No Department'}
-          </Typography>
-        </CardContent>
-      </Card>
-
-      {node.children && node.children.length > 0 && (
-        <Box sx={{ mt: 1 }}>
-          {node.children.map(child => (
-            <OrgNodeComponent key={child.id} node={child} level={level + 1} />
-          ))}
-        </Box>
-      )}
-    </Box>
-  );
-};
-
 export default function OrganizationHierarchyPage() {
   const { token } = useAuth();
   const [hierarchy, setHierarchy] = useState<OrgNode[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (token) {
-      fetchHierarchy();
-    } else {
-      setLoading(false);
-    }
+  const [error, setError] = useState('');
+  const fetchHierarchy = useCallback(async () => {
+    if (!token) { setLoading(false); return; }
+    setLoading(true); setError('');
+    try { const res = await apiFetch(`${API_BASE}/org/hierarchy`, { headers: { Authorization: `Bearer ${token}` } }); if (!res.ok) throw new Error(`Organization hierarchy could not be loaded (${res.status}).`); setHierarchy(await res.json()); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Network error'); }
+    finally { setLoading(false); }
   }, [token]);
-
-  async function fetchHierarchy() {
-    try {
-      const res = await fetch(`${API_BASE_URL}/org/hierarchy`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setHierarchy(data);
-      } else {
-        setError('Failed to fetch organization hierarchy');
-      }
-    } catch  {
-      setError('Network error');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <Box sx={{ p: { xs: 2, md: 4 } }}>
-      <Breadcrumbs />
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <AccountTreeIcon color="primary" />
-          Organization Hierarchy
-        </Typography>
-      </Stack>
-
-      {error && <Alert severity="error" sx={{ mb: 4 }}>{error}</Alert>}
-
-      {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress />
-        </Box>
-      ) : hierarchy.length === 0 ? (
-        <Alert severity="info">No organization hierarchy data available.</Alert>
-      ) : (
-        <Box sx={{ overflowX: 'auto', pb: 4 }}>
-          {hierarchy.map(rootNode => (
-            <OrgNodeComponent key={rootNode.id} node={rootNode} level={0} />
-          ))}
-        </Box>
-      )}
-    </Box>
-  );
+  useEffect(() => { void fetchHierarchy(); }, [fetchHierarchy]);
+  return <div className="p-4 md:p-6">
+    <Breadcrumbs />
+    <header className="mb-6 flex items-center gap-3"><span aria-hidden="true" className="grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-600"><TailAdminIcon name="hierarchy" className="size-6" /></span><div><h1 className="text-xl font-semibold text-secondary">Organization Hierarchy</h1><p className="mt-1 text-sm text-muted">Reporting relationships across your organization</p></div></header>
+    {error && <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-error-200 bg-error-50 p-3 text-sm text-error-700">{error}<button type="button" className="font-semibold underline" onClick={() => void fetchHierarchy()}>Retry</button></div>}
+    <TailAdminCard className="min-h-80 overflow-x-auto p-5 sm:p-8">{loading ? <p role="status" className="py-8 text-center text-sm text-muted">Loading organization hierarchy…</p> : hierarchy.length ? hierarchy.map(root => <OrgNodeComponent key={root.id} node={root} />) : <p className="py-8 text-center text-sm text-muted">No organization hierarchy data available.</p>}</TailAdminCard>
+  </div>;
 }

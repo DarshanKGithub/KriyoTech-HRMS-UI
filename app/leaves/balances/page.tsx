@@ -125,18 +125,18 @@ export default function LeaveBalancesPage() {
   // Pre-defined color mapping for different leave types for visual pop
   const getColorForLeaveType = (leaveName: string) => {
     const name = leaveName.toLowerCase();
-    if (name.includes('sick')) return { bg: 'rgba(180, 35, 56, 0.1)', fill: '#b42338', text: '#b42338' };
-    if (name.includes('casual')) return { bg: 'rgba(147, 98, 0, 0.1)', fill: '#936200', text: '#936200' };
-    if (name.includes('paid') || name.includes('annual')) return { bg: 'rgba(23, 99, 79, 0.1)', fill: '#17634f', text: '#17634f' };
-    return { bg: 'rgba(23, 99, 79, 0.1)', fill: '#17634f', text: '#17634f' }; // default indigo
+    if (name.includes('sick')) return { bg: 'rgba(240, 68, 56, 0.1)', fill: '#f04438', text: '#f04438' };
+    if (name.includes('casual')) return { bg: 'rgba(247, 144, 9, 0.1)', fill: '#f79009', text: '#f79009' };
+    if (name.includes('paid') || name.includes('annual')) return { bg: 'rgba(70, 95, 255, 0.1)', fill: '#465fff', text: '#465fff' };
+    return { bg: 'rgba(70, 95, 255, 0.1)', fill: '#465fff', text: '#465fff' }; // default indigo
   };
 
   return (
     <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <BalanceIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <BalanceIcon sx={{ color: '#465fff' }} />
           Leave Balances
         </Typography>
         <Stack direction="row" spacing={2} alignItems="center">
@@ -144,14 +144,14 @@ export default function LeaveBalancesPage() {
             variant="outlined"
             sx={{
               borderRadius: 2,
-              borderColor: '#17634f',
-              color: '#17634f',
+              borderColor: '#465fff',
+              color: '#465fff',
               textTransform: 'none',
               fontWeight: 700,
               px: 3,
               '&:hover': {
-                borderColor: '#124d3e',
-                bgcolor: 'rgba(23, 99, 79, 0.04)'
+                borderColor: '#3641f5',
+                bgcolor: 'rgba(70, 95, 255, 0.04)'
               }
             }}
             onClick={() => router.push('/leaves')}
@@ -162,12 +162,12 @@ export default function LeaveBalancesPage() {
             variant="contained"
             sx={{
               borderRadius: 2,
-              bgcolor: '#17634f',
+              bgcolor: '#465fff',
               minWidth: 48,
               p: 1,
               boxShadow: 'none',
               '&:hover': {
-                bgcolor: '#124d3e',
+                bgcolor: '#3641f5',
                 boxShadow: 'none'
               }
             }}
@@ -184,7 +184,7 @@ export default function LeaveBalancesPage() {
               borderRadius: 2,
               minWidth: 100,
               fontWeight: 700,
-              color: '#172b27',
+              color: '#262e89',
               boxShadow: '0 4px 24px rgba(0,0,0,0.02)',
               '& fieldset': { border: 'none' }
             }}
@@ -200,7 +200,7 @@ export default function LeaveBalancesPage() {
 
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress sx={{ color: '#17634f' }} />
+          <CircularProgress sx={{ color: '#465fff' }} />
         </Box>
       ) : currentYearBalances.length > 0 ? (
         <Grid container spacing={4}>
@@ -218,14 +218,14 @@ export default function LeaveBalancesPage() {
                     <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: colors.fill }} />
-                        <Typography sx={{ color: '#172b27', fontSize: '1.1rem', fontWeight: 700 }}>
+                        <Typography sx={{ color: '#262e89', fontSize: '1.1rem', fontWeight: 700 }}>
                           {balance.leave_type_name}
                         </Typography>
                       </Box>
                     </Stack>
 
                     <Box sx={{ textAlign: 'center', mb: 4 }}>
-                      <Typography sx={{ color: '#52645e', fontSize: '0.9rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1 }}>
+                      <Typography sx={{ color: '#667085', fontSize: '0.9rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1 }}>
                         Available Balance
                       </Typography>
                       <Typography variant="h2" sx={{ fontWeight: 700, color: colors.fill }}>
@@ -235,10 +235,10 @@ export default function LeaveBalancesPage() {
 
                     <Box sx={{ mt: 'auto' }}>
                       <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-                        <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600 }}>
+                        <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600 }}>
                           Consumed: {consumed}
                         </Typography>
-                        <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600 }}>
+                        <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600 }}>
                           Granted: {balance.granted_days}
                         </Typography>
                       </Stack>
@@ -255,8 +255,8 @@ export default function LeaveBalancesPage() {
       ) : (
         <Card sx={{ ...commonCardStyles, textAlign: 'center', p: 8 }}>
           <BalanceIcon sx={{ fontSize: 64, color: '#cbd8d0', mb: 2 }} />
-          <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27', mb: 1 }}>No leave balances for selected year</Typography>
-          <Typography sx={{ color: '#52645e' }}>Try another year or wait until balances are generated.</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89', mb: 1 }}>No leave balances for selected year</Typography>
+          <Typography sx={{ color: '#667085' }}>Try another year or wait until balances are generated.</Typography>
         </Card>
       )}
     </Box>

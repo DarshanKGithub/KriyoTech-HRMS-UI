@@ -150,13 +150,13 @@ export default function TimesheetsPage() {
     switch (status.toLowerCase()) {
       case 'draft':
       case 'pending':
-        return { bg: 'rgba(147, 98, 0, 0.1)', text: '#936200' };
+        return { bg: 'rgba(247, 144, 9, 0.1)', text: '#f79009' };
       case 'approved':
-        return { bg: 'rgba(23, 99, 79, 0.1)', text: '#17634f' };
+        return { bg: 'rgba(70, 95, 255, 0.1)', text: '#465fff' };
       case 'rejected':
-        return { bg: 'rgba(180, 35, 56, 0.1)', text: '#b42338' };
+        return { bg: 'rgba(240, 68, 56, 0.1)', text: '#f04438' };
       default:
-        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#52645e' };
+        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#667085' };
     }
   };
 
@@ -167,8 +167,8 @@ export default function TimesheetsPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <AccessTimeIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <AccessTimeIcon sx={{ color: '#465fff' }} />
           Timesheets
         </Typography>
         <Button
@@ -176,12 +176,12 @@ export default function TimesheetsPage() {
           startIcon={<AddIcon />}
           onClick={() => setOpenModal(true)}
           sx={{
-            bgcolor: '#17634f',
+            bgcolor: '#465fff',
             textTransform: 'none',
             fontWeight: 700,
             borderRadius: 2,
-            boxShadow: '0 4px 12px rgba(23, 99, 79, 0.2)',
-            '&:hover': { bgcolor: '#124d3e' }
+            boxShadow: '0 4px 12px rgba(70, 95, 255, 0.2)',
+            '&:hover': { bgcolor: '#3641f5' }
           }}
         >
           New Timesheet
@@ -192,24 +192,24 @@ export default function TimesheetsPage() {
         <Grid item xs={12} sm={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3 }}>
-              <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Logs</Typography>
-              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#17634f' }}>{total}</Typography>
+              <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Logs</Typography>
+              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#465fff' }}>{total}</Typography>
             </CardContent>
           </Card>
         </Grid>
         <Grid item xs={12} sm={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3 }}>
-              <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Hours Logged</Typography>
-              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#17634f' }}>{totalHoursLogged.toFixed(1)}h</Typography>
+              <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Hours Logged</Typography>
+              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#465fff' }}>{totalHoursLogged.toFixed(1)}h</Typography>
             </CardContent>
           </Card>
         </Grid>
         <Grid item xs={12} sm={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3 }}>
-              <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pending Approvals</Typography>
-              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#936200' }}>{pendingApprovals}</Typography>
+              <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pending Approvals</Typography>
+              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: '#f79009' }}>{pendingApprovals}</Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -222,24 +222,24 @@ export default function TimesheetsPage() {
         <CardContent sx={{ p: 0 }}>
           {loading && timesheets.length === 0 ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress sx={{ color: '#17634f' }} />
+              <CircularProgress sx={{ color: '#465fff' }} />
             </Box>
           ) : timesheets.length === 0 ? (
             <Box sx={{ py: 8, textAlign: 'center' }}>
               <AccessTimeIcon sx={{ fontSize: 48, color: '#cbd8d0', mb: 2 }} />
-              <Typography sx={{ color: '#172b27', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No timesheets found</Typography>
-              <Typography sx={{ color: '#52645e' }}>Click &apos;New Timesheet&apos; to log your hours.</Typography>
+              <Typography sx={{ color: '#262e89', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No timesheets found</Typography>
+              <Typography sx={{ color: '#667085' }}>Click &apos;New Timesheet&apos; to log your hours.</Typography>
             </Box>
           ) : (
             <Box sx={{ overflowX: 'auto' }}>
               <Table>
                 <TableHead sx={{ bgcolor: '#f5f7f5' }}>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Date</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Task Description</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Project</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Hours</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Status</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Date</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Task Description</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Project</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Hours</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Status</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -247,10 +247,10 @@ export default function TimesheetsPage() {
                     const colors = getStatusColor(ts.status);
                     return (
                       <TableRow key={ts.id} sx={{ '& td': { borderBottom: '1px solid #edf4ef', py: 2.5 } }}>
-                        <TableCell sx={{ fontWeight: 600, color: '#172b27' }}>{new Date(ts.date).toLocaleDateString()}</TableCell>
-                        <TableCell sx={{ maxWidth: 300, color: '#52645e', fontWeight: 500 }}>{ts.task_description}</TableCell>
-                        <TableCell sx={{ color: '#52645e', fontWeight: 500 }}>{ts.project_id || '-'}</TableCell>
-                        <TableCell sx={{ fontWeight: 700, color: '#172b27' }}>{ts.hours_worked}h</TableCell>
+                        <TableCell sx={{ fontWeight: 600, color: '#262e89' }}>{new Date(ts.date).toLocaleDateString()}</TableCell>
+                        <TableCell sx={{ maxWidth: 300, color: '#667085', fontWeight: 500 }}>{ts.task_description}</TableCell>
+                        <TableCell sx={{ color: '#667085', fontWeight: 500 }}>{ts.project_id || '-'}</TableCell>
+                        <TableCell sx={{ fontWeight: 700, color: '#262e89' }}>{ts.hours_worked}h</TableCell>
                         <TableCell>
                           <Chip
                             label={ts.status}
@@ -280,7 +280,7 @@ export default function TimesheetsPage() {
         fullWidth
         PaperProps={{ sx: { borderRadius: 4, p: 1 } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, color: '#172b27', fontSize: '1.25rem' }}>Log Hours</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, color: '#262e89', fontSize: '1.25rem' }}>Log Hours</DialogTitle>
         <DialogContent>
           <Stack spacing={3} sx={{ mt: 1 }}>
             <TextField
@@ -350,11 +350,11 @@ export default function TimesheetsPage() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 3 }}>
-          <Button onClick={() => setOpenModal(false)} sx={{ textTransform: 'none', fontWeight: 600, color: '#52645e' }}>Cancel</Button>
+          <Button onClick={() => setOpenModal(false)} sx={{ textTransform: 'none', fontWeight: 600, color: '#667085' }}>Cancel</Button>
           <Button
             onClick={handleSubmit}
             variant="contained"
-            sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3, '&:hover': { bgcolor: '#124d3e' } }}
+            sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3, '&:hover': { bgcolor: '#3641f5' } }}
           >
             Create Timesheet
           </Button>

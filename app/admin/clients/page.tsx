@@ -383,7 +383,7 @@ export default function AdminClientsPage() {
               setError(String(err));
             }
           },
-          theme: { color: "#17634f" }
+          theme: { color: "#465fff" }
         };
         const rzp = createRazorpay(options);
         rzp.open();
@@ -710,7 +710,7 @@ export default function AdminClientsPage() {
                         {formatMoney(pkg.price_cents)}
                       </Typography>
                       <Typography variant="body2" color="text.secondary" fontWeight="bold">Includes Features:</Typography>
-                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#52645e' }}>
+                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#667085' }}>
                         {pkg.featureKeys.map(key => (
                           <li key={key}>{key}</li>
                         ))}

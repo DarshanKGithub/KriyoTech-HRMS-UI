@@ -357,7 +357,7 @@ export default function AdminPackageManagerPage() {
                         {formatMoney(pkg.price_cents)}
                       </Typography>
                       <Typography variant="body2" color="text.secondary" fontWeight="bold">Includes Features:</Typography>
-                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#52645e' }}>
+                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#667085' }}>
                         {pkg.feature_keys.map(key => (
                           <li key={key}>{key}</li>
                         ))}

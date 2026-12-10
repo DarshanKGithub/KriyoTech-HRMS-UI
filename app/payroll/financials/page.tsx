@@ -256,14 +256,14 @@ export default function FinancialsPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <AccountBalanceWalletIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <AccountBalanceWalletIcon sx={{ color: '#465fff' }} />
           Compensation & Claims
         </Typography>
       </Stack>
 
       {loading ? (
-        <CircularProgress sx={{ display: 'block', mx: 'auto', my: 4, color: '#17634f' }} />
+        <CircularProgress sx={{ display: 'block', mx: 'auto', my: 4, color: '#465fff' }} />
       ) : canManagePayroll ? (
         <Stack spacing={3}>
           {(structureMessage || structureError) && (
@@ -279,8 +279,8 @@ export default function FinancialsPage() {
             <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
               <Stack spacing={2}>
                 <Stack direction="row" spacing={1.5} alignItems="center">
-                  <WorkOutlineIcon sx={{ color: '#17634f' }} />
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27' }}>
+                  <WorkOutlineIcon sx={{ color: '#465fff' }} />
+                  <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89' }}>
                     Choose Employee
                   </Typography>
                 </Stack>
@@ -298,7 +298,7 @@ export default function FinancialsPage() {
                   ))}
                 </TextField>
                 {selectedEmployee && (
-                  <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 600 }}>
+                  <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 600 }}>
                     Managing compensation for {selectedEmployee.full_name}
                   </Typography>
                 )}
@@ -311,10 +311,10 @@ export default function FinancialsPage() {
               <Stack spacing={3}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
                   <Stack spacing={0.5}>
-                    <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27' }}>
+                    <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89' }}>
                       Salary Structure Editor
                     </Typography>
-                    <Typography sx={{ color: '#52645e', fontSize: '0.95rem' }}>
+                    <Typography sx={{ color: '#667085', fontSize: '0.95rem' }}>
                       Update the base package and compliance rates used for payroll processing.
                     </Typography>
                   </Stack>
@@ -323,7 +323,7 @@ export default function FinancialsPage() {
                     startIcon={<SavingsIcon />}
                     onClick={saveSalaryStructure}
                     disabled={savingStructure || !selectedEmployeeId}
-                    sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none', '&:hover': { bgcolor: '#124d3e', boxShadow: 'none' } }}
+                    sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none', '&:hover': { bgcolor: '#3641f5', boxShadow: 'none' } }}
                   >
                     {savingStructure ? 'Saving...' : 'Save Structure'}
                   </Button>
@@ -352,8 +352,8 @@ export default function FinancialsPage() {
                         }}
                         fullWidth
                         InputProps={{
-                          startAdornment: field.prefix ? <Typography sx={{ mr: 0.5, color: '#82948c', fontWeight: 600 }}>{field.prefix}</Typography> : undefined,
-                          endAdornment: field.suffix ? <Typography sx={{ ml: 0.5, color: '#82948c', fontWeight: 600 }}>{field.suffix}</Typography> : undefined,
+                          startAdornment: field.prefix ? <Typography sx={{ mr: 0.5, color: '#98a2b3', fontWeight: 600 }}>{field.prefix}</Typography> : undefined,
+                          endAdornment: field.suffix ? <Typography sx={{ ml: 0.5, color: '#98a2b3', fontWeight: 600 }}>{field.suffix}</Typography> : undefined,
                         }}
                       />
                     </Grid>
@@ -366,33 +366,33 @@ export default function FinancialsPage() {
                   <Grid item xs={12} md={4}>
                     <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, borderColor: '#dce5e0' }}>
                       <CardContent>
-                        <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 700 }}>Monthly Gross</Typography>
-                        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', mt: 1 }}>
+                        <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 700 }}>Monthly Gross</Typography>
+                        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', mt: 1 }}>
                           ₹{monthlyGross.toLocaleString()}
                         </Typography>
-                        <Typography sx={{ color: '#82948c', fontSize: '0.82rem', mt: 0.5, fontWeight: 500 }}>Base + allowance components</Typography>
+                        <Typography sx={{ color: '#98a2b3', fontSize: '0.82rem', mt: 0.5, fontWeight: 500 }}>Base + allowance components</Typography>
                       </CardContent>
                     </Card>
                   </Grid>
                   <Grid item xs={12} md={4}>
-                    <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, borderColor: '#dce5e0', bgcolor: 'rgba(23, 99, 79, 0.05)' }}>
+                    <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, borderColor: '#dce5e0', bgcolor: 'rgba(70, 95, 255, 0.05)' }}>
                       <CardContent>
-                        <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 700 }}>Estimated Take Home</Typography>
-                        <Typography variant="h5" sx={{ fontWeight: 700, color: '#17634f', mt: 1 }}>
+                        <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 700 }}>Estimated Take Home</Typography>
+                        <Typography variant="h5" sx={{ fontWeight: 700, color: '#465fff', mt: 1 }}>
                           ₹{estimatedTakeHome.toLocaleString()}
                         </Typography>
-                        <Typography sx={{ color: '#82948c', fontSize: '0.82rem', mt: 0.5, fontWeight: 500 }}>After PF, ESI and tax</Typography>
+                        <Typography sx={{ color: '#98a2b3', fontSize: '0.82rem', mt: 0.5, fontWeight: 500 }}>After PF, ESI and tax</Typography>
                       </CardContent>
                     </Card>
                   </Grid>
                   <Grid item xs={12} md={4}>
                     <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, borderColor: '#dce5e0' }}>
                       <CardContent>
-                        <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 700 }}>Annual Gross</Typography>
-                        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', mt: 1 }}>
+                        <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 700 }}>Annual Gross</Typography>
+                        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', mt: 1 }}>
                           ₹{annualGross.toLocaleString()}
                         </Typography>
-                        <Typography sx={{ color: '#82948c', fontSize: '0.82rem', mt: 0.5, fontWeight: 500 }}>Projected yearly payroll cost</Typography>
+                        <Typography sx={{ color: '#98a2b3', fontSize: '0.82rem', mt: 0.5, fontWeight: 500 }}>Projected yearly payroll cost</Typography>
                       </CardContent>
                     </Card>
                   </Grid>
@@ -401,19 +401,19 @@ export default function FinancialsPage() {
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                   <Card sx={{ flex: 1, borderRadius: 3, bgcolor: '#f5f7f5', border: 'none', boxShadow: 'none' }}>
                     <CardContent>
-                      <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 700, mb: 1.5 }}>Compliance Breakdown</Typography>
+                      <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 700, mb: 1.5 }}>Compliance Breakdown</Typography>
                       <Stack spacing={1.25}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                           <Typography sx={{ color: '#304c42', fontWeight: 600 }}>PF deduction</Typography>
-                          <Typography sx={{ fontWeight: 700, color: '#172b27' }}>₹{pfDeduction.toLocaleString()}</Typography>
+                          <Typography sx={{ fontWeight: 700, color: '#262e89' }}>₹{pfDeduction.toLocaleString()}</Typography>
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                           <Typography sx={{ color: '#304c42', fontWeight: 600 }}>ESI deduction</Typography>
-                          <Typography sx={{ fontWeight: 700, color: '#172b27' }}>₹{esiDeduction.toLocaleString()}</Typography>
+                          <Typography sx={{ fontWeight: 700, color: '#262e89' }}>₹{esiDeduction.toLocaleString()}</Typography>
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                           <Typography sx={{ color: '#304c42', fontWeight: 600 }}>Estimated tax</Typography>
-                          <Typography sx={{ fontWeight: 700, color: '#172b27' }}>₹{estimatedTax.toLocaleString()}</Typography>
+                          <Typography sx={{ fontWeight: 700, color: '#262e89' }}>₹{estimatedTax.toLocaleString()}</Typography>
                         </Box>
                       </Stack>
                     </CardContent>
@@ -421,23 +421,23 @@ export default function FinancialsPage() {
 
                   <Card sx={{ flex: 1, borderRadius: 3, bgcolor: '#f5f7f5', border: 'none', boxShadow: 'none' }}>
                     <CardContent>
-                      <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 700, mb: 1.5 }}>Current Assignment</Typography>
+                      <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 700, mb: 1.5 }}>Current Assignment</Typography>
                       <Stack spacing={1.25}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                           <Typography sx={{ color: '#304c42', fontWeight: 600 }}>Employee</Typography>
-                          <Typography sx={{ fontWeight: 700, color: '#172b27', textAlign: 'right' }}>
+                          <Typography sx={{ fontWeight: 700, color: '#262e89', textAlign: 'right' }}>
                             {selectedEmployee?.full_name || user?.full_name || 'Current user'}
                           </Typography>
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                           <Typography sx={{ color: '#304c42', fontWeight: 600 }}>Structure status</Typography>
-                          <Typography sx={{ fontWeight: 700, color: salaryStructure ? '#17634f' : '#936200' }}>
+                          <Typography sx={{ fontWeight: 700, color: salaryStructure ? '#465fff' : '#f79009' }}>
                             {salaryStructure ? 'Saved' : 'Draft'}
                           </Typography>
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                           <Typography sx={{ color: '#304c42', fontWeight: 600 }}>PF / ESI / Tax</Typography>
-                          <Typography sx={{ fontWeight: 700, color: '#172b27' }}>
+                          <Typography sx={{ fontWeight: 700, color: '#262e89' }}>
                             {salaryForm.pf_percentage}% / {salaryForm.esi_percentage}% / {salaryForm.tax_bracket_percentage}%
                           </Typography>
                         </Box>
@@ -455,11 +455,11 @@ export default function FinancialsPage() {
             {salaryStructure ? (
               <Box>
                 <Stack spacing={2} sx={{ mb: 4 }}>
-                  <Chip label="Compensation Structure" sx={{ bgcolor: 'rgba(23, 99, 79, 0.12)', color: '#17634f', fontWeight: 700, alignSelf: 'flex-start' }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.02em', color: '#172b27' }}>
+                  <Chip label="Compensation Structure" sx={{ bgcolor: 'rgba(70, 95, 255, 0.12)', color: '#465fff', fontWeight: 700, alignSelf: 'flex-start' }} />
+                  <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.02em', color: '#262e89' }}>
                     Salary & Tax Details
                   </Typography>
-                  <Typography sx={{ color: '#52645e', lineHeight: 1.8, maxWidth: 900, fontWeight: 500 }}>
+                  <Typography sx={{ color: '#667085', lineHeight: 1.8, maxWidth: 900, fontWeight: 500 }}>
                     Your assigned compensation bands, statutory deductions, and base salary components.
                   </Typography>
                 </Stack>
@@ -477,8 +477,8 @@ export default function FinancialsPage() {
                     <Grid item xs={12} sm={6} md={4} key={idx}>
                        <Card sx={{ bgcolor: '#f5f7f5', border: 'none', boxShadow: 'none', borderRadius: 3 }}>
                          <CardContent>
-                            <Typography sx={{ color: '#52645e', fontWeight: 700, fontSize: '0.85rem' }}>{item.label}</Typography>
-                            <Typography sx={{ color: '#172b27', fontWeight: 700, fontSize: '1.25rem', mt: 0.5 }}>{item.val}</Typography>
+                            <Typography sx={{ color: '#667085', fontWeight: 700, fontSize: '0.85rem' }}>{item.label}</Typography>
+                            <Typography sx={{ color: '#262e89', fontWeight: 700, fontSize: '1.25rem', mt: 0.5 }}>{item.val}</Typography>
                          </CardContent>
                        </Card>
                     </Grid>

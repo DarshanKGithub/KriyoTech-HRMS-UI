@@ -102,9 +102,9 @@ export default function RecruitmentPage() {
 
   const isAdminOrHR = hasPermission('manage_recruitment');
   const recruitmentStats = [
-    { label: 'Open roles', value: jobs.filter(job => job.status === 'Open').length, accent: '#124d3e' },
+    { label: 'Open roles', value: jobs.filter(job => job.status === 'Open').length, accent: '#3641f5' },
     { label: 'Candidates', value: candidates.length, accent: '#16a34a' },
-    { label: 'Applications', value: applications.length, accent: '#17634f' },
+    { label: 'Applications', value: applications.length, accent: '#465fff' },
     { label: 'Interviews', value: interviews.length, accent: '#dc2626' },
   ];
 
@@ -479,7 +479,7 @@ export default function RecruitmentPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenJobModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createJob} sx={{ bgcolor: '#17634f', textTransform: 'none' }} disabled={!jobForm.title || !jobForm.description}>
+          <Button variant="contained" onClick={createJob} sx={{ bgcolor: '#465fff', textTransform: 'none' }} disabled={!jobForm.title || !jobForm.description}>
             Create Job
           </Button>
         </DialogActions>
@@ -523,7 +523,7 @@ export default function RecruitmentPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenCandidateModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createCandidate} sx={{ bgcolor: '#172b27', textTransform: 'none' }} disabled={!candidateForm.first_name || !candidateForm.last_name || !candidateForm.email}>
+          <Button variant="contained" onClick={createCandidate} sx={{ bgcolor: '#262e89', textTransform: 'none' }} disabled={!candidateForm.first_name || !candidateForm.last_name || !candidateForm.email}>
             Save Candidate
           </Button>
         </DialogActions>
@@ -552,7 +552,7 @@ export default function RecruitmentPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenApplicationModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createApplication} sx={{ bgcolor: '#124d3e', textTransform: 'none' }} disabled={!applicationForm.job_id || !applicationForm.candidate_id}>
+          <Button variant="contained" onClick={createApplication} sx={{ bgcolor: '#3641f5', textTransform: 'none' }} disabled={!applicationForm.job_id || !applicationForm.candidate_id}>
             Save Application
           </Button>
         </DialogActions>
@@ -573,7 +573,7 @@ export default function RecruitmentPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenInterviewModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createInterview} sx={{ bgcolor: '#17634f', textTransform: 'none' }} disabled={!interviewForm.application_id || !interviewForm.scheduled_at}>
+          <Button variant="contained" onClick={createInterview} sx={{ bgcolor: '#465fff', textTransform: 'none' }} disabled={!interviewForm.application_id || !interviewForm.scheduled_at}>
             Schedule
           </Button>
         </DialogActions>

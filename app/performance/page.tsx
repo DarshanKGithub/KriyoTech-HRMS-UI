@@ -150,7 +150,7 @@ export default function PerformancePage() {
                         height: 6,
                         borderRadius: 3,
                         backgroundColor: '#e0e7e3',
-                        '& .MuiLinearProgress-bar': { backgroundColor: '#124d3e' },
+                        '& .MuiLinearProgress-bar': { backgroundColor: '#3641f5' },
                       }}
                     />
                     <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
@@ -260,7 +260,7 @@ export default function PerformancePage() {
                                 height: 8,
                                 borderRadius: 2,
                                 backgroundColor: '#e0e7e3',
-                                '& .MuiLinearProgress-bar': { backgroundColor: '#124d3e' },
+                                '& .MuiLinearProgress-bar': { backgroundColor: '#3641f5' },
                               }}
                             />
                           </Stack>
@@ -313,7 +313,7 @@ export default function PerformancePage() {
                                   borderRadius: 2,
                                   backgroundColor: '#e0e7e3',
                                   '& .MuiLinearProgress-bar': {
-                                    backgroundColor: achievement >= 100 ? '#16a34a' : '#124d3e',
+                                    backgroundColor: achievement >= 100 ? '#16a34a' : '#3641f5',
                                   },
                                 }}
                               />
@@ -417,7 +417,7 @@ export default function PerformancePage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenGoalDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createGoal} sx={{ bgcolor: '#124d3e' }}>
+          <Button variant="contained" onClick={createGoal} sx={{ bgcolor: '#3641f5' }}>
             Create Goal
           </Button>
         </DialogActions>

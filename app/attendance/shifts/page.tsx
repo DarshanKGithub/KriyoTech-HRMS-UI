@@ -168,9 +168,9 @@ export default function ShiftsPage() {
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ xs: 'flex-start', md: 'center' }} justifyContent="space-between">
               <Box>
                 <Chip
-                  icon={<ClockIcon sx={{ color: '#17634f !important' }} />}
+                  icon={<ClockIcon sx={{ color: '#465fff !important' }} />}
                   label="Shift Management"
-                  sx={{ bgcolor: 'rgba(23, 99, 79, 0.16)', color: '#17634f', fontWeight: 700 }}
+                  sx={{ bgcolor: 'rgba(70, 95, 255, 0.16)', color: '#465fff', fontWeight: 700 }}
                 />
                 <Typography variant="h4" sx={{ mt: 1.5, fontWeight: 700, letterSpacing: '-0.03em', color: 'text.primary' }}>
                   Manage Shifts

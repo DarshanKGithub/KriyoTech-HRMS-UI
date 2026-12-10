@@ -145,11 +145,11 @@ export default function LeaveCalendarPage() {
       {/* Header Section */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={3} sx={{ mb: 4, mt: 2 }}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <CalendarMonthIcon sx={{ color: '#17634f', fontSize: 32 }} />
+          <Typography variant="h4" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <CalendarMonthIcon sx={{ color: '#465fff', fontSize: 32 }} />
             Leave Calendar
           </Typography>
-          <Typography sx={{ color: '#52645e', mt: 0.5, fontSize: '0.95rem' }}>
+          <Typography sx={{ color: '#667085', mt: 0.5, fontSize: '0.95rem' }}>
             Track and manage team availability and holidays.
           </Typography>
         </Box>
@@ -170,16 +170,16 @@ export default function LeaveCalendarPage() {
                   px: 2.5,
                   border: 'none',
                   borderRadius: 2,
-                  color: '#52645e',
+                  color: '#667085',
                   fontWeight: 600,
                   fontSize: '0.85rem',
                   textTransform: 'none',
                   '&.Mui-selected': {
                     bgcolor: '#ffffff',
-                    color: '#172b27',
+                    color: '#262e89',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
                   },
-                  '&:hover': { bgcolor: 'transparent', color: '#172b27' },
+                  '&:hover': { bgcolor: 'transparent', color: '#262e89' },
                   '&.Mui-selected:hover': { bgcolor: '#ffffff' }
                 }
               }}
@@ -207,13 +207,13 @@ export default function LeaveCalendarPage() {
               Today
             </Button>
             <Stack direction="row" alignItems="center" sx={{ bgcolor: '#ffffff', p: 0.5, borderRadius: 2, border: '1px solid #dce5e0' }}>
-              <IconButton size="small" onClick={previousMonth} disabled={isLoading} sx={{ color: '#52645e' }}>
+              <IconButton size="small" onClick={previousMonth} disabled={isLoading} sx={{ color: '#667085' }}>
                 <ChevronLeftIcon />
               </IconButton>
-              <Typography sx={{ fontWeight: 700, color: '#172b27', px: 2, minWidth: 140, textAlign: 'center' }}>
+              <Typography sx={{ fontWeight: 700, color: '#262e89', px: 2, minWidth: 140, textAlign: 'center' }}>
                 {currentMonthName} {currentYear}
               </Typography>
-              <IconButton size="small" onClick={nextMonth} disabled={isLoading} sx={{ color: '#52645e' }}>
+              <IconButton size="small" onClick={nextMonth} disabled={isLoading} sx={{ color: '#667085' }}>
                 <ChevronRightIcon />
               </IconButton>
             </Stack>
@@ -234,7 +234,7 @@ export default function LeaveCalendarPage() {
           {daysOfWeek.map((day, i) => (
             <Grid item xs={12/7} key={i}>
               <Box sx={{ py: 2, textAlign: 'center' }}>
-                <Typography sx={{ fontWeight: 700, color: '#52645e', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <Typography sx={{ fontWeight: 700, color: '#667085', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   {day}
                 </Typography>
               </Box>
@@ -264,7 +264,7 @@ export default function LeaveCalendarPage() {
                     <Typography sx={{
                       fontWeight: isToday ? 700 : 500,
                       color: isToday ? '#ffffff' : (day.isCurrentMonth ? '#304c42' : '#cbd8d0'),
-                      bgcolor: isToday ? '#17634f' : 'transparent',
+                      bgcolor: isToday ? '#465fff' : 'transparent',
                       width: 28,
                       height: 28,
                       display: 'flex',
@@ -272,7 +272,7 @@ export default function LeaveCalendarPage() {
                       justifyContent: 'center',
                       borderRadius: '50%',
                       fontSize: '0.9rem',
-                      boxShadow: isToday ? '0 4px 12px rgba(23, 99, 79, 0.4)' : 'none',
+                      boxShadow: isToday ? '0 4px 12px rgba(70, 95, 255, 0.4)' : 'none',
                     }}>
                       {day.dayNumber || ''}
                     </Typography>
@@ -280,14 +280,14 @@ export default function LeaveCalendarPage() {
 
                   <Box sx={{ flex: 1, overflowY: 'auto', pr: 0.5, '&::-webkit-scrollbar': { width: '4px' }, '&::-webkit-scrollbar-thumb': { bgcolor: '#dce5e0', borderRadius: '4px' } }}>
                     {isLoading ? (
-                      <Typography sx={{ color: '#82948c', fontSize: '0.75rem', textAlign: 'center', mt: 2 }}>...</Typography>
+                      <Typography sx={{ color: '#98a2b3', fontSize: '0.75rem', textAlign: 'center', mt: 2 }}>...</Typography>
                     ) : day.events.length > 0 ? (
                       <Stack spacing={1}>
                         {day.events.slice(0, 3).map((evt: CalendarEvent, idx: number) => (
                           <Tooltip key={idx} title={evt.title + (evt.description ? ` - ${evt.description}` : '')} arrow placement="top" disableInteractive>
                             <Box sx={{
                               bgcolor: evt.color ? `${evt.color}15` : '#f5f7f5',
-                              color: evt.color || '#52645e',
+                              color: evt.color || '#667085',
                               px: 1.2,
                               py: 0.6,
                               borderRadius: 1.5,
@@ -305,7 +305,7 @@ export default function LeaveCalendarPage() {
                           </Tooltip>
                         ))}
                         {day.events.length > 3 && (
-                          <Typography sx={{ fontSize: '0.7rem', color: '#52645e', fontWeight: 600, pl: 0.5, pt: 0.5, textAlign: 'center' }}>
+                          <Typography sx={{ fontSize: '0.7rem', color: '#667085', fontWeight: 600, pl: 0.5, pt: 0.5, textAlign: 'center' }}>
                             +{day.events.length - 3} more
                           </Typography>
                         )}
@@ -323,21 +323,21 @@ export default function LeaveCalendarPage() {
       <Box sx={{ mt: 4, display: 'flex', gap: 4, justifyContent: 'center', flexWrap: 'wrap' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box sx={{ width: 12, height: 12, borderRadius: 1, bgcolor: '#4dabf7' }} />
-          <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: '#52645e' }}>My Leaves</Typography>
+          <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: '#667085' }}>My Leaves</Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ width: 12, height: 12, borderRadius: 1, bgcolor: '#47876e' }} />
-          <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: '#52645e' }}>Team Leaves</Typography>
+          <Box sx={{ width: 12, height: 12, borderRadius: 1, bgcolor: '#7592ff' }} />
+          <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: '#667085' }}>Team Leaves</Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box sx={{ width: 12, height: 12, borderRadius: 1, bgcolor: '#ff6b6b' }} />
-          <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: '#52645e' }}>Holiday</Typography>
+          <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: '#667085' }}>Holiday</Typography>
         </Box>
       </Box>
 
       {/* Add Holiday Dialog */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="xs" PaperProps={{ sx: { borderRadius: 3, p: 1 } }}>
-        <DialogTitle sx={{ fontWeight: 700, color: '#172b27' }}>Add Holiday</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, color: '#262e89' }}>Add Holiday</DialogTitle>
         <DialogContent>
           <Stack spacing={3} sx={{ mt: 1 }}>
             <TextField
@@ -350,8 +350,8 @@ export default function LeaveCalendarPage() {
             />
             {selectedDateKey ? (
               <Box sx={{ bgcolor: '#f5f7f5', p: 2, borderRadius: 2, border: '1px solid #dce5e0' }}>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Selected Date</Typography>
-                <Typography sx={{ color: '#172b27', fontWeight: 700 }}>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Selected Date</Typography>
+                <Typography sx={{ color: '#262e89', fontWeight: 700 }}>
                   {format(new Date(selectedDateKey), 'EEEE, MMMM do, yyyy')}
                 </Typography>
               </Box>
@@ -359,19 +359,19 @@ export default function LeaveCalendarPage() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 3, pt: 0 }}>
-          <Button onClick={() => setDialogOpen(false)} sx={{ color: '#52645e', fontWeight: 600, textTransform: 'none' }}>Cancel</Button>
+          <Button onClick={() => setDialogOpen(false)} sx={{ color: '#667085', fontWeight: 600, textTransform: 'none' }}>Cancel</Button>
           <Button
             variant="contained"
             onClick={() => void handleSaveHoliday()}
             disabled={!dialogTitle.trim() || isSaving}
             sx={{
-              bgcolor: '#17634f',
+              bgcolor: '#465fff',
               color: '#ffffff',
               fontWeight: 600,
               borderRadius: 2,
               textTransform: 'none',
-              boxShadow: '0 4px 12px rgba(23, 99, 79, 0.3)',
-              '&:hover': { bgcolor: '#124d3e' }
+              boxShadow: '0 4px 12px rgba(70, 95, 255, 0.3)',
+              '&:hover': { bgcolor: '#3641f5' }
             }}
           >
             {isSaving ? 'Saving...' : 'Save Holiday'}
