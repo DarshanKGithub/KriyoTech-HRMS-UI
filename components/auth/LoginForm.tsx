@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth/AuthContext';
@@ -12,6 +12,14 @@ function isEmailValid(value: string) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
 export function LoginForm() {
   const router = useRouter();
   const { login, sessionMessage } = useAuth();
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const hadCredentials = url.searchParams.has('email') || url.searchParams.has('password');
+    if (!hadCredentials) return;
+    url.searchParams.delete('email');
+    url.searchParams.delete('password');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
