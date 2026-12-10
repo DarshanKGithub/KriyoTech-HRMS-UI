@@ -1,201 +1,49 @@
 'use client';
 
-import { apiFetch as fetch } from '@/lib/apiBase';
-
 import { useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Stack,
-  Typography,
-  Alert,
-  TextField,
-  CircularProgress,
-  Grid
-} from '@mui/material';
-import FingerprintIcon from '@mui/icons-material/Fingerprint';
-import SyncIcon from '@mui/icons-material/Sync';
-import SensorsIcon from '@mui/icons-material/Sensors';
+import { apiFetch, getApiBaseUrl } from '@/lib/apiBase';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { useAuth } from '@/components/auth/AuthContext';
-import { getApiBaseUrl } from '@/lib/apiBase';
+import { ErrorState } from '@/components/common/States';
+import { TailAdminBadge } from '@/components/tailadmin/Badge';
+import { TailAdminButton } from '@/components/tailadmin/Button';
+import { TailAdminCard } from '@/components/tailadmin/Card';
+import { TailAdminIcon } from '@/components/tailadmin/Icon';
+import { TailAdminInput } from '@/components/tailadmin/Input';
+import { TailAdminSelect } from '@/components/tailadmin/Select';
 
 const API_BASE = getApiBaseUrl();
-
-const commonCardStyles = {
-  borderRadius: '10px',
-  boxShadow: '0 2px 12px rgba(23, 43, 39, 0.045)',
-  bgcolor: '#ffffff',
-  height: '100%',
-
-
-};
 
 export default function BiometricsPage() {
   const { token, user } = useAuth();
   const [syncing, setSyncing] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState({ device_id: '', log_type: 'IN', employee_id: user?.id || '' });
 
-  const [formData, setFormData] = useState({
-    device_id: '',
-    log_type: 'IN',
-    employee_id: user?.id || ''
-  });
-
-  const handleManualSync = async () => {
-    if (!formData.device_id || !formData.employee_id) {
-      setError("Please fill all required fields");
-      return;
-    }
-
-    setSyncing(true);
-    setError(null);
-    setSuccess(null);
-
+  async function handleManualSync() {
+    if (!formData.device_id || !formData.employee_id) { setError('Please fill all required fields'); return; }
+    setSyncing(true); setError(null); setSuccess(null);
     try {
-      const payload = {
-        ...formData,
-        timestamp: new Date().toISOString()
-      };
-
-      const res = await fetch(`${API_BASE}/advanced-attendance/biometrics/sync`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
+      const res = await apiFetch(`${API_BASE}/advanced-attendance/biometrics/sync`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...formData, timestamp: new Date().toISOString() }),
       });
+      if (res.ok) setSuccess('Biometric log synchronized successfully.');
+      else { const payload = await res.json().catch(() => ({})); setError(payload.detail || 'Failed to sync biometric log'); }
+    } catch { setError('Network error'); }
+    finally { setSyncing(false); }
+  }
 
-      if (res.ok) {
-        setSuccess('Biometric log synchronized successfully.');
-      } else {
-        const err = await res.json();
-        setError(err.detail || 'Failed to sync biometric log');
-      }
-    } catch  {
-      setError('Network error');
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
-      <Breadcrumbs />
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <FingerprintIcon sx={{ color: '#465fff' }} />
-          Biometric Integration
-        </Typography>
-      </Stack>
-
-      <Grid container spacing={4}>
-        <Grid item xs={12} md={4}>
-          <Stack spacing={3}>
-            <Card sx={commonCardStyles}>
-              <CardContent sx={{ p: 4, textAlign: 'center', py: 6 }}>
-                <SensorsIcon sx={{ fontSize: 64, color: '#465fff', mb: 2, opacity: 0.2 }} />
-                <Typography variant="h6" sx={{ color: '#262e89', fontWeight: 700, mb: 1 }}>Device Connectivity</Typography>
-                <Typography sx={{ color: '#667085', fontSize: '0.95rem', mb: 3 }}>System is ready to receive logs from authenticated hardware devices.</Typography>
-
-                <Box sx={{ display: 'inline-flex', alignItems: 'center', bgcolor: 'rgba(70, 95, 255, 0.1)', px: 2, py: 1, borderRadius: 2 }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#465fff', mr: 1, animation: 'pulse 2s infinite' }} />
-                  <Typography sx={{ color: '#465fff', fontWeight: 700, fontSize: '0.85rem', textTransform: 'uppercase' }}>API Listening</Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Stack>
-        </Grid>
-
-        <Grid item xs={12} md={8}>
-          <Card sx={commonCardStyles}>
-            <CardContent sx={{ p: 4 }}>
-              <Typography variant="h6" sx={{ mb: 1, fontWeight: 700, color: '#262e89' }}>Manual Log Synchronization</Typography>
-              <Typography sx={{ mb: 4, color: '#667085', fontSize: '0.95rem' }}>
-                Manually pull or inject biometric logs from the hardware device into the ecosystem. Useful for testing or overriding lost packets.
-              </Typography>
-
-              {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}
-              {success && <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }}>{success}</Alert>}
-
-              <Stack spacing={4}>
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
-                  <TextField
-                    label="Device ID"
-                    fullWidth
-                    value={formData.device_id}
-                    onChange={(e) => setFormData({...formData, device_id: e.target.value})}
-                    placeholder="e.g. BIO-HW-001"
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        borderRadius: 2,
-                        bgcolor: '#f8faf9'
-                      }
-                    }}
-                  />
-                  <TextField
-                    label="Employee ID"
-                    fullWidth
-                    value={formData.employee_id}
-                    onChange={(e) => setFormData({...formData, employee_id: e.target.value})}
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        borderRadius: 2,
-                        bgcolor: '#f8faf9'
-                      }
-                    }}
-                  />
-                </Stack>
-
-                <TextField
-                  select
-                  SelectProps={{ native: true }}
-                  label="Log Type (Punch Direction)"
-                  fullWidth
-                  value={formData.log_type}
-                  onChange={(e) => setFormData({...formData, log_type: e.target.value})}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 2,
-                      bgcolor: '#f8faf9'
-                    }
-                  }}
-                >
-                  <option value="IN">PUNCH IN</option>
-                  <option value="OUT">PUNCH OUT</option>
-                </TextField>
-
-                <Box>
-                  <Button
-                    variant="contained"
-                    startIcon={syncing ? <CircularProgress size={20} color="inherit" /> : <SyncIcon />}
-                    onClick={handleManualSync}
-                    disabled={syncing}
-                    size="large"
-                    sx={{
-                      bgcolor: '#465fff',
-                      borderRadius: 2,
-                      fontWeight: 700,
-                      textTransform: 'none',
-                      boxShadow: '0 4px 12px rgba(70, 95, 255, 0.2)',
-                      px: 4,
-                      '&:hover': {
-                        bgcolor: '#3641f5'
-                      }
-                    }}
-                  >
-                    {syncing ? 'Syncing...' : 'Sync Log to System'}
-                  </Button>
-                </Box>
-              </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-    </Box>
-  );
+  return <div className="p-4 md:p-6"><Breadcrumbs />
+    <header className="mb-5 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600"><TailAdminIcon name="biometrics" className="size-5" /></span><div><h1 className="text-2xl font-semibold tracking-tight text-secondary">Biometric Integration</h1><p className="mt-1 text-sm text-muted">Manually synchronize a device punch log.</p></div></header>
+    <div className="grid gap-5 lg:grid-cols-3">
+      <TailAdminCard className="flex flex-col items-center justify-center p-6 text-center lg:col-span-1"><span className="grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-600"><TailAdminIcon name="biometrics" className="size-7" /></span><h2 className="mt-4 text-lg font-semibold text-secondary">Device log sync</h2><p className="mt-2 text-sm leading-6 text-muted">Send an authenticated biometric punch to the attendance sync endpoint.</p><TailAdminBadge color="info" className="mt-4">Manual sync</TailAdminBadge></TailAdminCard>
+      <TailAdminCard className="p-5 sm:p-6 lg:col-span-2"><div className="mb-5"><h2 className="text-lg font-semibold text-secondary">Manual log synchronization</h2><p className="mt-1 text-sm leading-6 text-muted">Submit a device log to record a punch or correct a missed packet.</p></div>
+        {error && <div className="mb-4"><ErrorState error={error} /></div>}
+        {success && <p role="status" className="mb-4 rounded-lg border border-success/20 bg-success/10 px-4 py-3 text-sm text-success">{success}</p>}
+        <div className="space-y-4"><div className="grid gap-4 sm:grid-cols-2"><TailAdminInput label="Device ID" required value={formData.device_id} onChange={event => setFormData(current => ({ ...current, device_id: event.target.value }))} placeholder="e.g. BIO-HW-001" /><TailAdminInput label="Employee ID" required value={formData.employee_id} onChange={event => setFormData(current => ({ ...current, employee_id: event.target.value }))} /></div><TailAdminSelect label="Log type (punch direction)" value={formData.log_type} onChange={event => setFormData(current => ({ ...current, log_type: event.target.value }))}><option value="IN">Punch in</option><option value="OUT">Punch out</option></TailAdminSelect><TailAdminButton onClick={() => void handleManualSync()} disabled={syncing} startIcon={<TailAdminIcon name="biometrics" className="size-4" />}>{syncing ? 'Syncing…' : 'Sync log to system'}</TailAdminButton></div>
+      </TailAdminCard>
+    </div>
+  </div>;
 }
