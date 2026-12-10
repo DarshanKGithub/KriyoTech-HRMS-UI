@@ -131,7 +131,7 @@ export default function PayslipsPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em' }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em' }}>
           My Payslips
         </Typography>
       </Stack>
@@ -143,12 +143,12 @@ export default function PayslipsPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(23, 99, 79, 0.12)', color: '#17634f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(70, 95, 255, 0.12)', color: '#465fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <TrendingUpRoundedIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Latest Net Salary</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>${kpiStats.latest.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Latest Net Salary</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>${kpiStats.latest.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
               </Box>
             </CardContent>
           </Card>
@@ -156,12 +156,12 @@ export default function PayslipsPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(23, 99, 79, 0.12)', color: '#17634f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(70, 95, 255, 0.12)', color: '#465fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <FunctionsRoundedIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Average Net Salary</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>${kpiStats.average.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Average Net Salary</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>${kpiStats.average.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
               </Box>
             </CardContent>
           </Card>
@@ -169,12 +169,12 @@ export default function PayslipsPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(147, 98, 0, 0.12)', color: '#936200', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(247, 144, 9, 0.12)', color: '#f79009', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <PaymentsRoundedIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Total Payslips</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>{kpiStats.total}</Typography>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Total Payslips</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>{kpiStats.total}</Typography>
               </Box>
             </CardContent>
           </Card>
@@ -185,34 +185,34 @@ export default function PayslipsPage() {
         <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress sx={{ color: '#17634f' }} />
+              <CircularProgress sx={{ color: '#465fff' }} />
             </Box>
           ) : payslips.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 10 }}>
               <PaymentsRoundedIcon sx={{ fontSize: 48, color: '#cbd8d0', mb: 2 }} />
-              <Typography sx={{ color: '#52645e', fontWeight: 600 }}>No payslips found.</Typography>
+              <Typography sx={{ color: '#667085', fontWeight: 600 }}>No payslips found.</Typography>
             </Box>
           ) : (
             <Table>
               <TableHead>
                 <TableRow sx={{ bgcolor: '#f5f7f5' }}>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none', borderTopLeftRadius: 12, borderBottomLeftRadius: 12 }}>Month / Year</TableCell>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none' }}>Gross Salary</TableCell>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none' }}>Net Salary</TableCell>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none' }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none', textAlign: 'right', borderTopRightRadius: 12, borderBottomRightRadius: 12 }}>Action</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none', borderTopLeftRadius: 12, borderBottomLeftRadius: 12 }}>Month / Year</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none' }}>Gross Salary</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none' }}>Net Salary</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none' }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none', textAlign: 'right', borderTopRightRadius: 12, borderBottomRightRadius: 12 }}>Action</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {payslips.map((payslip) => (
                   <TableRow key={payslip.id} sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f5f7f5' }, transition: 'background-color 0.2s' }}>
-                    <TableCell sx={{ fontWeight: 600, color: '#172b27', borderBottom: '1px solid #edf4ef' }}>
+                    <TableCell sx={{ fontWeight: 600, color: '#262e89', borderBottom: '1px solid #edf4ef' }}>
                       {monthNames[payslip.month - 1]} {payslip.year}
                     </TableCell>
-                    <TableCell sx={{ color: '#52645e', fontWeight: 500, borderBottom: '1px solid #edf4ef' }}>
+                    <TableCell sx={{ color: '#667085', fontWeight: 500, borderBottom: '1px solid #edf4ef' }}>
                       ${payslip.gross_salary.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#172b27', borderBottom: '1px solid #edf4ef' }}>
+                    <TableCell sx={{ fontWeight: 700, color: '#262e89', borderBottom: '1px solid #edf4ef' }}>
                       ${payslip.net_salary.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </TableCell>
                     <TableCell sx={{ borderBottom: '1px solid #edf4ef' }}>
@@ -220,8 +220,8 @@ export default function PayslipsPage() {
                         label={payslip.status}
                         size="small"
                         sx={{
-                          bgcolor: payslip.status === 'Paid' ? 'rgba(23, 99, 79, 0.15)' : 'rgba(241, 245, 249, 0.8)',
-                          color: payslip.status === 'Paid' ? '#17634f' : '#52645e',
+                          bgcolor: payslip.status === 'Paid' ? 'rgba(70, 95, 255, 0.15)' : 'rgba(241, 245, 249, 0.8)',
+                          color: payslip.status === 'Paid' ? '#465fff' : '#667085',
                           fontWeight: 700,
                           borderRadius: '8px'
                         }}
@@ -238,11 +238,11 @@ export default function PayslipsPage() {
                             textTransform: 'none',
                             borderRadius: 2,
                             fontWeight: 700,
-                            bgcolor: 'rgba(23, 99, 79, 0.1)',
-                            color: '#17634f',
+                            bgcolor: 'rgba(70, 95, 255, 0.1)',
+                            color: '#465fff',
                             boxShadow: 'none',
                             '&:hover': {
-                              bgcolor: 'rgba(23, 99, 79, 0.2)',
+                              bgcolor: 'rgba(70, 95, 255, 0.2)',
                               boxShadow: 'none'
                             }
                           }}

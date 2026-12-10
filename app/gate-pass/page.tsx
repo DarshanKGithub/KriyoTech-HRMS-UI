@@ -219,7 +219,7 @@ export default function GatePassPage() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setOpenModal(true)}
-            sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 600 }}
+            sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 600 }}
           >
             Request Gate Pass
           </Button>
@@ -290,7 +290,7 @@ export default function GatePassPage() {
                                 size="small"
                                 onClick={() => handleApprove(gp.id)}
                                 disabled={approving === gp.id}
-                                sx={{ color: '#17634f' }}
+                                sx={{ color: '#465fff' }}
                               >
                                 <ThumbUpIcon fontSize="small" />
                               </IconButton>
@@ -298,7 +298,7 @@ export default function GatePassPage() {
                                 size="small"
                                 onClick={() => handleReject(gp.id)}
                                 disabled={approving === gp.id}
-                                sx={{ color: '#b42338' }}
+                                sx={{ color: '#f04438' }}
                               >
                                 <ThumbDownIcon fontSize="small" />
                               </IconButton>
@@ -370,7 +370,7 @@ export default function GatePassPage() {
           <Button
             onClick={handleSubmit}
             variant="contained"
-            sx={{ bgcolor: '#17634f', textTransform: 'none' }}
+            sx={{ bgcolor: '#465fff', textTransform: 'none' }}
           >
             Request Gate Pass
           </Button>

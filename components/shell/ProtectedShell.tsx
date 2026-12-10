@@ -4,20 +4,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Route } from 'next';
-import {
-  AppBar, Avatar, Badge, Box, Button, Collapse, Divider, Drawer, IconButton,
-  List, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem,
-  Stack, Toolbar, Tooltip, Typography, useMediaQuery,
-} from '@mui/material';
-import { useTheme } from '@mui/material/styles';
-import MenuRounded from '@mui/icons-material/MenuRounded';
-import ChevronLeft from '@mui/icons-material/ChevronLeft';
-import ChevronRight from '@mui/icons-material/ChevronRight';
-import ExpandMore from '@mui/icons-material/ExpandMore';
-import ExpandLess from '@mui/icons-material/ExpandLess';
-import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
-import BusinessCenterOutlined from '@mui/icons-material/BusinessCenterOutlined';
-import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
@@ -26,7 +12,8 @@ import { apiRequest } from '@/lib/api';
 import { getApiBaseUrl } from '@/lib/apiBase';
 import { brand } from '@/lib/brand';
 import { iconMap } from '@/components/shell/iconMapping';
-import { ErrorState, LoadingState, PermissionDenied } from '@/components/common/States';
+import { TailAdminSidebarItem } from '@/components/tailadmin/SidebarItem';
+import { TailAdminAppHeader } from '@/components/tailadmin/AppHeader';
 
 const expandedWidth = 272;
 const compactWidth = 88;
@@ -36,12 +23,11 @@ export function ProtectedShell({ children }: { children: ReactNode }) {
   const access = usePermissions();
   const router = useRouter();
   const pathname = usePathname() ?? '/';
-  const theme = useTheme();
-  const desktop = useMediaQuery(theme.breakpoints.up('lg'));
+  const [desktop, setDesktop] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
-  const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
   const width = desktop && collapsed ? compactWidth : expandedWidth;
   const go = (href: string) => { router.push(href as Route); setMobileOpen(false); };
   const policy = routePolicy(pathname);
@@ -59,6 +45,13 @@ export function ProtectedShell({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const update = () => setDesktop(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
     if (auth.status === 'ready' && !auth.isAuthenticated) router.replace('/login');
   }, [auth.status, auth.isAuthenticated, router]);
   useEffect(() => {
@@ -68,69 +61,109 @@ export function ProtectedShell({ children }: { children: ReactNode }) {
     setCollapsed(value => { try { sessionStorage.setItem('kriyohr:sidebar-collapsed', String(!value)); } catch { /* Optional preference. */ } return !value; });
   }
 
-  if (auth.status === 'loading' || !auth.user) return <Box sx={{ p: 4 }}><LoadingState label="Verifying your session" /></Box>;
+  if (auth.status === 'loading' || !auth.user) {
+    return <main className="mx-auto max-w-7xl space-y-4 p-6" aria-label="Verifying your session">
+      <div className="h-12 w-48 animate-pulse rounded-lg bg-canvas" /><div className="h-40 animate-pulse rounded-2xl border border-line bg-white" />
+    </main>;
+  }
 
-  const sidebar = <Box component="nav" aria-label="Main navigation" sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: brand.colors.forest, color: '#e7eee4' }}>
-    <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minHeight: 84, px: collapsed && desktop ? 1.5 : 2.5 }}>
-      <Box sx={{ bgcolor: '#f4f3ed', borderRadius: 3, p: .5, display: 'flex' }}><Image src="/kriyohr-mark.svg" alt="" width={34} height={34} priority /></Box>
-      {(!collapsed || !desktop) && <Box><Typography sx={{ fontSize: 22, fontWeight: 700, letterSpacing: '-.05em' }}>{brand.name}<span style={{ color: brand.colors.lime }}>.</span></Typography><Typography sx={{ fontSize: 10, color: '#b3c8b9' }}>by {brand.company}</Typography></Box>}
-    </Stack>
-    <Divider sx={{ borderColor: 'rgba(255,255,255,.1)', mx: 2 }} />
-    {(!collapsed || !desktop) && <Box sx={{ mx: 2, my: 2, p: 1.5, bgcolor: 'rgba(255,255,255,.06)', borderRadius: 3, border: '1px solid rgba(255,255,255,.08)' }}><Typography sx={{ fontSize: 10, color: '#b3c8b9', letterSpacing: '.08em', textTransform: 'uppercase' }}>{auth.user.role === 'Super Admin' ? 'Platform workspace' : auth.user.tenant?.name || 'Organization workspace'}</Typography></Box>}
-    <List sx={{ flex: 1, overflowY: 'auto', px: 1.5, py: 1, scrollbarWidth: 'thin', scrollbarColor: '#456454 transparent' }} disablePadding>
-      {sections.map(section => <Box key={section} sx={{ mb: 1.5 }}>
-        {(!collapsed || !desktop) && <ListItemButton onClick={() => setClosedGroups(previous => ({ ...previous, [section]: !previous[section] }))} aria-expanded={!closedGroups[section]} sx={{ borderRadius: 1, minHeight: 36, px: 1.25 }}>
-          <ListItemText primary={section} primaryTypographyProps={{ fontSize: 9, fontWeight: 700, letterSpacing: 1.2, color: '#a1bca8', textTransform: 'uppercase' }} />
-          {closedGroups[section] ? <ExpandMore fontSize="small" /> : <ExpandLess fontSize="small" />}
-        </ListItemButton>}
-        <Collapse in={collapsed && desktop || !closedGroups[section]} timeout="auto">
-          {visibleRoutes.filter(item => item.section === section).map(item => {
-            const Icon = iconMap[item.icon] ?? BusinessCenterOutlined;
-            const selected = item.href === activeHref;
-            return <Tooltip key={item.href} title={collapsed && desktop ? item.label : ''} placement="right">
-              <ListItemButton selected={selected} onClick={() => go(item.href)} aria-label={item.label} aria-current={selected ? 'page' : undefined} sx={{ my: 0.25, minHeight: 43, borderRadius: 2.5, px: 1.5, color: selected ? '#20382f' : '#d1dfd2', '&:hover': { bgcolor: 'rgba(255,255,255,.08)' }, '&.Mui-selected': { bgcolor: brand.colors.lime, '&:hover': { bgcolor: '#e0f3b0' } }, '&.Mui-focusVisible': { outline: '2px solid #d4ed91', outlineOffset: -2 } }}>
-                <ListItemIcon sx={{ minWidth: collapsed && desktop ? 0 : 34, color: 'inherit' }}><Icon sx={{ fontSize: 20 }} /></ListItemIcon>
-                {(!collapsed || !desktop) && <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: 13, fontWeight: selected ? 600 : 400 }} />}
-              </ListItemButton>
-            </Tooltip>;
-          })}
-        </Collapse>
-      </Box>)}
-    </List>
-    <Divider sx={{ borderColor: 'rgba(255,255,255,.1)', mx: 2 }} />
-    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ minHeight: 56, px: 2 }}>
-      {(!collapsed || !desktop) && <Typography sx={{ fontSize: 10, color: '#b3c8b9', letterSpacing: '.04em' }}>MADE FOR PEOPLE</Typography>}
-      {desktop && <Tooltip title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><IconButton sx={{ color: '#d4ed91' }} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleSidebar}>{collapsed ? <ChevronRight /> : <ChevronLeft />}</IconButton></Tooltip>}
-    </Stack>
-  </Box>;
+  return (
+    <div className="min-h-screen bg-canvas text-secondary">
+      {!desktop && mobileOpen && <button type="button" aria-label="Close navigation" className="fixed inset-0 z-40 cursor-default bg-gray-900/30" onClick={() => setMobileOpen(false)} />}
+      <aside
+        aria-label="Main navigation"
+        className="fixed inset-y-0 left-0 z-50 flex flex-col border-r border-gray-200 bg-white text-gray-700 shadow-theme-xs transition-transform duration-200 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
+        style={{ width: desktop ? width : expandedWidth, transform: desktop || mobileOpen ? 'translateX(0)' : 'translateX(-100%)' }}
+      >
+        <div className={`flex min-h-[76px] items-center gap-3 px-5 ${collapsed && desktop ? 'justify-center px-3' : ''}`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-canvas p-1.5">
+            <Image src="/kriyohr-mark.svg" alt="KriyoHR" width={32} height={32} priority />
+          </div>
+          {(!collapsed || !desktop) && <div className="min-w-0">
+            <p className="truncate text-lg font-semibold tracking-tight text-gray-900 dark:text-white">{brand.name}<span className="text-brand-500">.</span></p>
+            <p className="truncate text-[10px] text-gray-500 dark:text-gray-400">by {brand.company}</p>
+          </div>}
+        </div>
+        {(!collapsed || !desktop) && <div className="mx-4 mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-800 dark:bg-gray-800">
+          <p className="truncate text-[10px] font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{auth.user.role === 'Super Admin' ? 'Platform workspace' : auth.user.tenant?.name || 'Organization workspace'}</p>
+        </div>}
+        <nav aria-label="Main navigation links" className="custom-scrollbar flex-1 overflow-y-auto px-3 pb-3">
+          {sections.map(section => (
+            <section key={section} className="mb-3">
+              {(!collapsed || !desktop) && <button
+                type="button"
+                onClick={() => setClosedGroups(previous => ({ ...previous, [section]: !previous[section] }))}
+                aria-expanded={!closedGroups[section]}
+                className="flex min-h-9 w-full items-center justify-between rounded-lg px-3 text-left text-[10px] font-semibold uppercase tracking-[.12em] text-gray-400 hover:bg-gray-50 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-gray-500 dark:hover:bg-white/5 dark:hover:text-gray-200"
+              >
+                {section}<span aria-hidden="true">{closedGroups[section] ? '+' : '−'}</span>
+              </button>}
+              {(collapsed && desktop || !closedGroups[section]) && <div className="space-y-1">
+                {visibleRoutes.filter(item => item.section === section).map(item => {
+                  const Icon = iconMap[item.icon];
+                  const selected = item.href === activeHref;
+                  return (
+                    <TailAdminSidebarItem
+                      key={item.href}
+                      href={item.href as Route}
+                      label={item.label}
+                      icon={Icon ? <Icon /> : <span aria-hidden="true">•</span>}
+                      selected={selected}
+                      collapsed={collapsed && desktop}
+                      onNavigate={() => setMobileOpen(false)}
+                    />
+                  );
+                })}
+              </div>}
+            </section>
+          ))}
+        </nav>
+        <div className="flex min-h-14 items-center border-t border-gray-200 px-4 dark:border-gray-800">
+          {(!collapsed || !desktop) && <span className="text-[10px] font-medium tracking-wide text-gray-400">MADE FOR PEOPLE</span>}
+        </div>
+      </aside>
 
-  return <Box sx={{ position: 'relative', minHeight: '100vh', bgcolor: 'background.default' }}>
-    <Box component="a" href="#main-content" sx={{ position: 'fixed', top: -100, left: 16, zIndex: 1500, p: 1.5, bgcolor: 'background.paper', '&:focus': { top: 8 } }}>Skip to main content</Box>
-    <Drawer variant={desktop ? 'permanent' : 'temporary'} open={desktop || mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }} sx={{ width: desktop ? width : 0, '& .MuiDrawer-paper': { width: (desktop ? width : expandedWidth) - 24, m: '12px', height: 'calc(100% - 24px)', border: 0, borderRadius: '22px', bgcolor: brand.colors.forest, overflowX: 'hidden' } }}>{sidebar}</Drawer>
-    <AppBar position="absolute" color="inherit" elevation={0} sx={{ top: 16, right: { xs: 16, lg: 24 }, ml: { lg: `${width + 24}px` }, width: { xs: 'calc(100% - 32px)', lg: `calc(100% - ${width + 48}px)` }, bgcolor: 'transparent' }}>
-      <Toolbar sx={{ minHeight: '60px !important', gap: 1.5, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 4, boxShadow: '0 3px 16px -12px #20382f30' }}>
-        {!desktop && <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><MenuRounded /></IconButton>}
-        <Box sx={{ flex: 1, minWidth: 0 }}><Typography variant="body2" fontWeight={600} noWrap>{policy?.label ?? 'Workspace'}</Typography><Typography variant="caption" color="text.secondary" noWrap>{auth.user.tenant?.name || (auth.user.role === 'Super Admin' ? 'Platform administration' : brand.tagline)}</Typography></Box>
-        <Tooltip title={unread.isError ? 'Notifications unavailable' : 'Notifications'}><IconButton aria-label={`Notifications${unread.data?.unread_count ? ', unread notifications' : ''}`} onClick={() => go('/notifications')}><Badge badgeContent={unread.data?.unread_count ?? 0} color="error" max={99}><NotificationsOutlined /></Badge></IconButton></Tooltip>
-        <Divider orientation="vertical" flexItem sx={{ my: 2 }} />
-        <Button color="inherit" onClick={event => setProfileAnchor(event.currentTarget)} aria-haspopup="menu" aria-expanded={Boolean(profileAnchor)} aria-label="Open account menu" sx={{ gap: 1, px: 0.5, minWidth: 0 }}>
-          <Avatar src={avatarUrl} sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: 13 }}>{initials}</Avatar>
-          <Box sx={{ textAlign: 'left', display: { xs: 'none', md: 'block' } }}><Typography variant="body2" fontWeight={600}>{auth.user.full_name}</Typography><Typography variant="caption" color="text.secondary">{auth.user.role}</Typography></Box>
-        </Button>
-        <Menu anchorEl={profileAnchor} open={Boolean(profileAnchor)} onClose={() => setProfileAnchor(null)}>
-          <MenuItem onClick={() => { setProfileAnchor(null); go('/settings'); }}>Account settings</MenuItem>
-          <MenuItem onClick={() => { setProfileAnchor(null); auth.logout(); router.replace('/login'); }}><ListItemIcon><LogoutOutlined fontSize="small" /></ListItemIcon>Sign out</MenuItem>
-        </Menu>
-      </Toolbar>
-    </AppBar>
-    <Box component="main" id="main-content" tabIndex={-1} sx={{ ml: { lg: `${width}px` }, pt: '96px', minWidth: 0, width: { lg: `calc(100% - ${width}px)` } }}>
-      <Box className="workspace-content" sx={{ px: { xs: 2, sm: 3, xl: 4 }, pb: 3, maxWidth: 1560, mx: 'auto', minWidth: 0 }}>
-        {access.status === 'loading' || access.status === 'idle' ? <LoadingState label="Loading workspace permissions" /> :
-          access.status === 'error' ? <ErrorState error={access.error} onRetry={() => void access.refetch()} /> :
-          policy && canAccessRoute(policy, auth.user, access.permissionSet) ? children :
-          <PermissionDenied description={policy?.entitlement && !access.hasEntitlement(policy.entitlement) ? 'This module is not enabled for your organization. Contact your administrator to review the subscription.' : undefined} />}
-        <Stack direction="row" justifyContent="space-between" sx={{ mt: 5, pt: 2, borderTop: '1px solid', borderColor: 'divider', color: 'text.secondary' }}><Typography variant="caption">KriyoHR · A better day at work</Typography><Typography variant="caption">KriyoTech Labs</Typography></Stack>
-      </Box>
-    </Box>
-  </Box>;
+      <div className="min-h-screen transition-[margin] duration-200" style={{ marginLeft: desktop ? width : 0 }}>
+        <TailAdminAppHeader
+          title={policy?.label ?? 'Workspace'}
+          subtitle={auth.user.tenant?.name || (auth.user.role === 'Super Admin' ? 'Platform administration' : brand.tagline)}
+          userName={auth.user.full_name}
+          userRole={auth.user.role}
+          avatarUrl={avatarUrl}
+          initials={initials}
+          unreadCount={unread.data?.unread_count}
+          notificationsUnavailable={unread.isError}
+          profileOpen={profileOpen}
+          onOpenNavigation={() => setMobileOpen(true)}
+          onCollapseSidebar={toggleSidebar}
+          onOpenNotifications={() => go('/notifications')}
+          onToggleProfile={() => setProfileOpen(value => !value)}
+          profileMenu={<>
+            <button role="menuitem" onClick={() => { setProfileOpen(false); go('/settings'); }} className="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">Account settings</button>
+            <button role="menuitem" onClick={() => { setProfileOpen(false); auth.logout(); router.replace('/login'); }} className="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">Sign out</button>
+          </>}
+        />
+
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1560px] px-4 pb-8 pt-6 sm:px-6">
+          {access.status === 'loading' || access.status === 'idle' ? (
+            <div role="status" className="rounded-xl border border-line bg-white p-5 text-sm text-muted">Loading workspace permissions…</div>
+          ) : access.status === 'error' ? (
+            <div role="alert" className="rounded-xl border border-error/20 bg-error/5 p-4 text-sm text-error">
+              Could not load workspace permissions.
+              <button type="button" onClick={() => void access.refetch()} className="ml-3 font-semibold underline">Retry</button>
+            </div>
+          ) : policy && canAccessRoute(policy, auth.user, access.permissionSet) ? children : (
+            <div role="alert" className="rounded-xl border border-warning/30 bg-warning/5 p-5">
+              <p className="font-semibold text-secondary">Access restricted</p>
+              <p className="mt-1 text-sm leading-6 text-muted">{policy?.entitlement && !access.hasEntitlement(policy.entitlement)
+                ? 'This module is not enabled for your organization. Contact your administrator to review the subscription.'
+                : 'Your role does not have access to this page. Contact your organization administrator if you need access.'}</p>
+            </div>
+          )}
+          <footer className="mt-10 flex justify-between gap-3 border-t border-line pt-4 text-xs text-muted"><span>KriyoHR · A better day at work</span><span>KriyoTech Labs</span></footer>
+        </main>
+      </div>
+    </div>
+  );
 }
+

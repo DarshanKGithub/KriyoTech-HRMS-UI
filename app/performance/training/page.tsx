@@ -173,7 +173,7 @@ export default function TrainingCertificationPage() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setOpenCertDialog(true)}
-            sx={{ bgcolor: '#124d3e', textTransform: 'none' }}
+            sx={{ bgcolor: '#3641f5', textTransform: 'none' }}
           >
             Add Certification
           </Button>
@@ -287,7 +287,7 @@ export default function TrainingCertificationPage() {
                   onChange={(e) => setVerifyId(e.target.value.toUpperCase())}
                   fullWidth
                 />
-                <Button variant="contained" onClick={verifyCertification} sx={{ bgcolor: '#124d3e', textTransform: 'none', whiteSpace: 'nowrap' }}>
+                <Button variant="contained" onClick={verifyCertification} sx={{ bgcolor: '#3641f5', textTransform: 'none', whiteSpace: 'nowrap' }}>
                   Verify Certificate
                 </Button>
               </Stack>
@@ -322,7 +322,7 @@ export default function TrainingCertificationPage() {
                       const isExpired = c.expiry_date && new Date(c.expiry_date) < new Date();
                       return (
                         <TableRow key={c.id}>
-                          <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#124d3e' }}>{c.verification_id || '—'}</TableCell>
+                          <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#3641f5' }}>{c.verification_id || '—'}</TableCell>
                           <TableCell sx={{ fontWeight: 500 }}>{c.name}</TableCell>
                           <TableCell>{c.issuing_authority}</TableCell>
                           <TableCell>{new Date(c.issue_date).toLocaleDateString()}</TableCell>
@@ -343,7 +343,7 @@ export default function TrainingCertificationPage() {
                               size="small"
                               startIcon={<DeleteIcon />}
                               onClick={() => deleteCertification(c.id)}
-                              sx={{ color: '#b42338', textTransform: 'none' }}
+                              sx={{ color: '#f04438', textTransform: 'none' }}
                             >
                               Delete
                             </Button>
@@ -399,7 +399,7 @@ export default function TrainingCertificationPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenCertDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={addCertification} sx={{ bgcolor: '#124d3e' }}>
+          <Button variant="contained" onClick={addCertification} sx={{ bgcolor: '#3641f5' }}>
             Add Certificate
           </Button>
         </DialogActions>

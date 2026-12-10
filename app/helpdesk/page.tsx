@@ -220,7 +220,7 @@ export default function HelpdeskPage() {
             setCategory('General');
             setPriority('Medium');
           }}
-          sx={{ bgcolor: '#17634f', borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3 }}
+          sx={{ bgcolor: '#465fff', borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3 }}
         >
           Create New Ticket
         </Button>
@@ -292,7 +292,7 @@ export default function HelpdeskPage() {
                         <IconButton
                           size="small"
                           onClick={() => openDetails(t)}
-                          sx={{ color: '#17634f' }}
+                          sx={{ color: '#465fff' }}
                         >
                           <VisibilityIcon fontSize="small" />
                         </IconButton>
@@ -362,7 +362,7 @@ export default function HelpdeskPage() {
         </DialogContent>
         <DialogActions sx={{ p: 3, pt: 0 }}>
           <Button onClick={() => setOpenModal(false)} sx={{ textTransform: 'none' }}>Cancel</Button>
-          <Button onClick={submitTicket} variant="contained" sx={{ bgcolor: '#17634f', textTransform: 'none' }}>Submit Ticket</Button>
+          <Button onClick={submitTicket} variant="contained" sx={{ bgcolor: '#465fff', textTransform: 'none' }}>Submit Ticket</Button>
         </DialogActions>
       </Dialog>
 
@@ -437,7 +437,7 @@ export default function HelpdeskPage() {
                 setDetailModal(false);
               }}
               variant="contained"
-              sx={{ bgcolor: '#17634f' }}
+              sx={{ bgcolor: '#465fff' }}
             >
               Update Status
             </Button>

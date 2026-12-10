@@ -143,7 +143,7 @@ export default function LifecyclePage() {
     { label: 'Offers', value: summary.offers, icon: BadgeIcon, color: '#dbeafe' },
     { label: 'Onboarding', value: summary.onboarding, icon: AssignmentTurnedInIcon, color: '#dcfce7' },
     { label: 'Exits', value: summary.exits, icon: ExitToAppIcon, color: '#fee2e2' },
-    { label: 'Assets', value: summary.assets, icon: Inventory2Icon, color: '#e4f1eb' },
+    { label: 'Assets', value: summary.assets, icon: Inventory2Icon, color: '#dde9ff' },
   ], [summary]);
 
   async function fetchData() {

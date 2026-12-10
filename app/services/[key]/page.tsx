@@ -1,12 +1,14 @@
 'use client';
 
-import { readServices, saveServices, type LocalService } from '@/lib/servicePreferences';
-
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { Box, Button, TextField, Typography, Stack, Alert, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { readServices, saveServices, type LocalService } from '@/lib/servicePreferences';
 import { useAuth } from '@/components/auth/AuthContext';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
+import { TailAdminButton } from '@/components/tailadmin/Button';
+import { TailAdminInput } from '@/components/tailadmin/Input';
+import { TailAdminCard } from '@/components/tailadmin/Card';
+import { TailAdminModal } from '@/components/tailadmin/Modal';
 
 export default function ServiceEditPage() {
   const router = useRouter();
@@ -18,81 +20,35 @@ export default function ServiceEditPage() {
   const [icon, setIcon] = useState('');
   const [error, setError] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
-
   useEffect(() => {
-    const services = readServices();
-    const found = services.find((s) => s.key === key) || null;
+    const found = readServices().find(s => s.key === key) || null;
     setService(found);
-    if (found) {
-      setLabel(found.label || '');
-      setIcon(found.icon || 'dashboard');
-    }
+    if (found) { setLabel(found.label || ''); setIcon(found.icon || 'dashboard'); }
   }, [key]);
-
   const handleSave = () => {
     if (!service) return setError('Service not found');
     const services = readServices();
-    const idx = services.findIndex((s) => s.key === key);
+    const idx = services.findIndex(s => s.key === key);
     if (idx === -1) return setError('Service not found');
     services[idx] = { ...services[idx], label, icon, updated_by: user?.id || null, updated_at: new Date().toISOString() };
     saveServices(services);
     router.push('/settings');
   };
-
-  const handleDelete = () => {
-    const services = readServices().filter((s) => s.key !== key);
-    saveServices(services);
-    router.push('/settings');
-  };
-
-  if (!service) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <Breadcrumbs
-          items={[
-            { label: 'Services', href: '/services' },
-            { label: 'Service' }
-          ]}
-          sx={{ mb: 2 }}
-        />
-        <Typography variant="h6">Service not found</Typography>
-        <Button sx={{ mt: 2 }} onClick={() => router.push('/settings')}>Back</Button>
-      </Box>
-    );
-  }
-
-  return (
-    <Box sx={{ p: 3 }}>
-      <Breadcrumbs
-        items={[
-          { label: 'Services', href: '/services' },
-          { label: service.label || 'Edit Service' }
-        ]}
-        sx={{ mb: 2 }}
-      />
-      <Typography variant="h5" sx={{ mb: 2 }}>Edit Service — {service.label}</Typography>
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-      <Stack spacing={2} sx={{ maxWidth: 520 }}>
-        <TextField label="Key" value={service.key} disabled fullWidth />
-        <TextField label="Label" value={label} onChange={(e) => setLabel(e.target.value)} fullWidth />
-        <TextField label="Icon" value={icon} onChange={(e) => setIcon(e.target.value)} fullWidth helperText="iconMap key" />
-
-        <Stack direction="row" spacing={1}>
-          <Button variant="contained" onClick={handleSave}>Save</Button>
-          <Button variant="outlined" onClick={() => router.push('/settings')}>Cancel</Button>
-          <Button color="error" onClick={() => setConfirmOpen(true)}>Delete</Button>
-        </Stack>
-      </Stack>
-
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <DialogTitle>Delete service?</DialogTitle>
-        <DialogContent>Are you sure you want to remove this service? This cannot be undone.</DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
-          <Button color="error" onClick={handleDelete}>Delete</Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
-  );
+  const handleDelete = () => { saveServices(readServices().filter(s => s.key !== key)); router.push('/settings'); };
+  return <div className="mx-auto max-w-screen-2xl p-4 md:p-6">
+    <Breadcrumbs items={[{ label: 'Services', href: '/services' }, { label: service?.label || 'Service' }]} />
+    {!service ? <TailAdminCard className="max-w-xl p-5"><h1 className="text-lg font-semibold text-secondary">Service not found</h1><TailAdminButton className="mt-4" onClick={() => router.push('/settings')}>Back</TailAdminButton></TailAdminCard> : <>
+      <h1 className="mb-5 text-2xl font-semibold tracking-tight text-secondary">Edit Service — {service.label}</h1>
+      <TailAdminCard className="max-w-xl space-y-4 p-5 sm:p-6">
+        {error && <div role="alert" className="rounded-lg border border-error-200 bg-error-50 p-3 text-sm text-error-700">{error}</div>}
+        <TailAdminInput label="Key" value={service.key} disabled />
+        <TailAdminInput label="Label" value={label} onChange={e => setLabel(e.target.value)} required />
+        <TailAdminInput label="Icon" value={icon} onChange={e => setIcon(e.target.value)} hint="iconMap key" />
+        <div className="flex flex-wrap gap-2 pt-1"><TailAdminButton onClick={handleSave}>Save</TailAdminButton><TailAdminButton variant="outline" onClick={() => router.push('/settings')}>Cancel</TailAdminButton><TailAdminButton className="!bg-error-600 hover:!bg-error-700 focus-visible:!ring-error-500" onClick={() => setConfirmOpen(true)}>Delete</TailAdminButton></div>
+      </TailAdminCard>
+      <TailAdminModal open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Delete service?" description="Are you sure you want to remove this service? This cannot be undone." footer={<><TailAdminButton variant="outline" onClick={() => setConfirmOpen(false)}>Cancel</TailAdminButton><TailAdminButton className="!bg-error-600 hover:!bg-error-700 focus-visible:!ring-error-500" onClick={handleDelete}>Delete</TailAdminButton></>}>
+        <p className="text-sm text-muted">This removes the service from this browser&apos;s local service list.</p>
+      </TailAdminModal>
+    </>}
+  </div>;
 }

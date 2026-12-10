@@ -153,7 +153,7 @@ export default function AnnouncementsPage() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setOpenModal(true)}
-            sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 600 }}
+            sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 600 }}
           >
             Post Announcement
           </Button>
@@ -282,7 +282,7 @@ export default function AnnouncementsPage() {
           <Button
             onClick={handleSubmit}
             variant="contained"
-            sx={{ bgcolor: '#17634f', textTransform: 'none' }}
+            sx={{ bgcolor: '#465fff', textTransform: 'none' }}
           >
             Post Announcement
           </Button>

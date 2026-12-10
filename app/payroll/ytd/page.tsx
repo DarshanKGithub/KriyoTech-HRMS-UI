@@ -56,8 +56,8 @@ export default function YTDReportsPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <InsertChartOutlinedRoundedIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <InsertChartOutlinedRoundedIcon sx={{ color: '#465fff' }} />
           YTD Reports ({currentYear})
         </Typography>
       </Stack>
@@ -66,12 +66,12 @@ export default function YTDReportsPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(23, 99, 79, 0.12)', color: '#17634f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(70, 95, 255, 0.12)', color: '#465fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <TrendingUpIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>YTD Gross Earnings</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>YTD Gross Earnings</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>
                   {isLoading ? 'Loading…' : summary.grossEarnings ? `₹${summary.grossEarnings.toLocaleString()}` : 'Not available'}
                 </Typography>
               </Box>
@@ -81,12 +81,12 @@ export default function YTDReportsPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(23, 99, 79, 0.12)', color: '#17634f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(70, 95, 255, 0.12)', color: '#465fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <AccountBalanceWalletIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>YTD Net Earnings</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>YTD Net Earnings</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>
                   {isLoading ? 'Loading…' : summary.netEarnings ? `₹${summary.netEarnings.toLocaleString()}` : 'Not available'}
                 </Typography>
               </Box>
@@ -96,12 +96,12 @@ export default function YTDReportsPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(147, 98, 0, 0.12)', color: '#936200', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(247, 144, 9, 0.12)', color: '#f79009', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <RequestQuoteIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Months Processed</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Months Processed</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>
                   {isLoading ? 'Loading…' : summary.hasPayslips ? `${summary.monthsProcessed} Months` : 'No data'}
                 </Typography>
               </Box>
@@ -112,15 +112,15 @@ export default function YTDReportsPage() {
 
       <Card sx={commonCardStyles}>
         <CardContent sx={{ p: 4 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27', mb: 3 }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89', mb: 3 }}>
             Statutory Deductions Breakdown
           </Typography>
           <Grid container spacing={3}>
             <Grid item xs={12} md={4}>
               <Card variant="outlined" sx={{ borderRadius: 3, borderColor: '#dce5e0' }}>
                 <CardContent>
-                  <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 700 }}>Total Income Tax</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#b42338', mt: 1 }}>
+                  <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 700 }}>Total Income Tax</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#f04438', mt: 1 }}>
                     {isLoading ? 'Loading…' : summary.totalTax ? `₹${summary.totalTax.toLocaleString()}` : 'Pending'}
                   </Typography>
                 </CardContent>
@@ -129,8 +129,8 @@ export default function YTDReportsPage() {
             <Grid item xs={12} md={4}>
               <Card variant="outlined" sx={{ borderRadius: 3, borderColor: '#dce5e0' }}>
                 <CardContent>
-                  <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 700 }}>Total PF Contribution</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#17634f', mt: 1 }}>
+                  <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 700 }}>Total PF Contribution</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#465fff', mt: 1 }}>
                     {isLoading ? 'Loading…' : 'Pending'}
                   </Typography>
                 </CardContent>
@@ -139,8 +139,8 @@ export default function YTDReportsPage() {
             <Grid item xs={12} md={4}>
               <Card variant="outlined" sx={{ borderRadius: 3, borderColor: '#dce5e0' }}>
                 <CardContent>
-                  <Typography sx={{ color: '#52645e', fontSize: '0.875rem', fontWeight: 700 }}>Total ESI Contribution</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#936200', mt: 1 }}>
+                  <Typography sx={{ color: '#667085', fontSize: '0.875rem', fontWeight: 700 }}>Total ESI Contribution</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#f79009', mt: 1 }}>
                     {isLoading ? 'Loading…' : 'Pending'}
                   </Typography>
                 </CardContent>
@@ -152,15 +152,15 @@ export default function YTDReportsPage() {
 
           <Box sx={{ p: 3, bgcolor: '#f5f7f5', borderRadius: 3 }}>
             {isLoading ? (
-              <Typography sx={{ color: '#52645e', fontWeight: 600 }}>Loading year-to-date payroll totals…</Typography>
+              <Typography sx={{ color: '#667085', fontWeight: 600 }}>Loading year-to-date payroll totals…</Typography>
             ) : error ? (
-              <Typography sx={{ color: '#b42338', fontWeight: 600 }}>Unable to load YTD payroll data.</Typography>
+              <Typography sx={{ color: '#f04438', fontWeight: 600 }}>Unable to load YTD payroll data.</Typography>
             ) : summary.hasPayslips ? (
-              <Typography sx={{ color: '#82948c', fontSize: '0.9rem' }}>
+              <Typography sx={{ color: '#98a2b3', fontSize: '0.9rem' }}>
                 Year-to-date payroll totals are pulled from your payslip history. This view will update automatically as new payslips are posted.
               </Typography>
             ) : (
-              <Typography sx={{ color: '#82948c', fontSize: '0.9rem' }}>
+              <Typography sx={{ color: '#98a2b3', fontSize: '0.9rem' }}>
                 No payslip data is currently available for this year. This section will display your year-to-date payroll summary once payroll records exist.
               </Typography>
             )}

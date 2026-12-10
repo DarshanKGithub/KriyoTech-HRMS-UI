@@ -87,8 +87,8 @@ export default function BiometricsPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <FingerprintIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <FingerprintIcon sx={{ color: '#465fff' }} />
           Biometric Integration
         </Typography>
       </Stack>
@@ -98,13 +98,13 @@ export default function BiometricsPage() {
           <Stack spacing={3}>
             <Card sx={commonCardStyles}>
               <CardContent sx={{ p: 4, textAlign: 'center', py: 6 }}>
-                <SensorsIcon sx={{ fontSize: 64, color: '#17634f', mb: 2, opacity: 0.2 }} />
-                <Typography variant="h6" sx={{ color: '#172b27', fontWeight: 700, mb: 1 }}>Device Connectivity</Typography>
-                <Typography sx={{ color: '#52645e', fontSize: '0.95rem', mb: 3 }}>System is ready to receive logs from authenticated hardware devices.</Typography>
+                <SensorsIcon sx={{ fontSize: 64, color: '#465fff', mb: 2, opacity: 0.2 }} />
+                <Typography variant="h6" sx={{ color: '#262e89', fontWeight: 700, mb: 1 }}>Device Connectivity</Typography>
+                <Typography sx={{ color: '#667085', fontSize: '0.95rem', mb: 3 }}>System is ready to receive logs from authenticated hardware devices.</Typography>
 
-                <Box sx={{ display: 'inline-flex', alignItems: 'center', bgcolor: 'rgba(23, 99, 79, 0.1)', px: 2, py: 1, borderRadius: 2 }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#17634f', mr: 1, animation: 'pulse 2s infinite' }} />
-                  <Typography sx={{ color: '#17634f', fontWeight: 700, fontSize: '0.85rem', textTransform: 'uppercase' }}>API Listening</Typography>
+                <Box sx={{ display: 'inline-flex', alignItems: 'center', bgcolor: 'rgba(70, 95, 255, 0.1)', px: 2, py: 1, borderRadius: 2 }}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#465fff', mr: 1, animation: 'pulse 2s infinite' }} />
+                  <Typography sx={{ color: '#465fff', fontWeight: 700, fontSize: '0.85rem', textTransform: 'uppercase' }}>API Listening</Typography>
                 </Box>
               </CardContent>
             </Card>
@@ -114,8 +114,8 @@ export default function BiometricsPage() {
         <Grid item xs={12} md={8}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 4 }}>
-              <Typography variant="h6" sx={{ mb: 1, fontWeight: 700, color: '#172b27' }}>Manual Log Synchronization</Typography>
-              <Typography sx={{ mb: 4, color: '#52645e', fontSize: '0.95rem' }}>
+              <Typography variant="h6" sx={{ mb: 1, fontWeight: 700, color: '#262e89' }}>Manual Log Synchronization</Typography>
+              <Typography sx={{ mb: 4, color: '#667085', fontSize: '0.95rem' }}>
                 Manually pull or inject biometric logs from the hardware device into the ecosystem. Useful for testing or overriding lost packets.
               </Typography>
 
@@ -177,14 +177,14 @@ export default function BiometricsPage() {
                     disabled={syncing}
                     size="large"
                     sx={{
-                      bgcolor: '#17634f',
+                      bgcolor: '#465fff',
                       borderRadius: 2,
                       fontWeight: 700,
                       textTransform: 'none',
-                      boxShadow: '0 4px 12px rgba(23, 99, 79, 0.2)',
+                      boxShadow: '0 4px 12px rgba(70, 95, 255, 0.2)',
                       px: 4,
                       '&:hover': {
-                        bgcolor: '#124d3e'
+                        bgcolor: '#3641f5'
                       }
                     }}
                   >

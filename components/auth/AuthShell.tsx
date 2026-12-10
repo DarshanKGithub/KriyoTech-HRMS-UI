@@ -2,43 +2,37 @@
 
 import type { ReactNode } from 'react';
 import Image from 'next/image';
-import { Box, Chip, Stack, Typography } from '@mui/material';
-import NorthEastRounded from '@mui/icons-material/NorthEastRounded';
-import { brand } from '@/lib/brand';
+import Link from 'next/link';
+import { TailAdminBadge } from '@/components/tailadmin/Badge';
 
 export function AuthShell({ children }: { children: ReactNode }) {
-  return <Box sx={{ minHeight: '100dvh', bgcolor: '#f4f3ed', p: { xs: 2, sm: 3, lg: 3 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 0.95fr) minmax(0, 1.05fr)' }, gap: 3 }}>
-    <Box component="section" sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, px: { xs: 1, sm: 4, xl: 8 }, py: { xs: 2, sm: 3 } }}>
-      <Stack direction="row" alignItems="center" gap={1.5}>
+  return <main className="grid min-h-dvh grid-cols-1 gap-3 bg-gray-50 p-3 dark:bg-gray-950 lg:grid-cols-[.95fr_1.05fr]">
+    <section className="flex min-w-0 flex-col px-3 py-4 sm:px-8 lg:px-10 xl:px-16">
+      <Link href="/login" className="flex w-fit items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
         <Image src="/kriyohr-mark.svg" alt="KriyoHR logo" width={44} height={44} priority />
-        <Box><Typography sx={{ fontSize: 23, fontWeight: 700, letterSpacing: '-1px' }}>KriyoHR<span style={{ color: '#17634f' }}>.</span></Typography><Typography sx={{ fontSize: 11, color: 'text.secondary', letterSpacing: '0.06em' }}>BY KRIYOTECH LABS</Typography></Box>
-      </Stack>
-      <Box sx={{ width: '100%', maxWidth: 420, mx: 'auto', my: 'auto', py: { xs: 6, lg: 8 } }}>{children}</Box>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2} sx={{ pt: 2, color: 'text.secondary' }}><Typography variant="caption">People first. Every workday.</Typography><Typography variant="caption">KriyoTech Labs</Typography></Stack>
-    </Box>
-    <Box component="aside" aria-label="About KriyoHR" sx={{ display: { xs: 'none', lg: 'flex' }, flexDirection: 'column', justifyContent: 'space-between', position: 'relative', overflow: 'hidden', bgcolor: brand.colors.forest, borderRadius: '28px', p: { lg: 5, xl: 7 }, color: '#fff', minHeight: 'calc(100dvh - 48px)' }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ position: 'relative', zIndex: 1 }}><Chip label="A little more human." sx={{ bgcolor: 'rgba(255,255,255,.08)', color: '#e6efdf', border: '1px solid rgba(255,255,255,.16)', borderRadius: '30px', px: 1 }} /><NorthEastRounded sx={{ color: brand.colors.lime, fontSize: 28 }} /></Stack>
-      <Box sx={{ position: 'relative', zIndex: 1, my: 5 }}>
-        <Typography component="h2" sx={{ fontFamily: brand.headingFontFamily, fontSize: { lg: 48, xl: 60 }, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1.04, maxWidth: 600 }}>Good work starts<br />with your <Box component="span" sx={{ color: brand.colors.lime, fontStyle: 'normal' }}>people.</Box></Typography>
-        <Typography sx={{ color: '#c7d9cc', maxWidth: 365, mt: 3, fontSize: 15, lineHeight: 1.8 }}>Give your people, time, and everyday HR a place to come together.</Typography>
-      </Box>
-      <Box aria-hidden="true" sx={{ position: 'relative', width: '100%', maxWidth: 500, alignSelf: 'center', mb: 4 }}>
-        <svg viewBox="0 0 520 260" fill="none" style={{ width: '100%', display: 'block' }}>
-          <path d="M20 248H500" stroke="#547363" strokeWidth="1" />
-          <circle cx="260" cy="118" r="111" stroke="#547363" strokeDasharray="4 8" />
-          <path d="M56 248V158C56 126 82 100 114 100C146 100 172 126 172 158V248" fill="#679579" />
-          <circle cx="114" cy="62" r="28" fill="#e3c7a1" />
-          <path d="M172 248V132C172 84 211 45 259 45C307 45 346 84 346 132V248" fill="#d4ed91" />
-          <circle cx="259" cy="13" r="13" fill="#d4ed91" />
-          <path d="M210 248V152C210 125 232 103 259 103C286 103 308 125 308 152V248" fill="#183e32" />
-          <path d="M346 248V173C346 139 374 111 408 111C442 111 470 139 470 173V248" fill="#e9e9ce" />
-          <circle cx="408" cy="73" r="26" fill="#a8be9b" />
-          <path d="M106 164L183 191M335 193L410 174" stroke="#183e32" strokeWidth="12" strokeLinecap="round" />
-          <path d="M475 39V67M461 53H489M34 67V85M25 76H43" stroke="#d4ed91" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="371" cy="18" r="4" fill="#d4ed91" />
+        <span><span className="block text-xl font-semibold tracking-tight text-gray-900 dark:text-white">KriyoHR<span className="text-brand-500">.</span></span><span className="block text-[10px] font-medium tracking-widest text-gray-500">BY KRIYOTECH LABS</span></span>
+      </Link>
+      <div className="my-auto w-full max-w-md self-center py-10">{children}</div>
+      <footer className="flex items-center justify-between gap-2 border-t border-gray-200 pt-4 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400"><span>People first. Every workday.</span><span>KriyoTech Labs</span></footer>
+    </section>
+    <aside aria-label="About KriyoHR" className="relative hidden min-h-[calc(100dvh-24px)] flex-col justify-between overflow-hidden rounded-2xl bg-gray-900 p-8 text-white dark:bg-gray-900 xl:flex xl:p-12">
+      <div className="absolute inset-0 bg-hero-grid bg-[length:28px_28px] opacity-20" aria-hidden="true" />
+      <div className="relative z-10 flex items-center justify-between"><TailAdminBadge color="light" className="bg-white/10 text-white">A little more human.</TailAdminBadge><span className="text-2xl text-brand-300" aria-hidden="true">↗</span></div>
+      <div className="relative z-10 my-8">
+        <h1 className="max-w-xl text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">Good work starts<br/>with your <span className="text-brand-300">people.</span></h1>
+        <p className="mt-5 max-w-sm text-sm leading-7 text-gray-300">Give your people, time, and everyday HR a place to come together.</p>
+      </div>
+      <div aria-hidden="true" className="relative mx-auto mb-8 w-full max-w-lg">
+        <svg viewBox="0 0 520 260" fill="none" className="block w-full">
+          <path d="M20 248H500" stroke="#475467"/><circle cx="260" cy="118" r="111" stroke="#475467" strokeDasharray="4 8"/>
+          <path d="M56 248V158C56 126 82 100 114 100C146 100 172 126 172 158V248" fill="#667085"/><circle cx="114" cy="62" r="28" fill="#e3c7a1"/>
+          <path d="M172 248V132C172 84 211 45 259 45C307 45 346 84 346 132V248" fill="#9cb9ff"/><circle cx="259" cy="13" r="13" fill="#9cb9ff"/>
+          <path d="M210 248V152C210 125 232 103 259 103C286 103 308 125 308 152V248" fill="#465fff"/>
+          <path d="M346 248V173C346 139 374 111 408 111C442 111 470 139 470 173V248" fill="#e4e7ec"/><circle cx="408" cy="73" r="26" fill="#98a2b3"/>
+          <path d="M106 164L183 191M335 193L410 174" stroke="#c2d6ff" strokeWidth="12" strokeLinecap="round"/>
         </svg>
-      </Box>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ borderTop: '1px solid #446555', pt: 3 }}><Typography sx={{ color: '#d5e1d5', fontSize: 12, letterSpacing: '0.12em' }}>PEOPLE / TIME / POSSIBILITIES</Typography><Typography sx={{ fontFamily: brand.headingFontFamily, fontSize: 24, color: brand.colors.lime }}>k.</Typography></Stack>
-    </Box>
-  </Box>;
+      </div>
+      <footer className="relative z-10 flex items-center justify-between border-t border-gray-700 pt-4 text-xs tracking-widest text-gray-300"><span>PEOPLE / TIME / POSSIBILITIES</span><span className="text-xl font-semibold text-brand-300">k.</span></footer>
+    </aside>
+  </main>;
 }

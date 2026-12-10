@@ -110,7 +110,7 @@ export default function NotificationsPage() {
           <NotificationsRoundedIcon color="primary" />
           Notifications
         </Typography>
-        <Chip label={`${unreadCount} unread`} sx={{ bgcolor: '#edf4ef', color: '#124d3e', fontWeight: 700 }} />
+        <Chip label={`${unreadCount} unread`} sx={{ bgcolor: '#edf4ef', color: '#3641f5', fontWeight: 700 }} />
       </Stack>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -145,8 +145,8 @@ export default function NotificationsPage() {
                       label={item.status}
                       size="small"
                       sx={{
-                        bgcolor: item.status === 'Read' ? 'rgba(23, 99, 79,0.12)' : 'rgba(147, 98, 0,0.12)',
-                        color: item.status === 'Read' ? '#17634f' : '#d97706',
+                        bgcolor: item.status === 'Read' ? 'rgba(70, 95, 255, 0.12)' : 'rgba(247, 144, 9,0.12)',
+                        color: item.status === 'Read' ? '#465fff' : '#d97706',
                         fontWeight: 700,
                       }}
                     />

@@ -59,9 +59,9 @@ type TodoItem = {
 };
 
 const STATUS_CONFIG: Record<string, { label: string, color: string, icon: typeof RadioButtonUncheckedIcon, next: string }> = {
-  open: { label: 'To Do', color: '#82948c', icon: RadioButtonUncheckedIcon, next: 'in_progress' },
-  in_progress: { label: 'In Progress', color: '#17634f', icon: AutorenewIcon, next: 'done' },
-  done: { label: 'Done', color: '#17634f', icon: CheckCircleIcon, next: 'open' },
+  open: { label: 'To Do', color: '#98a2b3', icon: RadioButtonUncheckedIcon, next: 'in_progress' },
+  in_progress: { label: 'In Progress', color: '#465fff', icon: AutorenewIcon, next: 'done' },
+  done: { label: 'Done', color: '#465fff', icon: CheckCircleIcon, next: 'open' },
 };
 
 function getStatusConfig(status: string) {
@@ -308,7 +308,7 @@ export default function TodoPage() {
             <Typography
               sx={{
                 fontWeight: 600,
-                color: isDone ? '#82948c' : '#172b27',
+                color: isDone ? '#98a2b3' : '#262e89',
                 fontSize: '0.95rem',
                 textDecoration: isDone ? 'line-through' : 'none',
                 overflow: 'hidden',
@@ -323,14 +323,14 @@ export default function TodoPage() {
               <Stack direction="row" spacing={2} alignItems="center" sx={{ mt: 0.5 }}>
                 {item.due_date && (
                   <Stack direction="row" spacing={0.5} alignItems="center">
-                    <CalendarTodayIcon sx={{ fontSize: 13, color: isOverdue ? '#b42338' : '#82948c' }} />
-                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: isOverdue ? '#b42338' : '#82948c' }}>
+                    <CalendarTodayIcon sx={{ fontSize: 13, color: isOverdue ? '#f04438' : '#98a2b3' }} />
+                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: isOverdue ? '#f04438' : '#98a2b3' }}>
                       {new Date(item.due_date).toLocaleDateString()}
                     </Typography>
                   </Stack>
                 )}
                 {item.description && (
-                  <Typography sx={{ color: '#82948c', fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 300 }}>
+                  <Typography sx={{ color: '#98a2b3', fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 300 }}>
                     {item.description}
                   </Typography>
                 )}
@@ -351,12 +351,12 @@ export default function TodoPage() {
           }}
         >
           <Tooltip title="Edit task">
-            <IconButton size="small" onClick={() => openEditDialog(item)} sx={{ color: '#82948c', '&:hover': { color: '#17634f', bgcolor: '#edf4ef' } }}>
+            <IconButton size="small" onClick={() => openEditDialog(item)} sx={{ color: '#98a2b3', '&:hover': { color: '#465fff', bgcolor: '#edf4ef' } }}>
               <EditOutlinedIcon fontSize="small" />
             </IconButton>
           </Tooltip>
           <Tooltip title="Delete task">
-            <IconButton size="small" onClick={() => deleteTodo(item.id)} sx={{ color: '#82948c', '&:hover': { color: '#b42338', bgcolor: '#fef2f2' } }}>
+            <IconButton size="small" onClick={() => deleteTodo(item.id)} sx={{ color: '#98a2b3', '&:hover': { color: '#f04438', bgcolor: '#fef2f2' } }}>
               <DeleteOutlineIcon fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -372,10 +372,10 @@ export default function TodoPage() {
 
         <Box sx={{ mb: 4, mt: 2 }}>
           <Chip label="To Do" sx={{ bgcolor: '#fee2e2', color: '#b91c1c', fontWeight: 700, mb: 1.5, borderRadius: 2 }} />
-          <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.04em', color: '#172b27' }}>
+          <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.04em', color: '#262e89' }}>
             Tasks
           </Typography>
-          <Typography sx={{ color: '#52645e', mt: 0.5 }}>
+          <Typography sx={{ color: '#667085', mt: 0.5 }}>
             Press Enter to quickly add a task. Click the status icon to advance it.
           </Typography>
         </Box>
@@ -386,12 +386,12 @@ export default function TodoPage() {
           <Grid item xs={12} md={4}>
             <Card sx={{ ...commonCardStyles, p: 2.5, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
               <Stack direction={{ xs: 'column', md: 'row' }} alignItems="center" spacing={2}>
-                <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: '#edf4ef', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#52645e' }}>
+                <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: '#edf4ef', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#667085' }}>
                   <RadioButtonUncheckedIcon />
                 </Box>
                 <Box sx={{ textAlign: { xs: 'center', md: 'left' } }}>
-                  <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>To Do</Typography>
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em' }}>{items.filter(i => i.status === 'open').length}</Typography>
+                  <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>To Do</Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em' }}>{items.filter(i => i.status === 'open').length}</Typography>
                 </Box>
               </Stack>
             </Card>
@@ -399,12 +399,12 @@ export default function TodoPage() {
           <Grid item xs={12} md={4}>
             <Card sx={{ ...commonCardStyles, p: 2.5, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
               <Stack direction={{ xs: 'column', md: 'row' }} alignItems="center" spacing={2}>
-                <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: '#dbeafe', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#17634f' }}>
+                <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: '#dbeafe', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#465fff' }}>
                   <AutorenewIcon />
                 </Box>
                 <Box sx={{ textAlign: { xs: 'center', md: 'left' } }}>
-                  <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>In Progress</Typography>
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em' }}>{items.filter(i => i.status === 'in_progress').length}</Typography>
+                  <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>In Progress</Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em' }}>{items.filter(i => i.status === 'in_progress').length}</Typography>
                 </Box>
               </Stack>
             </Card>
@@ -412,12 +412,12 @@ export default function TodoPage() {
           <Grid item xs={12} md={4}>
             <Card sx={{ ...commonCardStyles, p: 2.5, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
               <Stack direction={{ xs: 'column', md: 'row' }} alignItems="center" spacing={2}>
-                <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#17634f' }}>
+                <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#465fff' }}>
                   <CheckCircleIcon />
                 </Box>
                 <Box sx={{ textAlign: { xs: 'center', md: 'left' } }}>
-                  <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Completed</Typography>
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em' }}>{items.filter(i => i.status === 'done').length}</Typography>
+                  <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Completed</Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em' }}>{items.filter(i => i.status === 'done').length}</Typography>
                 </Box>
               </Stack>
             </Card>
@@ -445,11 +445,11 @@ export default function TodoPage() {
                     height: 32,
                     px: 1,
                     borderRadius: 2,
-                    bgcolor: statusFilter === tab.key ? '#17634f' : '#f5f7f5',
-                    color: statusFilter === tab.key ? '#ffffff' : '#52645e',
+                    bgcolor: statusFilter === tab.key ? '#465fff' : '#f5f7f5',
+                    color: statusFilter === tab.key ? '#ffffff' : '#667085',
                     border: statusFilter === tab.key ? 'none' : '1px solid #dce5e0',
                     transition: 'all 0.2s',
-                    '&:hover': { bgcolor: statusFilter === tab.key ? '#124d3e' : '#edf4ef' }
+                    '&:hover': { bgcolor: statusFilter === tab.key ? '#3641f5' : '#edf4ef' }
                   }}
                 />
               ))}
@@ -475,10 +475,10 @@ export default function TodoPage() {
                 disableUnderline: true,
                 startAdornment: (
                   <InputAdornment position="start">
-                    <AddIcon sx={{ color: '#82948c' }} />
+                    <AddIcon sx={{ color: '#98a2b3' }} />
                   </InputAdornment>
                 ),
-                sx: { fontSize: '1.05rem', fontWeight: 600, color: '#172b27' }
+                sx: { fontSize: '1.05rem', fontWeight: 600, color: '#262e89' }
               }}
             />
             <Button
@@ -486,7 +486,7 @@ export default function TodoPage() {
               onClick={openCreateDialog}
               disabled={saving || !quickTitle.trim()}
               sx={{
-                bgcolor: '#17634f',
+                bgcolor: '#465fff',
                 color: '#fff',
                 textTransform: 'none',
                 fontWeight: 700,
@@ -495,7 +495,7 @@ export default function TodoPage() {
                 py: 1,
                 whiteSpace: 'nowrap',
                 boxShadow: 'none',
-                '&:hover': { bgcolor: '#124d3e', boxShadow: 'none' }
+                '&:hover': { bgcolor: '#3641f5', boxShadow: 'none' }
               }}
             >
               Add details
@@ -510,7 +510,7 @@ export default function TodoPage() {
               </Box>
             ) : visibleItems.length === 0 ? (
               <Box sx={{ py: 10, textAlign: 'center' }}>
-                <Typography sx={{ color: '#82948c', fontSize: '1rem', fontWeight: 600 }}>
+                <Typography sx={{ color: '#98a2b3', fontSize: '1rem', fontWeight: 600 }}>
                   {statusFilter === 'all' ? 'All caught up! Add a new task above.' : 'No tasks in this view.'}
                 </Typography>
               </Box>
@@ -523,7 +523,7 @@ export default function TodoPage() {
 
       {/* Edit Task Dialog */}
       <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { bgcolor: '#ffffff', borderRadius: 4, p: 1 } }}>
-        <DialogTitle sx={{ fontWeight: 700, pb: 1, color: '#172b27' }}>{editingItem ? 'Edit task' : 'Create task'}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, pb: 1, color: '#262e89' }}>{editingItem ? 'Edit task' : 'Create task'}</DialogTitle>
         <DialogContent sx={{ pt: 1 }}>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             <TextField fullWidth label="Task title" value={editForm.title} onChange={(e) => setEditForm((current) => ({ ...current, title: e.target.value }))} />
@@ -537,8 +537,8 @@ export default function TodoPage() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3, pt: 1 }}>
-          <Button onClick={() => setEditDialogOpen(false)} sx={{ textTransform: 'none', fontWeight: 700, color: '#52645e' }}>Cancel</Button>
-          <Button onClick={() => editingItem ? updateTodo() : createTodoFromDialog()} variant="contained" disabled={saving || !editForm.title} sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3 }}>
+          <Button onClick={() => setEditDialogOpen(false)} sx={{ textTransform: 'none', fontWeight: 700, color: '#667085' }}>Cancel</Button>
+          <Button onClick={() => editingItem ? updateTodo() : createTodoFromDialog()} variant="contained" disabled={saving || !editForm.title} sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3 }}>
             {saving ? 'Saving...' : (editingItem ? 'Save changes' : 'Create task')}
           </Button>
         </DialogActions>

@@ -28,9 +28,9 @@ const theme = responsiveFontSizes(createTheme({
     divider: brand.colors.border,
     text: { primary: brand.colors.ink, secondary: brand.colors.muted },
     action: {
-      hover: 'rgba(23, 99, 79, 0.05)',
-      selected: 'rgba(23, 99, 79, 0.10)',
-      focus: 'rgba(23, 99, 79, 0.14)',
+      hover: 'rgba(70, 95, 255, 0.05)',
+      selected: 'rgba(70, 95, 255, 0.10)',
+      focus: 'rgba(70, 95, 255, 0.14)',
     },
   },
   shape: { borderRadius: 8 },
@@ -60,12 +60,12 @@ const theme = responsiveFontSizes(createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        outlined: { borderColor: '#ced8ca', backgroundColor: '#fff', '&:hover': { backgroundColor: '#eef3e8', borderColor: '#17634f' } },
+        outlined: { borderColor: '#d0d5dd', backgroundColor: '#fff', '&:hover': { backgroundColor: '#f2f4f7', borderColor: '#465fff' } },
         root: {
           borderRadius: 12,
           minHeight: 40,
           padding: '10px 16px',
-          '&.Mui-focusVisible': { outline: '2px solid #245f92', outlineOffset: 2 },
+          '&.Mui-focusVisible': { outline: '2px solid #2e90fa', outlineOffset: 2 },
           '@media (max-width:600px)': { padding: '8px 10px', fontSize: '0.9rem' },
         },
       },
@@ -74,12 +74,12 @@ const theme = responsiveFontSizes(createTheme({
       defaultProps: { size: 'small', variant: 'outlined' },
       styleOverrides: { root: { backgroundColor: brand.colors.surface, borderRadius: brand.radius } },
     },
-    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 12, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#d9dfd4' }, '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#94a990' }, '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(23,99,79,.08)' } } } },
+    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 12, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#d0d5dd' }, '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#9cb9ff' }, '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(70,95,255,.08)' } } } },
     MuiDialog: { styleOverrides: { paper: { borderRadius: 24, margin: 16, maxHeight: 'calc(100% - 32px)' } } },
     MuiDialogTitle: { styleOverrides: { root: { fontSize: 20, fontWeight: 600 } } },
     MuiDialogActions: { styleOverrides: { root: { padding: '16px 24px', gap: 8, flexWrap: 'wrap' } } },
     MuiChip: { styleOverrides: { root: { fontWeight: 600, borderRadius: 8 } } },
-    MuiIconButton: { styleOverrides: { root: { '&.Mui-focusVisible': { outline: '2px solid #245f92', outlineOffset: 2 } } } },
+    MuiIconButton: { styleOverrides: { root: { '&.Mui-focusVisible': { outline: '2px solid #2e90fa', outlineOffset: 2 } } } },
     MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' }, outlined: { borderColor: brand.colors.border } } },
     MuiCard: {
       styleOverrides: {
@@ -91,14 +91,14 @@ const theme = responsiveFontSizes(createTheme({
         },
       },
     },
-    MuiTabs: { styleOverrides: { root: { minHeight: 48, backgroundColor: '#eaece2', padding: 5, borderRadius: 14 }, indicator: { display: 'none' } } },
-    MuiTab: { styleOverrides: { root: { minHeight: 38, borderRadius: 10, padding: '8px 18px', textTransform: 'none', fontSize: 13, fontWeight: 600, '&.Mui-selected': { backgroundColor: '#fff', color: '#183e32', boxShadow: '0 2px 6px #20382f0a' } } } },
-    MuiAlert: { styleOverrides: { root: { borderRadius: 14, border: '1px solid rgba(32,56,47,.07)' } } },
-    MuiDataGrid: { styleOverrides: { root: { borderRadius: 18, borderColor: '#e2e6dd', backgroundColor: '#fff', '--DataGrid-containerBackground': '#f0f2ea', '& .MuiDataGrid-columnHeaderTitle': { fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em' }, '& .MuiDataGrid-cell': { borderColor: '#edf0e8' }, '& .MuiDataGrid-row:hover': { backgroundColor: '#f6f8ef' }, '& .MuiDataGrid-footerContainer': { borderColor: '#edf0e8' } } } },
+    MuiTabs: { styleOverrides: { root: { minHeight: 48, backgroundColor: '#f2f4f7', padding: 5, borderRadius: 14 }, indicator: { display: 'none' } } },
+    MuiTab: { styleOverrides: { root: { minHeight: 38, borderRadius: 10, padding: '8px 18px', textTransform: 'none', fontSize: 13, fontWeight: 600, '&.Mui-selected': { backgroundColor: '#fff', color: '#3641f5', boxShadow: '0 2px 6px #1018280a' } } } },
+    MuiAlert: { styleOverrides: { root: { borderRadius: 14, border: '1px solid rgba(16,24,40,.07)' } } },
+    MuiDataGrid: { styleOverrides: { root: { borderRadius: 12, borderColor: '#e4e7ec', backgroundColor: '#fff', '--DataGrid-containerBackground': '#f9fafb', '& .MuiDataGrid-columnHeaderTitle': { fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em' }, '& .MuiDataGrid-cell': { borderColor: '#eaecf0' }, '& .MuiDataGrid-row:hover': { backgroundColor: '#f9fafb' }, '& .MuiDataGrid-footerContainer': { borderColor: '#eaecf0' } } } },
     MuiTableCell: {
       styleOverrides: {
         root: { borderColor: brand.colors.border },
-        head: { backgroundColor: '#f0f2ea', fontWeight: 700, color: '#61705e', fontSize: 11, letterSpacing: '.045em', textTransform: 'uppercase', paddingTop: 17, paddingBottom: 17 },
+        head: { backgroundColor: '#f9fafb', fontWeight: 600, color: '#667085', fontSize: 11, letterSpacing: '.045em', textTransform: 'uppercase', paddingTop: 17, paddingBottom: 17 },
       },
     },
   },

@@ -144,13 +144,13 @@ export default function AttendanceInfoPage() {
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'approved':
-        return { bg: 'rgba(23, 99, 79, 0.1)', text: '#17634f' };
+        return { bg: 'rgba(70, 95, 255, 0.1)', text: '#465fff' };
       case 'rejected':
-        return { bg: 'rgba(180, 35, 56, 0.1)', text: '#b42338' };
+        return { bg: 'rgba(240, 68, 56, 0.1)', text: '#f04438' };
       case 'pending':
-        return { bg: 'rgba(147, 98, 0, 0.1)', text: '#936200' };
+        return { bg: 'rgba(247, 144, 9, 0.1)', text: '#f79009' };
       default:
-        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#52645e' };
+        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#667085' };
     }
   };
 
@@ -158,23 +158,23 @@ export default function AttendanceInfoPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 4 } }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <RuleIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <RuleIcon sx={{ color: '#465fff' }} />
           Regularizations & Adjustments
         </Typography>
         <Button
           variant="contained"
           onClick={() => setTab(1)}
           sx={{
-            bgcolor: '#17634f',
+            bgcolor: '#465fff',
             borderRadius: 2,
             textTransform: 'none',
             fontWeight: 700,
             px: 3,
-            boxShadow: '0 4px 12px rgba(23, 99, 79, 0.2)',
+            boxShadow: '0 4px 12px rgba(70, 95, 255, 0.2)',
             display: tab === 0 ? 'block' : 'none',
             '&:hover': {
-              bgcolor: '#124d3e'
+              bgcolor: '#3641f5'
             }
           }}
         >
@@ -188,7 +188,7 @@ export default function AttendanceInfoPage() {
           onChange={(e, v) => setTab(v)}
           sx={{
             '& .MuiTabs-indicator': {
-              bgcolor: '#17634f',
+              bgcolor: '#465fff',
               height: 3,
               borderRadius: 3
             },
@@ -196,10 +196,10 @@ export default function AttendanceInfoPage() {
               textTransform: 'none',
               fontWeight: 700,
               fontSize: '0.95rem',
-              color: '#52645e',
+              color: '#667085',
               py: 1.5,
               '&.Mui-selected': {
-                color: '#17634f',
+                color: '#465fff',
               },
             },
           }}
@@ -216,31 +216,31 @@ export default function AttendanceInfoPage() {
             <Stack direction="row" spacing={3} sx={{ mb: 4 }}>
               <Card sx={commonCardStyles}>
                 <CardContent sx={{ textAlign: 'center', py: 3 }}>
-                  <Typography sx={{ fontSize: '0.8rem', color: '#52645e', fontWeight: 700, textTransform: 'uppercase', mb: 1, letterSpacing: '0.05em' }}>Avg. Work Hrs</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#17634f' }}>-</Typography>
+                  <Typography sx={{ fontSize: '0.8rem', color: '#667085', fontWeight: 700, textTransform: 'uppercase', mb: 1, letterSpacing: '0.05em' }}>Avg. Work Hrs</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#465fff' }}>-</Typography>
                 </CardContent>
               </Card>
               <Card sx={commonCardStyles}>
                 <CardContent sx={{ textAlign: 'center', py: 3 }}>
-                  <Typography sx={{ fontSize: '0.8rem', color: '#52645e', fontWeight: 700, textTransform: 'uppercase', mb: 1, letterSpacing: '0.05em' }}>Avg. Actual Hrs</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#17634f' }}>-</Typography>
+                  <Typography sx={{ fontSize: '0.8rem', color: '#667085', fontWeight: 700, textTransform: 'uppercase', mb: 1, letterSpacing: '0.05em' }}>Avg. Actual Hrs</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#465fff' }}>-</Typography>
                 </CardContent>
               </Card>
               <Card sx={commonCardStyles}>
                 <CardContent sx={{ textAlign: 'center', py: 3 }}>
-                  <Typography sx={{ fontSize: '0.8rem', color: '#52645e', fontWeight: 700, textTransform: 'uppercase', mb: 1, letterSpacing: '0.05em' }}>Penalty Days</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#b42338' }}>0</Typography>
+                  <Typography sx={{ fontSize: '0.8rem', color: '#667085', fontWeight: 700, textTransform: 'uppercase', mb: 1, letterSpacing: '0.05em' }}>Penalty Days</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#f04438' }}>0</Typography>
                 </CardContent>
               </Card>
             </Stack>
 
             <Card sx={{ ...commonCardStyles, p: 0, overflow: 'hidden', border: '1px solid #dce5e0', boxShadow: '0 10px 40px -10px rgba(0,0,0,0.04)' }}>
               <Box sx={{ px: 3, py: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: '#ffffff', borderBottom: '1px solid #dce5e0' }}>
-                <Button sx={{ minWidth: 'auto', p: 1, color: '#52645e', '&:hover': { bgcolor: '#edf4ef', color: '#172b27' } }}>
+                <Button sx={{ minWidth: 'auto', p: 1, color: '#667085', '&:hover': { bgcolor: '#edf4ef', color: '#262e89' } }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{'<'} Prev</Typography>
                 </Button>
-                <Typography sx={{ fontWeight: 700, color: '#172b27', fontSize: '1.1rem', letterSpacing: '0.02em' }}>MAY 2026</Typography>
-                <Button sx={{ minWidth: 'auto', p: 1, color: '#52645e', '&:hover': { bgcolor: '#edf4ef', color: '#172b27' } }}>
+                <Typography sx={{ fontWeight: 700, color: '#262e89', fontSize: '1.1rem', letterSpacing: '0.02em' }}>MAY 2026</Typography>
+                <Button sx={{ minWidth: 'auto', p: 1, color: '#667085', '&:hover': { bgcolor: '#edf4ef', color: '#262e89' } }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>Next {'>'}</Typography>
                 </Button>
               </Box>
@@ -248,7 +248,7 @@ export default function AttendanceInfoPage() {
               <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', bgcolor: '#f5f7f5', borderBottom: '1px solid #dce5e0' }}>
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
                   <Box key={day} sx={{ py: 1.5, textAlign: 'center' }}>
-                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: '#52645e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{day}</Typography>
+                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: '#667085', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{day}</Typography>
                   </Box>
                 ))}
               </Box>
@@ -294,16 +294,16 @@ export default function AttendanceInfoPage() {
                           py: 0.8,
                           px: 1,
                           borderRadius: 1.5,
-                          bgcolor: 'rgba(23, 99, 79, 0.08)',
-                          color: '#124d3e',
-                          border: '1px solid rgba(23, 99, 79, 0.15)',
+                          bgcolor: 'rgba(70, 95, 255, 0.08)',
+                          color: '#3641f5',
+                          border: '1px solid rgba(70, 95, 255, 0.15)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           transition: 'all 0.2s',
                           '&:hover': {
-                            bgcolor: 'rgba(23, 99, 79, 0.12)',
-                            borderColor: 'rgba(23, 99, 79, 0.3)',
+                            bgcolor: 'rgba(70, 95, 255, 0.12)',
+                            borderColor: 'rgba(70, 95, 255, 0.3)',
                           }
                         }}>
                           <Typography sx={{ fontSize: '0.75rem', fontWeight: 700 }}>Absent (0)</Typography>
@@ -319,20 +319,20 @@ export default function AttendanceInfoPage() {
           <Grid item xs={12} md={4}>
             <Card sx={commonCardStyles}>
               <CardContent sx={{ p: 4 }}>
-                <Typography sx={{ fontSize: '0.85rem', color: '#52645e', fontWeight: 700, mb: 1 }}>03 SUN</Typography>
-                <Typography sx={{ fontWeight: 700, color: '#172b27', fontSize: '1.1rem', mb: 1 }}>General (GEN)</Typography>
-                <Typography sx={{ fontSize: '0.9rem', color: '#52645e', fontWeight: 500, mb: 4 }}>Shift : 09:00 to 18:00</Typography>
+                <Typography sx={{ fontSize: '0.85rem', color: '#667085', fontWeight: 700, mb: 1 }}>03 SUN</Typography>
+                <Typography sx={{ fontWeight: 700, color: '#262e89', fontSize: '1.1rem', mb: 1 }}>General (GEN)</Typography>
+                <Typography sx={{ fontSize: '0.9rem', color: '#667085', fontWeight: 500, mb: 4 }}>Shift : 09:00 to 18:00</Typography>
 
                 <Divider sx={{ my: 3, borderColor: '#edf4ef' }} />
 
                 <Grid container spacing={3}>
                   <Grid item xs={6}>
-                    <Typography sx={{ fontSize: '0.8rem', color: '#52645e', fontWeight: 700, mb: 1, textTransform: 'uppercase' }}>First In</Typography>
-                    <Typography sx={{ fontWeight: 700, color: '#172b27' }}>-</Typography>
+                    <Typography sx={{ fontSize: '0.8rem', color: '#667085', fontWeight: 700, mb: 1, textTransform: 'uppercase' }}>First In</Typography>
+                    <Typography sx={{ fontWeight: 700, color: '#262e89' }}>-</Typography>
                   </Grid>
                   <Grid item xs={6}>
-                    <Typography sx={{ fontSize: '0.8rem', color: '#52645e', fontWeight: 700, mb: 1, textTransform: 'uppercase' }}>Last Out</Typography>
-                    <Typography sx={{ fontWeight: 700, color: '#172b27' }}>-</Typography>
+                    <Typography sx={{ fontSize: '0.8rem', color: '#667085', fontWeight: 700, mb: 1, textTransform: 'uppercase' }}>Last Out</Typography>
+                    <Typography sx={{ fontWeight: 700, color: '#262e89' }}>-</Typography>
                   </Grid>
                 </Grid>
               </CardContent>
@@ -347,12 +347,12 @@ export default function AttendanceInfoPage() {
               <Card sx={commonCardStyles}>
                   <CardContent sx={{ p: 4 }}>
                       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-                          <Typography sx={{ color: '#82948c', cursor: 'pointer', fontWeight: 700, '&:hover': { color: '#17634f' } }}>{'<'} Prev</Typography>
-                          <Typography sx={{ fontWeight: 700, color: '#172b27', fontSize: '1.1rem' }}>MAY 2026</Typography>
-                          <Typography sx={{ color: '#82948c', cursor: 'pointer', fontWeight: 700, '&:hover': { color: '#17634f' } }}>Next {'>'}</Typography>
+                          <Typography sx={{ color: '#98a2b3', cursor: 'pointer', fontWeight: 700, '&:hover': { color: '#465fff' } }}>{'<'} Prev</Typography>
+                          <Typography sx={{ fontWeight: 700, color: '#262e89', fontSize: '1.1rem' }}>MAY 2026</Typography>
+                          <Typography sx={{ color: '#98a2b3', cursor: 'pointer', fontWeight: 700, '&:hover': { color: '#465fff' } }}>Next {'>'}</Typography>
                       </Stack>
                       <Box sx={{ bgcolor: '#f5f7f5', p: 3, textAlign: 'center', borderRadius: 3, border: '1px solid #edf4ef' }}>
-                          <Typography sx={{ color: '#52645e', fontSize: '0.95rem', fontWeight: 600 }}>No exception days to regularise for this month.</Typography>
+                          <Typography sx={{ color: '#667085', fontSize: '0.95rem', fontWeight: 600 }}>No exception days to regularise for this month.</Typography>
                       </Box>
                   </CardContent>
               </Card>
@@ -360,18 +360,18 @@ export default function AttendanceInfoPage() {
            <Grid item xs={12} md={8}>
               <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
                   <Stack direction="row" spacing={1} sx={{ bgcolor: '#f5f7f5', p: 0.5, borderRadius: 2, border: '1px solid #edf4ef' }}>
-                      <Button variant={subTab === 'apply' ? 'contained' : 'text'} onClick={() => setSubTab('apply')} sx={{ bgcolor: subTab === 'apply' ? '#ffffff' : 'transparent', boxShadow: subTab === 'apply' ? '0 2px 8px rgba(0,0,0,0.04)' : 'none', borderRadius: 1.5, textTransform: 'none', color: subTab === 'apply' ? '#17634f' : '#52645e', fontWeight: 700, px: 3 }}>Apply</Button>
-                      <Button variant={subTab === 'pending' ? 'contained' : 'text'} onClick={() => setSubTab('pending')} sx={{ bgcolor: subTab === 'pending' ? '#ffffff' : 'transparent', boxShadow: subTab === 'pending' ? '0 2px 8px rgba(0,0,0,0.04)' : 'none', borderRadius: 1.5, textTransform: 'none', color: subTab === 'pending' ? '#17634f' : '#52645e', fontWeight: 700, px: 3 }}>Pending</Button>
-                      <Button variant={subTab === 'history' ? 'contained' : 'text'} onClick={() => setSubTab('history')} sx={{ bgcolor: subTab === 'history' ? '#ffffff' : 'transparent', boxShadow: subTab === 'history' ? '0 2px 8px rgba(0,0,0,0.04)' : 'none', borderRadius: 1.5, textTransform: 'none', color: subTab === 'history' ? '#17634f' : '#52645e', fontWeight: 700, px: 3 }}>History</Button>
+                      <Button variant={subTab === 'apply' ? 'contained' : 'text'} onClick={() => setSubTab('apply')} sx={{ bgcolor: subTab === 'apply' ? '#ffffff' : 'transparent', boxShadow: subTab === 'apply' ? '0 2px 8px rgba(0,0,0,0.04)' : 'none', borderRadius: 1.5, textTransform: 'none', color: subTab === 'apply' ? '#465fff' : '#667085', fontWeight: 700, px: 3 }}>Apply</Button>
+                      <Button variant={subTab === 'pending' ? 'contained' : 'text'} onClick={() => setSubTab('pending')} sx={{ bgcolor: subTab === 'pending' ? '#ffffff' : 'transparent', boxShadow: subTab === 'pending' ? '0 2px 8px rgba(0,0,0,0.04)' : 'none', borderRadius: 1.5, textTransform: 'none', color: subTab === 'pending' ? '#465fff' : '#667085', fontWeight: 700, px: 3 }}>Pending</Button>
+                      <Button variant={subTab === 'history' ? 'contained' : 'text'} onClick={() => setSubTab('history')} sx={{ bgcolor: subTab === 'history' ? '#ffffff' : 'transparent', boxShadow: subTab === 'history' ? '0 2px 8px rgba(0,0,0,0.04)' : 'none', borderRadius: 1.5, textTransform: 'none', color: subTab === 'history' ? '#465fff' : '#667085', fontWeight: 700, px: 3 }}>History</Button>
                   </Stack>
               </Box>
 
               {subTab === 'apply' ? (
                 <Card sx={{ ...commonCardStyles, p: 4 }}>
                     <CardContent sx={{ textAlign: 'center', py: 8 }}>
-                        <ManageHistoryIcon sx={{ fontSize: 64, color: '#17634f', mb: 3, opacity: 0.2 }} />
-                        <Typography variant="h5" sx={{ color: '#172b27', fontWeight: 700, mb: 1 }}>Need to adjust an Absent mark?</Typography>
-                        <Typography sx={{ fontSize: '1rem', color: '#52645e', mb: 4, maxWidth: 400, mx: 'auto' }}>
+                        <ManageHistoryIcon sx={{ fontSize: 64, color: '#465fff', mb: 3, opacity: 0.2 }} />
+                        <Typography variant="h5" sx={{ color: '#262e89', fontWeight: 700, mb: 1 }}>Need to adjust an Absent mark?</Typography>
+                        <Typography sx={{ fontSize: '1rem', color: '#667085', mb: 4, maxWidth: 400, mx: 'auto' }}>
                           Missed a punch, system glitch, or marked absent incorrectly? Submit a regularization request to correct your records.
                         </Typography>
                         <Button
@@ -380,11 +380,11 @@ export default function AttendanceInfoPage() {
                           sx={{
                             textTransform: 'none',
                             borderRadius: 2,
-                            bgcolor: '#17634f',
+                            bgcolor: '#465fff',
                             fontWeight: 700,
                             px: 4,
                             py: 1.5,
-                            boxShadow: '0 4px 12px rgba(23, 99, 79, 0.2)'
+                            boxShadow: '0 4px 12px rgba(70, 95, 255, 0.2)'
                           }}
                         >
                           New Regularization
@@ -396,21 +396,21 @@ export default function AttendanceInfoPage() {
                   <CardContent sx={{ p: 0 }}>
                     {loading ? (
                       <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-                        <CircularProgress sx={{ color: '#17634f' }} />
+                        <CircularProgress sx={{ color: '#465fff' }} />
                       </Box>
                     ) : regularizations.length === 0 ? (
                       <Box sx={{ py: 8, textAlign: 'center' }}>
                         <InsightsRoundedIcon sx={{ fontSize: 48, color: '#cbd8d0', mb: 2 }} />
-                        <Typography sx={{ color: '#172b27', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No {subTab} regularizations found</Typography>
+                        <Typography sx={{ color: '#262e89', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No {subTab} regularizations found</Typography>
                       </Box>
                     ) : (
                       <Table>
                         <TableHead sx={{ bgcolor: '#f5f7f5' }}>
                           <TableRow>
-                            <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Date</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Reason</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Requested In/Out</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: '#52645e', textTransform: 'uppercase', fontSize: '0.8rem' }}>Status</TableCell>
+                            <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Date</TableCell>
+                            <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Reason</TableCell>
+                            <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Requested In/Out</TableCell>
+                            <TableCell sx={{ fontWeight: 700, color: '#667085', textTransform: 'uppercase', fontSize: '0.8rem' }}>Status</TableCell>
                           </TableRow>
                         </TableHead>
                         <TableBody>
@@ -418,9 +418,9 @@ export default function AttendanceInfoPage() {
                             const colors = getStatusColor(reg.status);
                             return (
                               <TableRow key={reg.id} sx={{ '& td': { borderBottom: '1px solid #edf4ef', py: 2.5 } }}>
-                                <TableCell sx={{ fontWeight: 600, color: '#172b27' }}>{reg.date}</TableCell>
-                                <TableCell sx={{ color: '#52645e', fontWeight: 500 }}>{reg.reason}</TableCell>
-                                <TableCell sx={{ color: '#52645e', fontWeight: 500 }}>
+                                <TableCell sx={{ fontWeight: 600, color: '#262e89' }}>{reg.date}</TableCell>
+                                <TableCell sx={{ color: '#667085', fontWeight: 500 }}>{reg.reason}</TableCell>
+                                <TableCell sx={{ color: '#667085', fontWeight: 500 }}>
                                   {reg.requested_check_in ? new Date(reg.requested_check_in).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '-'}
                                   {' / '}
                                   {reg.requested_check_out ? new Date(reg.requested_check_out).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '-'}
@@ -458,7 +458,7 @@ export default function AttendanceInfoPage() {
         fullWidth
         PaperProps={{ sx: { borderRadius: 4, p: 1 } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, color: '#172b27', fontSize: '1.25rem' }}>Apply Regularization</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, color: '#262e89', fontSize: '1.25rem' }}>Apply Regularization</DialogTitle>
         <DialogContent>
           {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}
           <Stack spacing={3} sx={{ mt: 1 }}>
@@ -523,8 +523,8 @@ export default function AttendanceInfoPage() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 3 }}>
-          <Button onClick={() => setOpenModal(false)} sx={{ textTransform: 'none', fontWeight: 600, color: '#52645e' }}>Cancel</Button>
-          <Button onClick={submitRegularization} variant="contained" sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3, '&:hover': { bgcolor: '#124d3e' } }}>Submit Request</Button>
+          <Button onClick={() => setOpenModal(false)} sx={{ textTransform: 'none', fontWeight: 600, color: '#667085' }}>Cancel</Button>
+          <Button onClick={submitRegularization} variant="contained" sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3, '&:hover': { bgcolor: '#3641f5' } }}>Submit Request</Button>
         </DialogActions>
       </Dialog>
     </Box>

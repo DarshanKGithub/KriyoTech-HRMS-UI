@@ -45,14 +45,14 @@ export default function ITStatementPage() {
     <Box sx={{ maxWidth: 1100, mx: 'auto' }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <DescriptionIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <DescriptionIcon sx={{ color: '#465fff' }} />
           IT Statement (FY {currentYear - 1}-{currentYear})
         </Typography>
         <Button
           variant="contained"
           startIcon={<DownloadIcon />}
-          sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none', '&:hover': { bgcolor: '#124d3e', boxShadow: 'none' } }}
+          sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none', '&:hover': { bgcolor: '#3641f5', boxShadow: 'none' } }}
           disabled
         >
           Download PDF
@@ -61,21 +61,21 @@ export default function ITStatementPage() {
 
       <Card sx={commonCardStyles}>
         <CardContent sx={{ p: { xs: 3, md: 5 } }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: '#172b27', mb: 4 }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89', mb: 4 }}>
             Income Tax Statement Overview
           </Typography>
 
           <Grid container spacing={3} sx={{ mb: 4 }}>
             <Grid item xs={12} md={6}>
               <Card sx={{ p: 3, borderRadius: 1, bgcolor: '#f5f7f5' }}>
-                <Typography sx={{ color: '#52645e', fontWeight: 600, mb: 1 }}>Current Base Salary</Typography>
-                <Typography sx={{ fontWeight: 700, color: '#172b27', fontSize: '1.00rem' }}>{isLoading ? 'Loading…' : baseSalary}</Typography>
+                <Typography sx={{ color: '#667085', fontWeight: 600, mb: 1 }}>Current Base Salary</Typography>
+                <Typography sx={{ fontWeight: 700, color: '#262e89', fontSize: '1.00rem' }}>{isLoading ? 'Loading…' : baseSalary}</Typography>
               </Card>
             </Grid>
             <Grid item xs={12} md={6}>
               <Card sx={{ p: 3, borderRadius: 1, bgcolor: '#f5f7f5' }}>
-                <Typography sx={{ color: '#52645e', fontWeight: 600, mb: 1 }}>Salary Grade</Typography>
-                <Typography sx={{ fontWeight: 700, color: '#172b27', fontSize: '1.00rem' }}>{isLoading ? 'Loading…' : salaryGrade}</Typography>
+                <Typography sx={{ color: '#667085', fontWeight: 600, mb: 1 }}>Salary Grade</Typography>
+                <Typography sx={{ fontWeight: 700, color: '#262e89', fontSize: '1.00rem' }}>{isLoading ? 'Loading…' : salaryGrade}</Typography>
               </Card>
             </Grid>
           </Grid>
@@ -84,13 +84,13 @@ export default function ITStatementPage() {
 
           <Box sx={{ p: 3, bgcolor: '#f5f7f5', borderRadius: 1, minHeight: 220, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             {isLoading ? (
-              <Typography sx={{ color: '#52645e', fontSize: '0.95rem' }}>Loading your IT statement details…</Typography>
+              <Typography sx={{ color: '#667085', fontSize: '0.95rem' }}>Loading your IT statement details…</Typography>
             ) : error ? (
-              <Typography sx={{ color: '#b42338', fontSize: '0.95rem' }}>Unable to load IT statement data at this time.</Typography>
+              <Typography sx={{ color: '#f04438', fontSize: '0.95rem' }}>Unable to load IT statement data at this time.</Typography>
             ) : (
               <>
-                <Typography sx={{ color: '#52645e', fontWeight: 600 }}>Tax data is not yet available for this view.</Typography>
-                <Typography sx={{ color: '#82948c', fontSize: '0.95rem', mt: 1 }}>
+                <Typography sx={{ color: '#667085', fontWeight: 600 }}>Tax data is not yet available for this view.</Typography>
+                <Typography sx={{ color: '#98a2b3', fontSize: '0.95rem', mt: 1 }}>
                   This page will display your actual income tax computation when the payroll tax API is integrated.
                 </Typography>
               </>

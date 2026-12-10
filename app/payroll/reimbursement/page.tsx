@@ -91,15 +91,15 @@ export default function ReimbursementPage() {
     <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
       <Breadcrumbs />
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#172b27', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <ReceiptIcon sx={{ color: '#17634f' }} />
+        <Typography variant="h5" sx={{ fontWeight: 700, color: '#262e89', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <ReceiptIcon sx={{ color: '#465fff' }} />
           Reimbursements
         </Typography>
         <Button
           variant="contained"
           startIcon={<AddIcon />}
           onClick={() => setOpenReimModal(true)}
-          sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none', '&:hover': { bgcolor: '#124d3e', boxShadow: 'none' } }}
+          sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none', '&:hover': { bgcolor: '#3641f5', boxShadow: 'none' } }}
         >
           Claim Reimbursement
         </Button>
@@ -110,12 +110,12 @@ export default function ReimbursementPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(147, 98, 0, 0.12)', color: '#936200', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(247, 144, 9, 0.12)', color: '#f79009', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <PendingActionsIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Pending Claims</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>{kpiStats.pendingCount}</Typography>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Pending Claims</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>{kpiStats.pendingCount}</Typography>
               </Box>
             </CardContent>
           </Card>
@@ -123,12 +123,12 @@ export default function ReimbursementPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(23, 99, 79, 0.12)', color: '#17634f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(70, 95, 255, 0.12)', color: '#465fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <CheckCircleIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Approved Amount</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>₹{kpiStats.approvedAmount.toLocaleString()}</Typography>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Approved Amount</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>₹{kpiStats.approvedAmount.toLocaleString()}</Typography>
               </Box>
             </CardContent>
           </Card>
@@ -136,12 +136,12 @@ export default function ReimbursementPage() {
         <Grid item xs={12} md={4}>
           <Card sx={commonCardStyles}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(180, 35, 56, 0.12)', color: '#b42338', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: 'rgba(240, 68, 56, 0.12)', color: '#f04438', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <CancelIcon fontSize="large" />
               </Box>
               <Box>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Rejected Claims</Typography>
-                <Typography sx={{ color: '#172b27', fontSize: '1.5rem', fontWeight: 700 }}>{kpiStats.rejectedCount}</Typography>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Rejected Claims</Typography>
+                <Typography sx={{ color: '#262e89', fontSize: '1.5rem', fontWeight: 700 }}>{kpiStats.rejectedCount}</Typography>
               </Box>
             </CardContent>
           </Card>
@@ -152,38 +152,38 @@ export default function ReimbursementPage() {
         <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress sx={{ color: '#17634f' }} />
+              <CircularProgress sx={{ color: '#465fff' }} />
             </Box>
           ) : reimbursements.length === 0 ? (
              <Box sx={{ textAlign: 'center', py: 10 }}>
               <ReceiptIcon sx={{ fontSize: 48, color: '#cbd8d0', mb: 2 }} />
-              <Typography sx={{ color: '#52645e', fontWeight: 600 }}>No reimbursement claims found.</Typography>
+              <Typography sx={{ color: '#667085', fontWeight: 600 }}>No reimbursement claims found.</Typography>
             </Box>
           ) : (
             <Table>
               <TableHead>
                 <TableRow sx={{ bgcolor: '#f5f7f5' }}>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none', borderTopLeftRadius: 12, borderBottomLeftRadius: 12 }}>Expense Type</TableCell>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none' }}>Description</TableCell>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none' }}>Amount</TableCell>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none' }}>Applied On</TableCell>
-                  <TableCell sx={{ fontWeight: 700, color: '#52645e', borderBottom: 'none', borderTopRightRadius: 12, borderBottomRightRadius: 12 }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none', borderTopLeftRadius: 12, borderBottomLeftRadius: 12 }}>Expense Type</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none' }}>Description</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none' }}>Amount</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none' }}>Applied On</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#667085', borderBottom: 'none', borderTopRightRadius: 12, borderBottomRightRadius: 12 }}>Status</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {reimbursements.map(r => (
                   <TableRow key={r.id} sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f5f7f5' }, transition: 'background-color 0.2s' }}>
-                    <TableCell sx={{ fontWeight: 600, color: '#172b27', borderBottom: '1px solid #edf4ef' }}>{r.expense_type}</TableCell>
-                    <TableCell sx={{ color: '#52645e', fontWeight: 500, borderBottom: '1px solid #edf4ef', maxWidth: 300, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.description || '-'}</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#172b27', borderBottom: '1px solid #edf4ef' }}>₹{r.amount?.toLocaleString()}</TableCell>
-                    <TableCell sx={{ color: '#52645e', fontWeight: 500, borderBottom: '1px solid #edf4ef' }}>{new Date(r.applied_on).toLocaleDateString()}</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#262e89', borderBottom: '1px solid #edf4ef' }}>{r.expense_type}</TableCell>
+                    <TableCell sx={{ color: '#667085', fontWeight: 500, borderBottom: '1px solid #edf4ef', maxWidth: 300, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.description || '-'}</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#262e89', borderBottom: '1px solid #edf4ef' }}>₹{r.amount?.toLocaleString()}</TableCell>
+                    <TableCell sx={{ color: '#667085', fontWeight: 500, borderBottom: '1px solid #edf4ef' }}>{new Date(r.applied_on).toLocaleDateString()}</TableCell>
                     <TableCell sx={{ borderBottom: '1px solid #edf4ef' }}>
                        <Chip
                         label={r.status}
                         size="small"
                         sx={{
-                          bgcolor: r.status === 'Approved' ? 'rgba(23, 99, 79, 0.15)' : r.status === 'Pending' ? 'rgba(147, 98, 0, 0.15)' : 'rgba(180, 35, 56, 0.15)',
-                          color: r.status === 'Approved' ? '#17634f' : r.status === 'Pending' ? '#d97706' : '#dc2626',
+                          bgcolor: r.status === 'Approved' ? 'rgba(70, 95, 255, 0.15)' : r.status === 'Pending' ? 'rgba(247, 144, 9, 0.15)' : 'rgba(240, 68, 56, 0.15)',
+                          color: r.status === 'Approved' ? '#465fff' : r.status === 'Pending' ? '#d97706' : '#dc2626',
                           fontWeight: 700,
                           borderRadius: '8px'
                         }}
@@ -198,7 +198,7 @@ export default function ReimbursementPage() {
       </Card>
 
       <Dialog open={openReimModal} onClose={() => setOpenReimModal(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
-        <DialogTitle sx={{ fontWeight: 700, color: '#172b27' }}>Claim Reimbursement</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, color: '#262e89' }}>Claim Reimbursement</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 2 }}>
             <TextField label="Expense Type" fullWidth value={reimForm.expense_type} onChange={e => setReimForm({...reimForm, expense_type: e.target.value})} placeholder="e.g. Travel, Internet" />
@@ -207,8 +207,8 @@ export default function ReimbursementPage() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 2, px: 3 }}>
-          <Button onClick={() => setOpenReimModal(false)} sx={{ color: '#52645e', fontWeight: 600 }}>Cancel</Button>
-          <Button variant="contained" onClick={applyReimbursement} sx={{ bgcolor: '#17634f', textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none' }}>Submit Claim</Button>
+          <Button onClick={() => setOpenReimModal(false)} sx={{ color: '#667085', fontWeight: 600 }}>Cancel</Button>
+          <Button variant="contained" onClick={applyReimbursement} sx={{ bgcolor: '#465fff', textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none' }}>Submit Claim</Button>
         </DialogActions>
       </Dialog>
     </Box>

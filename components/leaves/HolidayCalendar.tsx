@@ -49,7 +49,7 @@ const rbcStyles = `
   .rbc-header {
     padding: 16px 8px;
     font-weight: 700;
-    color: #52645e;
+    color: #667085;
     border-bottom: 1px solid #dce5e0;
     text-transform: uppercase;
     font-size: 0.8rem;
@@ -64,13 +64,13 @@ const rbcStyles = `
   .rbc-off-range .rbc-date-cell { color: #cbd8d0; font-weight: 500; }
   .rbc-today { background: #ffffff; }
   .rbc-today .rbc-date-cell {
-    color: #17634f;
+    color: #465fff;
     font-weight: 800;
   }
   .rbc-event {
-    background: rgba(23, 99, 79, 0.1);
-    border: 1px solid rgba(23, 99, 79, 0.2);
-    color: #124d3e;
+    background: rgba(70, 95, 255, 0.1);
+    border: 1px solid rgba(70, 95, 255, 0.2);
+    color: #3641f5;
     border-radius: 8px;
     font-size: 0.75rem;
     font-weight: 600;
@@ -80,11 +80,11 @@ const rbcStyles = `
     transition: all 0.2s;
   }
   .rbc-event:hover {
-    background: rgba(23, 99, 79, 0.15);
+    background: rgba(70, 95, 255, 0.15);
     transform: translateY(-1px);
   }
   .rbc-event:focus { outline: none; }
-  .rbc-event.rbc-selected { background: rgba(23, 99, 79, 0.25); border-color: rgba(23, 99, 79, 0.4); }
+  .rbc-event.rbc-selected { background: rgba(70, 95, 255, 0.25); border-color: rgba(70, 95, 255, 0.4); }
   .rbc-row-segment { padding: 0; }
   .rbc-time-header.rbc-overflowing { border-right: none; }
   .rbc-time-header-content { border-left: 1px solid #dce5e0; }
@@ -375,7 +375,7 @@ export default function HolidayCalendar({ events }: { events?: HolidayEvent[] })
           </FormControl>
 
           {!canManageHolidays && (
-            <Box sx={{ fontSize: '0.8rem', color: '#82948c', fontWeight: 600, pl: 1 }}>Read-only</Box>
+            <Box sx={{ fontSize: '0.8rem', color: '#98a2b3', fontWeight: 600, pl: 1 }}>Read-only</Box>
           )}
         </Stack>
 
@@ -395,16 +395,16 @@ export default function HolidayCalendar({ events }: { events?: HolidayEvent[] })
                 px: 2,
                 border: 'none',
                 borderRadius: 2,
-                color: '#52645e',
+                color: '#667085',
                 fontWeight: 600,
                 fontSize: '0.8rem',
                 textTransform: 'none',
                 '&.Mui-selected': {
                   bgcolor: '#ffffff',
-                  color: '#172b27',
+                  color: '#262e89',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
                 },
-                '&:hover': { bgcolor: 'transparent', color: '#172b27' },
+                '&:hover': { bgcolor: 'transparent', color: '#262e89' },
                 '&.Mui-selected:hover': { bgcolor: '#ffffff' }
               }
             }}
@@ -433,13 +433,13 @@ export default function HolidayCalendar({ events }: { events?: HolidayEvent[] })
               Today
             </Button>
             <Stack direction="row" alignItems="center" sx={{ bgcolor: '#ffffff', p: 0.5, borderRadius: 2, border: '1px solid #dce5e0' }}>
-              <IconButton size="small" onClick={goToPrevious} sx={{ color: '#52645e' }}>
+              <IconButton size="small" onClick={goToPrevious} sx={{ color: '#667085' }}>
                 <ChevronLeftIcon />
               </IconButton>
-              <Typography sx={{ fontWeight: 700, color: '#172b27', px: 2, minWidth: 140, textAlign: 'center' }}>
+              <Typography sx={{ fontWeight: 700, color: '#262e89', px: 2, minWidth: 140, textAlign: 'center' }}>
                 {view === 'month' ? `${currentMonthNameDisplay} ${currentYearDisplay}` : format(currentDate, 'MMM d, yyyy')}
               </Typography>
-              <IconButton size="small" onClick={goToNext} sx={{ color: '#52645e' }}>
+              <IconButton size="small" onClick={goToNext} sx={{ color: '#667085' }}>
                 <ChevronRightIcon />
               </IconButton>
             </Stack>
@@ -471,7 +471,7 @@ export default function HolidayCalendar({ events }: { events?: HolidayEvent[] })
 
       {/* Dialog for adding holiday */}
       <Dialog open={dialogOpen} onClose={handleDialogCancel} fullWidth maxWidth="xs" PaperProps={{ sx: { borderRadius: 3, p: 1 } }}>
-        <DialogTitle sx={{ fontWeight: 700, color: '#172b27' }}>Add Holiday</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, color: '#262e89' }}>Add Holiday</DialogTitle>
         <DialogContent>
           <Stack spacing={3} sx={{ mt: 1 }}>
             <TextField
@@ -483,13 +483,13 @@ export default function HolidayCalendar({ events }: { events?: HolidayEvent[] })
               sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
             />
             <FormControlLabel
-              control={<Checkbox checked={dialogAllDay} onChange={(e) => setDialogAllDay(e.target.checked)} sx={{ color: '#17634f', '&.Mui-checked': { color: '#17634f' } }} />}
-              label={<Typography sx={{ fontWeight: 600, color: '#52645e' }}>All-day Event</Typography>}
+              control={<Checkbox checked={dialogAllDay} onChange={(e) => setDialogAllDay(e.target.checked)} sx={{ color: '#465fff', '&.Mui-checked': { color: '#465fff' } }} />}
+              label={<Typography sx={{ fontWeight: 600, color: '#667085' }}>All-day Event</Typography>}
             />
             {selectedSlot ? (
               <Box sx={{ bgcolor: '#f5f7f5', p: 2, borderRadius: 2, border: '1px solid #dce5e0' }}>
-                <Typography sx={{ color: '#52645e', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Selected Date Range</Typography>
-                <Typography sx={{ color: '#172b27', fontWeight: 700 }}>
+                <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>Selected Date Range</Typography>
+                <Typography sx={{ color: '#262e89', fontWeight: 700 }}>
                   {format(new Date(selectedSlot.start), 'MMM d, yyyy')}
                   {new Date(selectedSlot.start).getTime() !== new Date(selectedSlot.end).getTime() && ` - ${format(new Date(selectedSlot.end), 'MMM d, yyyy')}`}
                 </Typography>
@@ -498,19 +498,19 @@ export default function HolidayCalendar({ events }: { events?: HolidayEvent[] })
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 3, pt: 0 }}>
-          <Button onClick={handleDialogCancel} sx={{ color: '#52645e', fontWeight: 600, textTransform: 'none' }}>Cancel</Button>
+          <Button onClick={handleDialogCancel} sx={{ color: '#667085', fontWeight: 600, textTransform: 'none' }}>Cancel</Button>
           <Button
             variant="contained"
             onClick={() => void handleDialogSave()}
             disabled={!dialogTitle.trim() || saving}
             sx={{
-              bgcolor: '#17634f',
+              bgcolor: '#465fff',
               color: '#ffffff',
               fontWeight: 600,
               borderRadius: 2,
               textTransform: 'none',
-              boxShadow: '0 4px 12px rgba(23, 99, 79, 0.3)',
-              '&:hover': { bgcolor: '#124d3e' }
+              boxShadow: '0 4px 12px rgba(70, 95, 255, 0.3)',
+              '&:hover': { bgcolor: '#3641f5' }
             }}
           >
             {saving ? 'Saving...' : 'Save Holiday'}

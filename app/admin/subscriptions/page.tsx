@@ -182,7 +182,7 @@ export default function SubscriptionsAdminPage() {
         currency: order.currency,
         name: 'KriyoHR',
         description: 'KriyoTech Labs · Subscription purchase',
-        theme: { color: '#17634f' },
+        theme: { color: '#465fff' },
         order_id: order.id,
         handler: function (response: RazorpayPaymentResponse) {
           // Payment completed — frontend might poll or rely on webhook

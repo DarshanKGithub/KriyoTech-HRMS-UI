@@ -69,7 +69,7 @@ export default function WorkflowFormsPage() {
           Dynamic Workflows & Forms
         </Typography>
         <Stack direction="row" spacing={2}>
-          <Button variant="contained" startIcon={<AddIcon />} sx={{ bgcolor: '#17634f', textTransform: 'none' }}>
+          <Button variant="contained" startIcon={<AddIcon />} sx={{ bgcolor: '#465fff', textTransform: 'none' }}>
             New Template
           </Button>
         </Stack>

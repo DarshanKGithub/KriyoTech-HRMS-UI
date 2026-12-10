@@ -84,7 +84,7 @@ const leaveRequestSchema = z.object({
 
 const commonCardStyles = {
   borderRadius: '20px',
-  boxShadow: '0 4px 24px -12px rgba(32, 56, 47, 0.12)',
+  boxShadow: '0 4px 24px -12px rgba(16, 24, 40, 0.12)',
   bgcolor: '#ffffff',
   height: '100%',
 
@@ -560,13 +560,13 @@ export default function LeavesPage() {
   const getStatusColor = (status: string) => {
     switch (normalizeStatus(status)) {
       case 'approved':
-        return '#17634f';
+        return '#465fff';
       case 'rejected':
-        return '#b42338';
+        return '#f04438';
       case 'pending':
       case 'pending_manager':
       case 'pending_hr':
-        return '#936200';
+        return '#f79009';
       default:
         return '#6b7280';
     }
@@ -698,9 +698,9 @@ export default function LeavesPage() {
                   {[
                     { label: 'Total Requests', value: leaveAnalytics.totalRequests, color: 'text.primary' },
                     { label: 'Pending', value: leaveAnalytics.pending, color: '#d97706' },
-                    { label: 'Approved', value: leaveAnalytics.approved, color: '#17634f' },
+                    { label: 'Approved', value: leaveAnalytics.approved, color: '#465fff' },
                     { label: 'Rejected', value: leaveAnalytics.rejected, color: '#dc2626' },
-                    { label: 'Requested Days', value: leaveAnalytics.totalDaysRequested, color: '#124d3e' },
+                    { label: 'Requested Days', value: leaveAnalytics.totalDaysRequested, color: '#3641f5' },
                   ].map((metric) => (
                     <Grid key={metric.label} item xs={6} sm={4} md={3} lg={2}>
                       <Card sx={{ ...commonCardStyles, border: '1px solid #eef2f7' }}>
@@ -721,7 +721,7 @@ export default function LeavesPage() {
                   onChange={handleTabChange}
                   sx={{
                     '& .MuiTabs-indicator': {
-                      bgcolor: '#17634f',
+                      bgcolor: '#465fff',
                       height: 3,
                       borderRadius: 3
                     },
@@ -729,10 +729,10 @@ export default function LeavesPage() {
                       textTransform: 'none',
                       fontWeight: 700,
                       fontSize: '0.95rem',
-                      color: '#52645e',
+                      color: '#667085',
                       py: 1.5,
                       '&.Mui-selected': {
-                        color: '#17634f',
+                        color: '#465fff',
                       },
                     },
                   }}
@@ -779,7 +779,7 @@ export default function LeavesPage() {
                                     borderColor: '#cbd8d0',
                                   },
                                   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#47876e',
+                                    borderColor: '#7592ff',
                                   },
                                 }}
                               >
@@ -828,7 +828,7 @@ export default function LeavesPage() {
 
                       {/* Applying To */}
                       <Box sx={{ p: 2.5, bgcolor: '#f8faf9', borderRadius: 1.5, border: '1px solid #dce5e0', display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Avatar sx={{ bgcolor: '#47876e', width: 40, height: 40, fontSize: '0.9rem' }}>
+                        <Avatar sx={{ bgcolor: '#7592ff', width: 40, height: 40, fontSize: '0.9rem' }}>
                           {auth.user?.full_name?.charAt(0).toUpperCase()}
                         </Avatar>
                         <Box sx={{ flex: 1 }}>
@@ -856,7 +856,7 @@ export default function LeavesPage() {
                                   onDelete={() => setCcEmails(ccEmails.filter((_, i) => i !== idx))}
                                   sx={{
                                     bgcolor: 'rgba(71, 135, 110, 0.1)',
-                                    color: '#47876e',
+                                    color: '#7592ff',
                                     fontWeight: 500,
                                     fontSize: '0.85rem',
                                     mb: 1,
@@ -878,7 +878,7 @@ export default function LeavesPage() {
                                   borderRadius: 1.5,
                                   '& fieldset': { borderColor: '#dce5e0' },
                                   '&:hover fieldset': { borderColor: '#cbd8d0' },
-                                  '&.Mui-focused fieldset': { borderColor: '#47876e' },
+                                  '&.Mui-focused fieldset': { borderColor: '#7592ff' },
                                 },
                               }}
                             />
@@ -896,7 +896,7 @@ export default function LeavesPage() {
                               }}
                               sx={{
                                 bgcolor: 'rgba(71, 135, 110, 0.1)',
-                                color: '#47876e',
+                                color: '#7592ff',
                                 '&:hover': { bgcolor: 'rgba(71, 135, 110, 0.2)' },
                               }}
                             >
@@ -955,7 +955,7 @@ export default function LeavesPage() {
                                   borderRadius: 1.5,
                                   '& fieldset': { borderColor: '#dce5e0' },
                                   '&:hover fieldset': { borderColor: '#cbd8d0' },
-                                  '&.Mui-focused fieldset': { borderColor: '#47876e' },
+                                  '&.Mui-focused fieldset': { borderColor: '#7592ff' },
                                 },
                               }}
                             />
@@ -986,7 +986,7 @@ export default function LeavesPage() {
                                   borderRadius: 1.5,
                                   '& fieldset': { borderColor: '#dce5e0' },
                                   '&:hover fieldset': { borderColor: '#cbd8d0' },
-                                  '&.Mui-focused fieldset': { borderColor: '#47876e' },
+                                  '&.Mui-focused fieldset': { borderColor: '#7592ff' },
                                 },
                               }}
                             />
@@ -1011,7 +1011,7 @@ export default function LeavesPage() {
                             borderRadius: 1.5,
                             py: 1,
                             '&:hover': {
-                              borderColor: '#47876e',
+                              borderColor: '#7592ff',
                               bgcolor: 'rgba(71, 135, 110, 0.04)',
                             },
                           }}
@@ -1079,7 +1079,7 @@ export default function LeavesPage() {
                           variant="contained"
                           disabled={submitting || !formLeaveTypeId || !formStartDate || !formEndDate || !canRequestLeave}
                           sx={{
-                            bgcolor: '#47876e',
+                            bgcolor: '#7592ff',
                             color: '#fff',
                             fontWeight: 600,
                             px: 3,
@@ -1240,7 +1240,7 @@ export default function LeavesPage() {
                                         variant="contained"
                                         onClick={() => approve(r.id, true)}
                                         sx={{
-                                          bgcolor: '#17634f',
+                                          bgcolor: '#465fff',
                                           color: '#fff',
                                           fontWeight: 600,
                                           textTransform: 'none',
@@ -1248,7 +1248,7 @@ export default function LeavesPage() {
                                           py: 0.5,
                                           px: 1.5,
                                           borderRadius: 1.5,
-                                          '&:hover': { bgcolor: '#17634f' },
+                                          '&:hover': { bgcolor: '#465fff' },
                                         }}
                                       >
                                         Approve
@@ -1258,15 +1258,15 @@ export default function LeavesPage() {
                                         variant="outlined"
                                         onClick={() => approve(r.id, false)}
                                         sx={{
-                                          color: '#b42338',
-                                          borderColor: '#b42338',
+                                          color: '#f04438',
+                                          borderColor: '#f04438',
                                           fontWeight: 600,
                                           textTransform: 'none',
                                           fontSize: '0.8rem',
                                           py: 0.5,
                                           px: 1.5,
                                           borderRadius: 1.5,
-                                          '&:hover': { bgcolor: '#fef2f2', borderColor: '#b42338' },
+                                          '&:hover': { bgcolor: '#fef2f2', borderColor: '#f04438' },
                                         }}
                                       >
                                         Reject
