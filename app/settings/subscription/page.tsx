@@ -1,26 +1,14 @@
 'use client';
 
-import { apiFetch as fetch } from '@/lib/apiBase';
-
-import { useEffect, useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Container,
-  Typography,
-  Alert,
-  Divider,
-  Grid,
-  Chip
-} from '@mui/material';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthContext';
-import { usePermissions } from '@/components/auth/usePermissions';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
+import { TailAdminBadge } from '@/components/tailadmin/Badge';
+import { TailAdminCard } from '@/components/tailadmin/Card';
+import { TailAdminButton } from '@/components/tailadmin/Button';
+import { ErrorState, LoadingState } from '@/components/common/States';
+import { apiFetch, getApiBaseUrl } from '@/lib/apiBase';
 
 interface SubscriptionData {
   tenant_name: string;
@@ -32,165 +20,44 @@ interface SubscriptionData {
     starts_at: string;
     ends_at: string | null;
     price_paid_cents: number;
-    plan: {
-      id: string;
-      name: string;
-      billing_cycle: string;
-      max_employees: number;
-    };
+    plan: { id: string; name: string; billing_cycle: string; max_employees: number };
   } | null;
 }
+const API_BASE = getApiBaseUrl();
 
 export default function SubscriptionPage() {
   const router = useRouter();
-  const authContext = useAuth();
-  const { hasPermission } = usePermissions();
+  const auth = useAuth();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<SubscriptionData | null>(null);
   const [error, setError] = useState('');
-
-  // Check if user is CEO or Admin
-  const isCEO = authContext?.user?.role === 'CEO' || authContext?.user?.role === 'Super Admin' || authContext?.user?.role === 'Admin';
-
-  useEffect(() => {
-    const fetchSubscription = async () => {
-      if (authContext?.status === 'loading') return;
-
-      if (!authContext?.isAuthenticated) {
-        router.push('/login');
-        return;
-      }
-
-      if (!isCEO) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/tenants/me/subscription`, {
-          headers: {
-            Authorization: `Bearer ${authContext.token}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch subscription data');
-        }
-
-        const json = await response.json();
-        setData(json);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSubscription();
-  }, [authContext?.isAuthenticated, authContext?.status, isCEO, router, authContext?.token]);
-
-  if (authContext?.status === 'loading' || loading) {
-    return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
-        <CircularProgress />
-      </Box>
-    );
-  }
-
-  if (!isCEO) {
-    return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Breadcrumbs />
-        <Alert severity="warning">You do not have permission to view subscription details.</Alert>
-      </Container>
-    );
-  }
-
-  return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Breadcrumbs />
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" component="h1" fontWeight="bold">
-          Workspace Subscription
-        </Typography>
-        <Typography variant="body1" color="text.secondary">
-          Manage your current plan, billing, and workspace details.
-        </Typography>
-      </Box>
-
-      {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-
-      {data && (
-        <Grid container spacing={3}>
-          <Grid item xs={12} md={6}>
-            <Card>
-              <CardHeader title="Workspace Details" />
-              <Divider />
-              <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <Box>
-                  <Typography variant="subtitle2" color="text.secondary">Company Name</Typography>
-                  <Typography variant="body1" fontWeight={500}>{data.tenant_name}</Typography>
-                </Box>
-                <Box>
-                  <Typography variant="subtitle2" color="text.secondary">Domain</Typography>
-                  <Typography variant="body1" fontWeight={500}>{data.domain}</Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} md={6}>
-            <Card>
-              <CardHeader 
-                title="Current Plan" 
-                action={
-                  data.has_active_subscription ? (
-                    <Chip label="Active" color="success" size="small" />
-                  ) : (
-                    <Chip label="Inactive" color="error" size="small" />
-                  )
-                }
-              />
-              <Divider />
-              <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {data.has_active_subscription && data.subscription ? (
-                  <>
-                    <Box>
-                      <Typography variant="subtitle2" color="text.secondary">Plan Name</Typography>
-                      <Typography variant="body1" fontWeight={500}>{data.subscription.plan.name}</Typography>
-                    </Box>
-                    <Box>
-                      <Typography variant="subtitle2" color="text.secondary">Billing Cycle</Typography>
-                      <Typography variant="body1" fontWeight={500} sx={{ textTransform: 'capitalize' }}>
-                        {data.subscription.plan.billing_cycle}
-                      </Typography>
-                    </Box>
-                    <Box>
-                      <Typography variant="subtitle2" color="text.secondary">Price</Typography>
-                      <Typography variant="body1" fontWeight={500}>
-                        ₹{(data.subscription.price_paid_cents / 100).toFixed(2)}
-                      </Typography>
-                    </Box>
-                    <Box>
-                      <Typography variant="subtitle2" color="text.secondary">Max Employees</Typography>
-                      <Typography variant="body1" fontWeight={500}>{data.subscription.plan.max_employees}</Typography>
-                    </Box>
-                    <Box>
-                      <Typography variant="subtitle2" color="text.secondary">Starts At</Typography>
-                      <Typography variant="body1" fontWeight={500}>{new Date(data.subscription.starts_at).toLocaleDateString()}</Typography>
-                    </Box>
-                  </>
-                ) : (
-                  <Box py={2}>
-                    <Typography color="text.secondary" mb={2}>No active subscription found.</Typography>
-                    <Button variant="contained" color="primary">View Plans</Button>
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
-      )}
-    </Container>
-  );
+  const isCEO = auth.user?.role === 'CEO' || auth.user?.role === 'Super Admin' || auth.user?.role === 'Admin';
+  const fetchSubscription = useCallback(async () => {
+    if (auth.status === 'loading') return;
+    if (!auth.isAuthenticated) { router.push('/login'); return; }
+    if (!isCEO) { setLoading(false); return; }
+    setLoading(true); setError('');
+    try {
+      const response = await apiFetch(`${API_BASE}/tenants/me/subscription`, { headers: { Authorization: `Bearer ${auth.token}` } });
+      if (!response.ok) throw new Error(`Failed to fetch subscription data (${response.status}).`);
+      setData(await response.json());
+    } catch (err) { setError(err instanceof Error ? err.message : 'An error occurred'); }
+    finally { setLoading(false); }
+  }, [auth.isAuthenticated, auth.status, auth.token, isCEO, router]);
+  useEffect(() => { void fetchSubscription(); }, [fetchSubscription]);
+  if (auth.status === 'loading' || loading) return <LoadingState label="Loading workspace subscription" />;
+  if (!isCEO) return <div className="p-4 md:p-6"><Breadcrumbs /><div role="alert" className="rounded-lg border border-warning-200 bg-warning-50 p-4 text-sm text-warning-800">You do not have permission to view subscription details.</div></div>;
+  return <div className="mx-auto max-w-screen-2xl p-4 md:p-6">
+    <Breadcrumbs />
+    <header className="mb-6"><h1 className="text-2xl font-semibold tracking-tight text-secondary">Workspace Subscription</h1><p className="mt-1 text-sm text-muted">Manage your current plan, billing, and workspace details.</p></header>
+    {error && <div className="mb-5"><ErrorState error={error} onRetry={() => void fetchSubscription()} /></div>}
+    {data && <div className="grid gap-5 md:grid-cols-2">
+      <TailAdminCard className="overflow-hidden"><header className="border-b border-line px-5 py-4"><h2 className="font-semibold text-secondary">Workspace Details</h2></header><dl className="space-y-4 p-5"><div><dt className="text-xs font-medium uppercase tracking-wide text-muted">Company Name</dt><dd className="mt-1 text-sm font-medium text-secondary">{data.tenant_name}</dd></div><div><dt className="text-xs font-medium uppercase tracking-wide text-muted">Domain</dt><dd className="mt-1 text-sm font-medium text-secondary">{data.domain}</dd></div></dl></TailAdminCard>
+      <TailAdminCard className="overflow-hidden"><header className="flex items-center justify-between border-b border-line px-5 py-4"><h2 className="font-semibold text-secondary">Current Plan</h2><TailAdminBadge color={data.has_active_subscription ? 'success' : 'error'}>{data.has_active_subscription ? 'Active' : 'Inactive'}</TailAdminBadge></header>
+        {data.has_active_subscription && data.subscription ? <dl className="grid gap-x-4 gap-y-5 p-5 sm:grid-cols-2">{[
+          ['Plan Name', data.subscription.plan.name], ['Billing Cycle', data.subscription.plan.billing_cycle], ['Price', `₹${(data.subscription.price_paid_cents / 100).toFixed(2)}`], ['Max Employees', String(data.subscription.plan.max_employees)], ['Starts At', new Date(data.subscription.starts_at).toLocaleDateString()],
+        ].map(([label, value]) => <div key={label}><dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt><dd className="mt-1 text-sm font-medium capitalize text-secondary">{value}</dd></div>)}</dl> : <div className="p-5"><p className="text-sm text-muted">No active subscription found.</p><TailAdminButton className="mt-4" variant="outline">View Plans</TailAdminButton></div>}
+      </TailAdminCard>
+    </div>}
+  </div>;
 }
