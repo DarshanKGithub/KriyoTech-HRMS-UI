@@ -30,6 +30,7 @@ import {
   TailAdminIcon,
   TailAdminAlert,
   TailAdminAvatar,
+  type TailAdminIconName,
 } from '@/components/tailadmin';
 
 const API_BASE = getApiBaseUrl();
@@ -145,7 +146,7 @@ export default function RecruitmentPage() {
     { label: 'Candidates', value: candidates.length, icon: 'users', color: 'success' },
     { label: 'Applications', value: applications.length, icon: 'file-text', color: 'info' },
     { label: 'Interviews', value: interviews.length, icon: 'calendar', color: 'warning' },
-  ];
+  ] as const;
 
   const jobMap = useMemo(() => new Map(jobs.map((job) => [job.id, job])), [jobs]);
   const candidateMap = useMemo(() => new Map(candidates.map((candidate) => [candidate.id, candidate])), [candidates]);
@@ -334,9 +335,11 @@ export default function RecruitmentPage() {
     { label: 'Candidates', key: 'candidates', icon: 'users' },
     { label: 'Applications', key: 'applications', icon: 'file-text' },
     { label: 'Interviews', key: 'interviews', icon: 'calendar' },
-  ].filter(t => t.key === 'jobs' || isAdminOrHR);
+  ] as const satisfies readonly { label: string; key: string; icon: TailAdminIconName }[];
 
-  const recruitmentTabs = tabs.map(t => ({ label: t.label, icon: <TailAdminIcon name={t.icon as any} className="size-4" /> }));
+  const filteredTabs = tabs.filter(t => t.key === 'jobs' || isAdminOrHR);
+
+  const recruitmentTabs = filteredTabs.map(t => ({ label: t.label, icon: <TailAdminIcon name={t.icon} className="size-4" /> }));
 
   if (token && (loading || error)) {
     return (
@@ -398,7 +401,7 @@ export default function RecruitmentPage() {
                   <p className="mt-2 text-2xl font-semibold leading-none tracking-tight text-secondary tabular-nums">{loading || error ? '—' : item.value}</p>
                 </div>
                 <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-${item.color}/10 text-${item.color}`}>
-                  <TailAdminIcon name={item.icon as any} className="size-5" />
+                  <TailAdminIcon name={item.icon} className="size-5" />
                 </span>
               </div>
             </TailAdminCard>

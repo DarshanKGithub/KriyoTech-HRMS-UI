@@ -7,6 +7,15 @@ import clsx from 'clsx';
  * TailAdmin sidebar menu item adapted for KriyoHR's permission-filtered navigation.
  * Layout pattern based on TailAdmin's AppSidebar menu-item-active/inactive styles.
  */
+export interface TailAdminSidebarItemProps {
+  href: Route;
+  label: string;
+  icon: ReactNode;
+  selected: boolean;
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}
+
 export function TailAdminSidebarItem({
   href,
   label,
@@ -14,14 +23,7 @@ export function TailAdminSidebarItem({
   selected,
   collapsed = false,
   onNavigate,
-}: {
-  href: Route;
-  label: string;
-  icon: ReactNode;
-  selected: boolean;
-  collapsed?: boolean;
-  onNavigate?: () => void;
-}) {
+}: TailAdminSidebarItemProps) {
   return (
     <Link
       href={href}
@@ -43,4 +45,3 @@ export function TailAdminSidebarItem({
     </Link>
   );
 }
-

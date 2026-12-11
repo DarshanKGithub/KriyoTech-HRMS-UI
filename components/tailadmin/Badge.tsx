@@ -8,19 +8,21 @@ import clsx from 'clsx';
  */
 export type TailAdminBadgeColor = 'primary' | 'success' | 'error' | 'warning' | 'info' | 'light' | 'dark';
 
+export interface TailAdminBadgeProps {
+  children: ReactNode;
+  color?: TailAdminBadgeColor;
+  variant?: 'light' | 'solid';
+  size?: 'sm' | 'md';
+  className?: string;
+}
+
 export function TailAdminBadge({
   children,
   color = 'primary',
   variant = 'light',
   size = 'sm',
   className,
-}: {
-  children: ReactNode;
-  color?: TailAdminBadgeColor;
-  variant?: 'light' | 'solid';
-  size?: 'sm' | 'md';
-  className?: string;
-}) {
+}: TailAdminBadgeProps) {
   const lightColors: Record<TailAdminBadgeColor, string> = {
     primary: 'bg-brand-50 text-brand-700',
     success: 'bg-success/10 text-success',
@@ -51,4 +53,3 @@ export function TailAdminBadge({
     </span>
   );
 }
-

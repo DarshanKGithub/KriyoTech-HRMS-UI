@@ -226,11 +226,14 @@ export default function PayrollPage() {
 
         {/* Payroll Highlights */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
-          {[
-            { label: 'Payroll cycle', value: 'Monthly', icon: 'calendar' },
-            { label: 'Payslips', value: payslips.length.toString(), icon: 'receipt' },
-            { label: 'Status', value: loading ? 'Syncing' : 'Ready', icon: 'info' },
-          ].map((item) => (
+          {(() => {
+            const highlights = [
+              { label: 'Payroll cycle', value: 'Monthly', icon: 'calendar' },
+              { label: 'Payslips', value: payslips.length.toString(), icon: 'receipt' },
+              { label: 'Status', value: loading ? 'Syncing' : 'Ready', icon: 'info' },
+            ] as const;
+            return highlights;
+          })().map((item) => (
             <TailAdminCard key={item.label} className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -238,7 +241,7 @@ export default function PayrollPage() {
                   <p className="mt-2 text-2xl font-semibold leading-none tracking-tight text-secondary tabular-nums">{item.value}</p>
                 </div>
                 <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                  <TailAdminIcon name={item.icon as any} className="size-5" />
+                  <TailAdminIcon name={item.icon} className="size-5" />
                 </span>
               </div>
             </TailAdminCard>

@@ -1,27 +1,33 @@
 'use client';
+
 import { PageHeader } from '@/components/common/PageHeader';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/States';
+import { StatusChip } from '@/components/common/StatusChip';
 
 import { apiFetch as fetch } from '@/lib/apiBase';
+import { getErrorMessage } from '@/lib/api';
 
 import { useEffect, useMemo, useState } from 'react';
-import Avatar from '@mui/material/Avatar';
-
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
-import DeleteIcon from '@mui/icons-material/Delete';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import { Box, Button, Card, CardContent, CircularProgress, Container, Grid, TextField, Alert, Chip } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-
-
 import { getApiBaseUrl } from '@/lib/apiBase';
+import {
+  TailAdminCard,
+  TailAdminButton,
+  TailAdminBadge,
+  TailAdminInput,
+  TailAdminModal,
+  TailAdminAlert,
+  TailAdminAvatar,
+  TailAdminIcon,
+} from '@/components/tailadmin';
+
+const API_BASE = getApiBaseUrl();
+const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_AVATAR_DIMENSION = 512;
+const ALLOWED_AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 interface ProfileData {
   id: string;
@@ -30,11 +36,6 @@ interface ProfileData {
   role: string;
   avatar_url?: string | null;
 }
-
-const API_BASE = getApiBaseUrl();
-const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024;
-const MAX_AVATAR_DIMENSION = 512;
-const ALLOWED_AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 async function resizeAvatarFile(file: File, maxDimension = MAX_AVATAR_DIMENSION): Promise<File> {
   const imageBitmap = await createImageBitmap(file);
@@ -113,28 +114,6 @@ export default function SettingsPage() {
 
   const initials = useMemo(() => toInitials(profile?.full_name ?? ''), [profile?.full_name]);
 
-  const SERVICES = [
-    { key: 'manage-accounts', label: 'Manage Accounts', icon: 'people' },
-    { key: 'onboarding', label: 'Onboarding', icon: 'engage' },
-    { key: 'employee-info', label: 'Employee Information', icon: 'employees' },
-    { key: 'leave-tracker', label: 'Leave Tracker', icon: 'leave' },
-    { key: 'attendance', label: 'Attendance', icon: 'attendance' },
-    { key: 'shifts', label: 'Shifts', icon: 'calendar' },
-    { key: 'time-tracker', label: 'Time Tracker', icon: 'time' },
-    { key: 'performance', label: 'Performance', icon: 'performance' },
-    { key: 'files', label: 'Files', icon: 'docs' },
-    { key: 'engagement', label: 'Employee Engagement', icon: 'engagement' },
-    { key: 'hr-letters', label: 'HR Letters', icon: 'docs' },
-    { key: 'travel', label: 'Travel', icon: 'worklife' },
-    { key: 'tasks', label: 'Tasks', icon: 'todo' },
-    { key: 'compensation', label: 'Compensation', icon: 'payroll' },
-    { key: 'general', label: 'General', icon: 'settings' },
-    { key: 'offboarding', label: 'Offboarding', icon: 'workflow' },
-    { key: 'marketplace', label: 'Marketplace', icon: 'dashboard' },
-    { key: 'developer-space', label: 'Developer Space', icon: 'helpdesk' },
-    { key: 'zia', label: 'Zia', icon: 'worklife' }
-  ];
-
   useEffect(() => {
     return () => {
       if (avatarPreviewUrl) {
@@ -170,7 +149,7 @@ export default function SettingsPage() {
         try {
           authContext.updateUser({ full_name: data.full_name, avatar_url: data.avatar_url });
         } catch {}
-      } catch  {
+      } catch {
         setError('Failed to load profile');
       } finally {
         setLoading(false);
@@ -367,197 +346,227 @@ export default function SettingsPage() {
 
   if (authContext?.status === 'loading' || loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
-        <CircularProgress />
-      </Box>
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <LoadingState label="Loading settings…" />
+      </div>
     );
   }
 
   if (!profile) {
     return (
-      <Container maxWidth="sm">
-        <Alert severity="error" sx={{ mt: 4 }}>Failed to load profile. Please try again.</Alert>
-      </Container>
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <TailAdminAlert variant="error">Failed to load profile. Please try again.</TailAdminAlert>
+      </div>
     );
   }
 
+  const avatarUrl = resolveAvatarUrl(profile.avatar_url);
+
   return (
-    <Container maxWidth="lg" disableGutters>
-      <Breadcrumbs sx={{ mb: 3 }} />
-      <PageHeader title="Make it yours" eyebrow="Account settings" description="Your profile, account details and personal preferences." />
+    <div className="min-h-screen bg-canvas">
+      <Breadcrumbs />
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageHeader 
+          title="Make it yours" 
+          eyebrow="Account settings" 
+          description="Your profile, account details and personal preferences." 
+        />
 
-      {/* Profile Section */}
-      <Card sx={{ borderRadius: 3, boxShadow: '0 24px 80px rgba(23, 43, 39, 0.08)', mb: 4 }}>
-        <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-          <Box sx={{ fontSize: '1.25rem', fontWeight: 700, mb: 3, color: '#262e89' }}>Profile Information</Box>
-          {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-          {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
+        {/* Profile Section */}
+        <TailAdminCard className="mb-6">
+          <div className="px-5 py-4 border-b border-line">
+            <h2 className="text-lg font-semibold text-secondary">Profile Information</h2>
+          </div>
+          <div className="p-5">
+            {error && <TailAdminAlert variant="error" onClose={() => setError('')}>{error}</TailAdminAlert>}
+            {success && <TailAdminAlert variant="success" onClose={() => setSuccess('')}>{success}</TailAdminAlert>}
 
-          <Grid container spacing={4}>
-            <Grid item xs={12} md={4}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 2 }}>
-                <Avatar src={resolveAvatarUrl(profile.avatar_url)} sx={{ width: 120, height: 120, bgcolor: '#7592ff', fontSize: 32 }}>
-                  {initials}
-                </Avatar>
-                <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>{profile.full_name}</Typography>
-                  <Typography variant="body2" sx={{ color: '#667085' }}>{profile.role}</Typography>
-                </Box>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <label htmlFor="avatar-upload">
-                    <input
-                      accept="image/*"
-                      id="avatar-upload"
-                      type="file"
-                      style={{ display: 'none' }}
-                      onChange={handlePickAvatarFile}
-                    />
-                    <Button variant="outlined" component="span" startIcon={<PhotoCameraIcon />}>
-                      Upload
-                    </Button>
-                  </label>
-                  <Button
-                    variant="outlined"
-                    color="error"
-                    onClick={handleRemoveAvatar}
-                    disabled={avatarUploading || !profile.avatar_url}
-                    startIcon={<DeleteIcon />}
-                  >
-                    Remove
-                  </Button>
-                </Box>
-                {avatarUploading && <CircularProgress size={24} />}
-              </Box>
-            </Grid>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
+              <div className="md:col-span-4 lg:col-span-3">
+                <div className="flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:justify-start md:text-left">
+                  <TailAdminAvatar 
+                    src={avatarUrl} 
+                    alt={profile.full_name} 
+                    initials={toInitials(profile.full_name)} 
+                    size="2xl" 
+                  />
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xl font-semibold text-secondary">{profile.full_name}</h3>
+                    <p className="mt-1 text-sm text-muted">{profile.role}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <label htmlFor="avatar-upload" className="cursor-pointer">
+                      <input
+                        accept="image/*"
+                        id="avatar-upload"
+                        type="file"
+                        className="sr-only"
+                        onChange={handlePickAvatarFile}
+                      />
+                      <TailAdminButton 
+                        variant="outline" 
+                        startIcon={<TailAdminIcon name="upload" className="size-4" />}
+                      >
+                        Upload
+                      </TailAdminButton>
+                    </label>
+                    <TailAdminButton
+                      variant="outline"
+                      color="error"
+                      onClick={handleRemoveAvatar}
+                      disabled={avatarUploading || !profile.avatar_url}
+                      startIcon={<TailAdminIcon name="x" className="size-4" />}
+                    >
+                      Remove
+                    </TailAdminButton>
+                  </div>
+                  {avatarUploading && <div className="flex justify-center"><LoadingState label="Uploading…" /></div>}
+                </div>
+              </div>
 
-            <Grid item xs={12} md={8}>
-              <Box sx={{ display: 'grid', gap: 3 }}>
-                <Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                    <Typography sx={{ fontSize: '0.875rem', color: '#666' }}>Full Name</Typography>
-                    {!isEditing && (
-                      <Button size="small" variant="text" onClick={() => setIsEditing(true)}>Edit</Button>
+              <div className="md:col-span-4 lg:col-span-9">
+                <div className="space-y-6">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-sm text-muted">Full Name</label>
+                      {!isEditing && canEditProfile && (
+                        <TailAdminButton variant="ghost" size="sm" onClick={() => setIsEditing(true)}>Edit</TailAdminButton>
+                      )}
+                    </div>
+                    {isEditing ? (
+                      <TailAdminInput
+                        label="Full Name"
+                        required
+                        value={fullName}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFullName(e.target.value)}
+                        placeholder="Full Name"
+                      />
+                    ) : (
+                      <p className="font-medium text-secondary">{profile.full_name}</p>
                     )}
-                  </Box>
-                  {isEditing ? (
-                    <TextField
-                      fullWidth
-                      size="small"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Full Name"
-                    />
-                  ) : (
-                    <Typography sx={{ fontWeight: 500 }}>{profile.full_name}</Typography>
+                  </div>
+
+                  <div>
+                    <label className="text-sm text-muted mb-1 block">Email</label>
+                    <p className="font-medium text-secondary">{profile.email}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-sm text-muted mb-1 block">Role</label>
+                    <TailAdminBadge color="primary" variant="light">{profile.role}</TailAdminBadge>
+                  </div>
+
+                  <div>
+                    <label className="text-sm text-muted mb-1 block">User ID</label>
+                    <p className="font-mono text-sm text-muted">{profile.id}</p>
+                  </div>
+
+                  {isEditing && (
+                    <div className="flex flex-wrap gap-3 pt-4 border-t border-line">
+                      <TailAdminButton onClick={handleUpdateProfile} disabled={updating}>
+                        {updating ? 'Saving…' : 'Save'}
+                      </TailAdminButton>
+                      <TailAdminButton variant="outline" onClick={() => { setFullName(profile.full_name); setIsEditing(false); setError(''); }} disabled={updating}>
+                        Cancel
+                      </TailAdminButton>
+                    </div>
                   )}
-                </Box>
+                </div>
+              </div>
+            </div>
+          </div>
+        </TailAdminCard>
 
-                <Box>
-                  <Typography sx={{ fontSize: '0.875rem', color: '#666', mb: 1 }}>Email</Typography>
-                  <Typography sx={{ fontWeight: 500 }}>{profile.email}</Typography>
-                </Box>
+        {/* Change Password Section */}
+        <TailAdminCard className="mb-6">
+          <div className="px-5 py-4 border-b border-line">
+            <h2 className="text-lg font-semibold text-secondary">Change Password</h2>
+          </div>
+          <div className="p-5">
+            {passwordError && <TailAdminAlert variant="error" onClose={() => setPasswordError('')}>{passwordError}</TailAdminAlert>}
+            {passwordSuccess && <TailAdminAlert variant="success" onClose={() => setPasswordSuccess('')}>{passwordSuccess}</TailAdminAlert>}
+            {!canEditProfile && <TailAdminAlert variant="warning">You do not have permission to update profile credentials.</TailAdminAlert>}
 
-                <Box>
-                  <Typography sx={{ fontSize: '0.875rem', color: '#666', mb: 1 }}>Role</Typography>
-                  <Chip label={profile.role} color="primary" variant="outlined" />
-                </Box>
-
-                <Box>
-                  <Typography sx={{ fontSize: '0.875rem', color: '#666', mb: 1 }}>ID</Typography>
-                  <Typography sx={{ fontFamily: 'monospace', fontSize: '0.875rem', color: '#666' }}>{profile.id}</Typography>
-                </Box>
-
-                {isEditing && (
-                  <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                    <Button variant="contained" onClick={handleUpdateProfile} disabled={updating} sx={{ minWidth: 120 }}>
-                      {updating ? 'Saving...' : 'Save'}
-                    </Button>
-                    <Button variant="outlined" onClick={() => { setFullName(profile.full_name); setIsEditing(false); setError(''); }} disabled={updating}>
-                      Cancel
-                    </Button>
-                  </Box>
-                )}
-              </Box>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
-      {/* Change Password Section */}
-      <Card sx={{ borderRadius: 3, boxShadow: '0 24px 80px rgba(23, 43, 39, 0.08)', mb: 4 }}>
-        <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-          <Box sx={{ fontSize: '1.25rem', fontWeight: 700, mb: 3, color: '#262e89' }}>Change Password</Box>
-
-          {passwordError && <Alert severity="error" sx={{ mb: 2 }}>{passwordError}</Alert>}
-          {passwordSuccess && <Alert severity="success" sx={{ mb: 2 }}>{passwordSuccess}</Alert>}
-          {!canEditProfile && <Alert severity="warning" sx={{ mb: 2 }}>You do not have permission to update profile credentials.</Alert>}
-
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <TextField
-                  fullWidth
-                  type="password"
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 max-w-xl">
+              <div className="space-y-4">
+                <TailAdminInput
                   label="Current Password"
+                  type="password"
                   placeholder="Enter your current password"
                   value={oldPassword}
-                  onChange={(e) => setOldPassword(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOldPassword(e.target.value)}
                   disabled={changing || !canEditProfile}
                 />
-
-                <TextField
-                  fullWidth
-                  type="password"
+                <TailAdminInput
                   label="New Password"
+                  type="password"
                   placeholder="Enter your new password"
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)}
                   disabled={changing || !canEditProfile}
-                  helperText="Minimum 8 characters"
+                  hint="Minimum 8 characters"
                 />
-
-                <TextField
-                  fullWidth
-                  type="password"
+                <TailAdminInput
                   label="Confirm New Password"
+                  type="password"
                   placeholder="Confirm your new password"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfirmPassword(e.target.value)}
                   disabled={changing || !canEditProfile}
                 />
-
-                <Button
-                  variant="contained"
-                  onClick={handleChangePassword}
+                <TailAdminButton 
+                  variant="primary" 
+                  onClick={handleChangePassword} 
                   disabled={changing || !canEditProfile}
-                  sx={{ mt: 1, width: 'fit-content' }}
+                  className="mt-4 w-fit"
                 >
-                  {changing ? 'Changing...' : 'Update Password'}
-                </Button>
-              </Box>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
+                  {changing ? 'Changing…' : 'Update Password'}
+                </TailAdminButton>
+              </div>
+            </div>
+          </div>
+        </TailAdminCard>
 
-      {/* Avatar Dialog */}
-      <Dialog open={avatarDialogOpen} onClose={() => setAvatarDialogOpen(false)} fullWidth maxWidth="xs">
-        <DialogTitle>Update Profile Picture</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }} alignItems="center">
-            <Avatar src={avatarPreviewUrl ?? resolveAvatarUrl(profile.avatar_url)} sx={{ width: 128, height: 128, bgcolor: '#7592ff', fontSize: 36 }}>
-              {initials}
-            </Avatar>
-            <Typography variant="body2" color="text.secondary" textAlign="center">
+        {/* Avatar Dialog */}
+        <TailAdminModal 
+          open={avatarDialogOpen} 
+          onClose={() => { 
+            setAvatarDialogOpen(false); 
+            setAvatarSourceFile(null); 
+            if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl); 
+            setAvatarPreviewUrl(null); 
+          }} 
+          title="Update Profile Picture" 
+          size="sm"
+          footer={
+            <>
+              <TailAdminButton variant="outline" disabled={avatarUploading} onClick={() => { 
+                setAvatarDialogOpen(false); 
+                setAvatarSourceFile(null); 
+                if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl); 
+                setAvatarPreviewUrl(null); 
+              }}>
+                Cancel
+              </TailAdminButton>
+              <TailAdminButton onClick={handleUploadAvatar} disabled={avatarUploading || !avatarSourceFile}>
+                {avatarUploading ? 'Uploading…' : 'Upload'}
+              </TailAdminButton>
+            </>
+          }
+        >
+          <div className="flex flex-col items-center gap-4 text-center">
+            <TailAdminAvatar 
+              src={avatarPreviewUrl ?? avatarUrl} 
+              alt={profile.full_name} 
+              initials={toInitials(profile.full_name)} 
+              size="2xl" 
+            />
+            <p className="text-sm text-muted">
               Image will be validated and resized to max {MAX_AVATAR_DIMENSION}px before upload.
-            </Typography>
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setAvatarDialogOpen(false); setAvatarSourceFile(null); if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl); setAvatarPreviewUrl(null); }} disabled={avatarUploading}>Cancel</Button>
-          <Button onClick={handleUploadAvatar} variant="contained" disabled={avatarUploading || !avatarSourceFile}>{avatarUploading ? 'Uploading...' : 'Upload'}</Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
+            </p>
+          </div>
+        </TailAdminModal>
+      </div>
+    </div>
   );
 }

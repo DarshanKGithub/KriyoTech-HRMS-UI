@@ -64,7 +64,9 @@ export type PayslipPublic = { id: string; employee_id: string; month: number; ye
 
 export type PerformanceAppraisalPublic = { review_period: string; status: string; rating: number | null; goals_achieved: string | null; areas_for_improvement: string | null; comments: string | null; review_date: string | null; next_review_date: string | null; id: string; employee_id: string; reviewer_id: string | null; created_at: string; updated_at: string };
 
-export type PlanPublic = { id: string; name: string; price_cents: number; billing_period: string; description: string | null; is_active: boolean };
+export type PlanPricingPublic = { id: string; plan_id: string; billing_period: string; price_cents: number; discount_percent: number; offer_label: string | null; is_active: boolean; created_at: string; updated_at: string };
+
+export type PlanPublic = { id: string; name: string; plan_tier: string; price_cents: number; billing_period: string; description: string | null; max_employees: number; is_active: boolean; features: Array<string>; pricing: Array<PlanPricingPublic> };
 
 export type ReimbursementPublic = { expense_type: string; amount: number; receipt_url: string | null; description: string | null; id: string; employee_id: string; status: string; applied_on: string };
 

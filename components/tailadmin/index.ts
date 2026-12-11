@@ -1,56 +1,76 @@
-/**
- * TailAdmin Components - Main Export
- * All TailAdmin components for KriyoHR
- */
+// TailAdmin Design System - Main Export
+// All components for the KriyoHR HRMS application
 
-// Core UI Primitives
+// Core Components
 export { TailAdminButton } from './Button';
 export { TailAdminBadge, type TailAdminBadgeColor } from './Badge';
 export { TailAdminCard } from './Card';
 export { TailAdminInput } from './Input';
-export { TailAdminSelect, type SelectOption, type SelectOptGroup, TailAdminMultiSelect } from './Select';
+export { TailAdminSelect } from './Select';
 export { TailAdminModal } from './Modal';
+export { TailAdminTable, TailAdminTableHead, TailAdminTableBody, TailAdminTableRow, TailAdminTableCell, type TailAdminTableCellProps } from './Table';
 export { TailAdminIcon, type TailAdminIconName } from './Icon';
-export { TailAdminAvatar, type AvatarSize, type AvatarStatus, TailAdminAvatarGroup } from './Avatar';
-
-// Layout & Navigation
 export { TailAdminAppHeader } from './AppHeader';
 export { TailAdminSidebarItem } from './SidebarItem';
-export { TailAdminTabs, TailAdminTabPanel, type TabItem } from './Tabs';
-export { TailAdminBreadcrumbs, AutoBreadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
-export { TailAdminDropdown, DropdownTrigger, type DropdownItem, type DropdownSection } from './Dropdown';
 
-// Data Display
+// New Components
 export {
-  TailAdminTable,
-  TailAdminTableHead,
-  TailAdminTableBody,
-  TailAdminTableRow,
-  TailAdminTableCell,
-} from './Table';
+  TailAdminTabs,
+  TailAdminTabPanels,
+  TailAdminTabPanel,
+  type TabItem,
+} from './Tabs';
+
+export { TailAdminAvatar, TailAdminAvatarGroup } from './Avatar';
+
+export { TailAdminTooltip, TailAdminTooltipTrigger } from './Tooltip';
 
 export {
   TailAdminDataTable,
   type Column,
-  type SortConfig,
-  type FilterConfig,
-  type PaginationConfig,
-  type SelectionConfig,
 } from './DataTable';
 
-export { TailAdminPagination, SimplePagination } from './Pagination';
+// Re-export basic table components for simpler use cases
+// (Already exported above from Table, so not re-exporting here to avoid duplicates)
 
-// Feedback & Progress
-export { LinearProgress, CircularProgress, StepProgress } from './Progress';
-export { TailAdminTooltip, SimpleTooltip, TailAdminPortalTooltip } from './Tooltip';
-export { TailAdminAlert, type AlertVariant } from './Alert';
+export { TailAdminPagination } from './Pagination';
 
-// Charts
-export { TailAdminChart, Sparkline, type ChartType, type ChartDataPoint, type ChartSeries } from './Chart';
+export { TailAdminBreadcrumbs, TailAdminBreadcrumbItem, type BreadcrumbItem } from './Breadcrumbs';
 
-// Re-export common components that use TailAdmin patterns
-export { PageHeader } from '../common/PageHeader';
-export { MetricCard } from '../common/MetricCard';
-export { EmptyState, ErrorState, LoadingState, PermissionDenied } from '../common/States';
-export { StatusChip } from '../common/StatusChip';
-export { ConfirmDialog } from '../common/ConfirmDialog';
+export { TailAdminDropdown, TailAdminDropdownTrigger, type DropdownItem } from './Dropdown';
+
+export {
+  TailAdminProgress,
+  TailAdminCircularProgress,
+  TailAdminStepProgress,
+  LinearProgress,
+} from './Progress';
+
+export {
+  TailAdminStepper,
+  TailAdminHorizontalStepper,
+  TailAdminVerticalStepper,
+  type StepperStep,
+} from './Stepper';
+
+export {
+  TailAdminChart,
+  TailAdminChartCard,
+  TailAdminSparkline,
+} from './Chart';
+
+export {
+  TailAdminAlert,
+  TailAdminInlineAlert,
+  TailAdminToast,
+  TailAdminBanner,
+} from './Alert';
+
+export {
+  TailAdminLoadingState,
+  TailAdminSkeleton,
+  TailAdminPageSkeleton,
+} from './LoadingState';
+
+// Re-export common types
+export type { ReactNode } from 'react';

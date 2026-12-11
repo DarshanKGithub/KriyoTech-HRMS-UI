@@ -6,30 +6,44 @@ import clsx from 'clsx';
  * Source: https://github.com/TailAdmin/free-react-tailwind-admin-dashboard
  * License: MIT (see upstream LICENSE.md).
  */
-export function TailAdminTable({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
+export type TailAdminTableProps = HTMLAttributes<HTMLTableElement>;
+
+export function TailAdminTable({ className, ...props }: TailAdminTableProps) {
   return <table className={clsx('min-w-full border-separate border-spacing-0 text-left text-sm', className)} {...props} />;
 }
 
-export function TailAdminTableHead({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
+export type TailAdminTableHeadProps = HTMLAttributes<HTMLTableSectionElement>;
+
+export function TailAdminTableHead({ className, ...props }: TailAdminTableHeadProps) {
   return <thead className={className} {...props} />;
 }
 
-export function TailAdminTableBody({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
+export type TailAdminTableBodyProps = HTMLAttributes<HTMLTableSectionElement>;
+
+export function TailAdminTableBody({ className, ...props }: TailAdminTableBodyProps) {
   return <tbody className={className} {...props} />;
 }
 
-export function TailAdminTableRow({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
+export type TailAdminTableRowProps = HTMLAttributes<HTMLTableRowElement>;
+
+export function TailAdminTableRow({ className, ...props }: TailAdminTableRowProps) {
   return <tr className={clsx('border-b border-line last:[&>td]:border-b-0', className)} {...props} />;
 }
+
+export type TailAdminTableCellProps = {
+  children?: ReactNode;
+  isHeader?: boolean;
+  className?: string;
+  scope?: 'col' | 'row' | 'colgroup' | 'rowgroup';
+} & ThHTMLAttributes<HTMLTableCellElement> & TdHTMLAttributes<HTMLTableCellElement>;
 
 export function TailAdminTableCell({
   children,
   isHeader = false,
   className,
+  scope,
   ...props
-}: { children?: ReactNode; isHeader?: boolean; className?: string } & (
-  ThHTMLAttributes<HTMLTableCellElement> | TdHTMLAttributes<HTMLTableCellElement>
-)) {
+}: TailAdminTableCellProps) {
   const classes = clsx(
     isHeader
       ? 'border-b border-line bg-canvas px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted'
@@ -37,7 +51,6 @@ export function TailAdminTableCell({
     className,
   );
   return isHeader
-    ? <th scope="col" className={classes} {...props as ThHTMLAttributes<HTMLTableCellElement>}>{children}</th>
-    : <td className={classes} {...props as TdHTMLAttributes<HTMLTableCellElement>}>{children}</td>;
+    ? <th scope={scope ?? 'col'} className={classes} {...props}>{children}</th>
+    : <td className={classes} {...props}>{children}</td>;
 }
-

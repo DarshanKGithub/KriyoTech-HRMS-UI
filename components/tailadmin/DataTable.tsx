@@ -1,383 +1,380 @@
 'use client';
 
-import { useRef, useEffect, type ReactNode, type CSSProperties, type InputHTMLAttributes } from 'react';
+import { useState, useMemo, type ReactNode, type HTMLAttributes } from 'react';
 import clsx from 'clsx';
-import { TailAdminTable, TailAdminTableHead, TailAdminTableBody, TailAdminTableRow, TailAdminTableCell } from './Table';
+import { TailAdminIcon } from './Icon';
 import { TailAdminButton } from './Button';
 import { TailAdminInput } from './Input';
 import { TailAdminSelect } from './Select';
 import { TailAdminPagination } from './Pagination';
-import { TailAdminIcon } from './Icon';
-import { TailAdminCard } from './Card';
-
-/**
- * TailAdminDataTable - Feature-rich data table with sorting, filtering, pagination, and selection
- * Replaces MUI X DataGrid with TailAdmin styling
- */
+import { TailAdminLoadingState } from './LoadingState';
 
 export interface Column<T> {
   key: string;
   header: string;
+  accessor?: string | ((row: T) => ReactNode);
   render?: (row: T, index: number) => ReactNode;
   sortable?: boolean;
   filterable?: boolean;
+  filterType?: 'text' | 'select' | 'date' | 'number';
+  filterOptions?: Array<{ value: string; label: string }>;
   width?: string;
   minWidth?: string;
   maxWidth?: string;
   align?: 'left' | 'center' | 'right';
   className?: string;
   headerClassName?: string;
+  cellClassName?: string;
+  sticky?: 'left' | 'right';
 }
 
-export interface SortConfig {
-  field: string;
-  direction: 'asc' | 'desc';
-}
+// Type helper to get the value from an accessor
+type AccessorValue<T> = T extends (row: infer R) => ReactNode ? ReactNode 
+  : T extends string ? ReactNode 
+  : ReactNode;
 
-export interface FilterConfig {
-  field: string;
-  value: string;
-}
-
-export interface PaginationConfig {
-  page: number;
-  pageSize: number;
-  total: number;
-}
-
-export interface SelectionConfig {
-  selected: string[];
-  onChange: (ids: string[]) => void;
-}
-
-interface TailAdminDataTableProps<T> {
+export interface DataTableProps<T> {
   columns: Column<T>[];
   data: T[];
   keyExtractor: (row: T) => string;
-  // Sorting
-  sortConfig?: SortConfig;
-  onSort?: (field: string) => void;
-  // Filtering
-  filterConfigs?: FilterConfig[];
-  onFilter?: (field: string, value: string) => void;
   // Pagination
-  pagination?: PaginationConfig;
-  onPaginationChange: (page: number, pageSize: number) => void;
-  pageSizeOptions?: number[];
+  pagination?: {
+    page: number;
+    pageSize: number;
+    total: number;
+    onChange: (page: number, pageSize: number) => void;
+    pageSizeOptions?: number[];
+    showPageSize?: boolean;
+    showTotal?: boolean;
+  };
+  // Sorting
+  sorting?: {
+    field: string;
+    direction: 'asc' | 'desc';
+    onChange: (field: string, direction: 'asc' | 'desc') => void;
+  };
   // Selection
-  selection?: SelectionConfig;
+  selection?: {
+    selected: string[];
+    onChange: (ids: string[]) => void;
+    selectAll?: boolean;
+    onSelectAll?: (selected: boolean) => void;
+  };
   // Row actions
   rowActions?: (row: T) => ReactNode;
-  rowClick?: (row: T) => void;
-  // Loading/Empty states
+  rowClick?: (row: T, event: React.MouseEvent) => void;
+  // Loading/Empty/Error states
   loading?: boolean;
   emptyMessage?: string;
-  loadingMessage?: string;
-  // Customization
-  striped?: boolean;
-  hoverable?: boolean;
-  bordered?: boolean;
-  compact?: boolean;
-  className?: string;
+  emptyIcon?: ReactNode;
   // Toolbar
+  toolbar?: ReactNode;
   showSearch?: boolean;
   searchPlaceholder?: string;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
-  toolbarActions?: ReactNode;
-  // Row expansion
-  expandable?: boolean;
-  expandedRows?: Set<string>;
-  onRowExpand?: (key: string) => void;
-  renderExpanded?: (row: T) => ReactNode;
+  // Styling
+  className?: string;
+  striped?: boolean;
+  hoverable?: boolean;
+  bordered?: boolean;
+  compact?: boolean;
+  // Virtualization (for large datasets)
+  virtualized?: boolean;
+  rowHeight?: number;
+  // Footer
+  footer?: ReactNode;
+  // Caption
+  caption?: string;
 }
 
-function defaultKeyExtractor<T>(row: T): string {
-  return (row as any).id ?? JSON.stringify(row);
+function TailAdminTableHead<T>({
+  columns,
+  sorting,
+  selection,
+  onSelectAll,
+  className,
+}: {
+  columns: Column<T>[];
+  sorting?: DataTableProps<T>['sorting'];
+  selection?: DataTableProps<T>['selection'];
+  onSelectAll?: (selected: boolean) => void;
+  className?: string;
+}) {
+  return (
+    <thead className={clsx('border-b border-line bg-canvas', className)}>
+      <tr className="text-left">
+        {selection && (
+          <th scope="col" className="px-4 py-3 w-12">
+            <input
+              type="checkbox"
+              checked={selection.selectAll}
+              onChange={(e) => onSelectAll?.(e.target.checked)}
+              className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+              aria-label="Select all rows"
+            />
+          </th>
+        )}
+        {columns.map((column) => (
+          <th
+            key={column.key}
+            scope="col"
+            className={clsx(
+              'px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted',
+              'border-b border-line',
+              'whitespace-nowrap',
+              column.align === 'center' && 'text-center',
+              column.align === 'right' && 'text-right',
+              column.sortable && 'cursor-pointer select-none hover:text-secondary',
+              column.sticky === 'left' && 'sticky left-0 z-10 bg-canvas',
+              column.sticky === 'right' && 'sticky right-0 z-10 bg-canvas',
+              column.headerClassName
+            )}
+            style={{
+              width: column.width,
+              minWidth: column.minWidth,
+              maxWidth: column.maxWidth,
+            }}
+            onClick={() => column.sortable && sorting?.onChange(column.key, sorting.field === column.key && sorting.direction === 'asc' ? 'desc' : 'asc')}
+          >
+            <div className="flex items-center gap-1.5">
+              <span>{column.header}</span>
+              {column.sortable && sorting && (
+                <TailAdminIcon
+                  name={sorting.field === column.key ? (sorting.direction === 'asc' ? 'chevron-up' : 'chevron-down') : 'sort'}
+                  className={clsx('size-4', sorting.field === column.key ? 'text-brand-600' : 'text-gray-400')}
+                />
+              )}
+            </div>
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+function TailAdminTableBody<T>({
+  columns,
+  data,
+  keyExtractor,
+  selection,
+  rowActions,
+  rowClick,
+  loading,
+  emptyMessage,
+  emptyIcon,
+  striped,
+  hoverable,
+  compact,
+  className,
+}: {
+  columns: Column<T>[];
+  data: T[];
+  keyExtractor: (row: T) => string;
+  selection?: DataTableProps<T>['selection'];
+  rowActions?: DataTableProps<T>['rowActions'];
+  rowClick?: DataTableProps<T>['rowClick'];
+  loading?: boolean;
+  emptyMessage?: string;
+  emptyIcon?: ReactNode;
+  striped?: boolean;
+  hoverable?: boolean;
+  compact?: boolean;
+  className?: string;
+}) {
+  if (loading) {
+    return (
+      <tbody className={className}>
+        <tr>
+          <td colSpan={columns.length + (selection ? 1 : 0)} className="px-4 py-8 text-center">
+            <TailAdminLoadingState label="Loading data..." />
+          </td>
+        </tr>
+      </tbody>
+    );
+  }
+
+  if (data.length === 0) {
+    return (
+      <tbody className={className}>
+        <tr>
+          <td colSpan={columns.length + (selection ? 1 : 0)} className="px-4 py-12 text-center">
+            <div className="flex flex-col items-center gap-3">
+              {emptyIcon || (
+                <TailAdminIcon name="directory" className="size-12 text-gray-300 dark:text-gray-600" />
+              )}
+              <p className="font-semibold text-secondary">{emptyMessage || 'No data available'}</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    );
+  }
+
+  return (
+    <tbody className={clsx('divide-y divide-line', className)}>
+      {data.map((row, rowIndex) => {
+        const rowKey = keyExtractor(row);
+        const isSelected = selection?.selected.includes(rowKey);
+        const hasActions = rowActions && rowActions(row);
+
+        return (
+          <tr
+            key={rowKey}
+            className={clsx(
+              'transition-colors',
+              hoverable && 'hover:bg-gray-50 dark:hover:bg-white/5',
+              striped && rowIndex % 2 === 1 && 'bg-gray-50/50 dark:bg-white/5',
+              isSelected && 'bg-brand-50/50 dark:bg-brand-900/20',
+              rowClick && 'cursor-pointer',
+              compact && 'h-10'
+            )}
+            onClick={(e) => rowClick && !hasActions && rowClick(row, e)}
+            onDoubleClick={(e) => rowClick && rowClick(row, e)}
+          >
+            {selection && (
+              <td className="px-4 py-3 w-12">
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    const newSelected = e.target.checked
+                      ? [...(selection.selected || []), rowKey]
+                      : (selection.selected || []).filter((id) => id !== rowKey);
+                    selection.onChange?.(newSelected);
+                  }}
+                  className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                  aria-label={`Select row ${rowIndex + 1}`}
+                />
+              </td>
+            )}
+            {columns.map((column) => (
+              <td
+                key={column.key}
+                className={clsx(
+                  'px-4 py-3 text-sm text-secondary',
+                  'whitespace-nowrap',
+                  column.align === 'center' && 'text-center',
+                  column.align === 'right' && 'text-right',
+                  column.cellClassName
+                )}
+                style={{
+                  width: column.width,
+                  minWidth: column.minWidth,
+                  maxWidth: column.maxWidth,
+                }}
+              >
+                {column.render
+                  ? ((column.render as (row: T, index: number) => ReactNode)(row, rowIndex) as ReactNode)
+                  : column.accessor
+                    ? typeof column.accessor === 'function'
+                      ? ((column.accessor as (row: T) => ReactNode)(row) as ReactNode)
+                      : ((row as Record<string, unknown>)[column.accessor] as ReactNode)
+                    : ((row as Record<string, unknown>)[column.key] as ReactNode)}
+              </td>
+            ))}
+            {hasActions && (
+              <td className="px-4 py-3 w-32 text-right">
+                <div className="flex items-center justify-end gap-1.5">
+                  {rowActions(row)}
+                </div>
+              </td>
+            )}
+          </tr>
+        );
+      })}
+    </tbody>
+  );
 }
 
 export function TailAdminDataTable<T>({
   columns,
   data,
-  keyExtractor = defaultKeyExtractor,
-  sortConfig,
-  onSort,
-  filterConfigs = [],
-  onFilter,
+  keyExtractor,
   pagination,
-  onPaginationChange,
-  pageSizeOptions = [10, 20, 50, 100],
+  sorting,
   selection,
   rowActions,
   rowClick,
   loading = false,
-  emptyMessage = 'No data available',
-  loadingMessage = 'Loading data…',
+  emptyMessage,
+  emptyIcon,
+  toolbar,
+  showSearch = false,
+  searchPlaceholder = 'Search...',
+  searchValue,
+  onSearchChange,
+  className,
   striped = true,
   hoverable = true,
   bordered = true,
   compact = false,
-  className,
-  showSearch = false,
-  searchPlaceholder = 'Search…',
-  searchValue = '',
-  onSearchChange,
-  toolbarActions,
-  expandable = false,
-  expandedRows = new Set(),
-  onRowExpand,
-  renderExpanded,
-}: TailAdminDataTableProps<T>) {
-  const getFilterValue = (field: string) => filterConfigs.find((f) => f.field === field)?.value ?? '';
-  const isExpanded = (key: string) => expandedRows.has(key);
-  const isSelected = (key: string) => selection?.selected.includes(key) ?? false;
-  const allSelected = data.length > 0 && data.every((row) => isSelected(keyExtractor(row)));
-  const someSelected = data.some((row) => isSelected(keyExtractor(row)));
-
-  const selectAllRef = useRef<HTMLInputElement>(null);
-
-  // Handle indeterminate state for select all checkbox
-  useEffect(() => {
-    if (selectAllRef.current) {
-      selectAllRef.current.indeterminate = someSelected && !allSelected;
-    }
-  }, [allSelected, someSelected]);
-
-  const handleSelectAll = () => {
-    if (!selection) return;
-    if (allSelected) {
-      selection.onChange([]);
-    } else {
-      selection.onChange(data.map(keyExtractor));
-    }
+  virtualized = false,
+  rowHeight = 48,
+  footer,
+  caption,
+}: DataTableProps<T>) {
+  const [localSearch, setLocalSearch] = useState(searchValue || '');
+  const handleSearchChange = (value: string) => {
+    setLocalSearch(value);
+    onSearchChange?.(value);
   };
 
-  const handleRowSelect = (key: string, selected: boolean) => {
-    if (!selection) return;
+  const handleSelectAll = (selected: boolean) => {
     if (selected) {
-      selection.onChange([...selection.selected, key]);
+      selection?.onChange?.(data.map(keyExtractor));
     } else {
-      selection.onChange(selection.selected.filter((k) => k !== key));
+      selection?.onChange?.([]);
     }
   };
 
-  const handleHeaderClick = (column: Column<T>) => {
-    if (column.sortable && onSort) {
-      onSort(column.key);
-    }
-  };
-
-  const handleFilterChange = (field: string, value: string) => {
-    if (onFilter) {
-      onFilter(field, value);
-    }
-  };
-
-  if (loading) {
-    return (
-      <TailAdminCard className={className}>
-        <div role="status" aria-label={loadingMessage} className="animate-pulse space-y-4 p-5">
-          <div className="h-10 w-1/4 rounded bg-canvas" />
-          <div className="h-48 rounded-lg bg-canvas" />
-        </div>
-      </TailAdminCard>
-    );
-  }
+  const selectAll = selection && data.length > 0 && selection.selected.length === data.length;
+  const selectIndeterminate = selection && selection.selected.length > 0 && selection.selected.length < data.length;
 
   return (
-    <TailAdminCard className={clsx('overflow-hidden', className)}>
-      {(showSearch || toolbarActions) && (
+    <div className={clsx('overflow-hidden rounded-2xl border border-line bg-white dark:bg-gray-900', className)}>
+      {caption && <caption className="sr-only">{caption}</caption>}
+
+      {(toolbar || showSearch) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <div className="flex items-center gap-3">
-            {showSearch && (
+          {toolbar && <div className="flex-1">{toolbar}</div>}
+          {showSearch && (
+            <div className="w-full max-w-xs">
               <TailAdminInput
-                type="search"
                 placeholder={searchPlaceholder}
-                value={searchValue}
-                onChange={(e) => onSearchChange?.(e.target.value)}
-                className="max-w-xs"
-                leading={<TailAdminIcon name="search" className="size-4" />}
+                value={localSearch}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                leading={<TailAdminIcon name="search" className="size-5" />}
               />
-            )}
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">{toolbarActions}</div>
+            </div>
+          )}
         </div>
       )}
 
-      <div className="overflow-x-auto">
-        <TailAdminTable
-          aria-label="Data table"
-          className={clsx(
-            'min-w-full',
-            compact && 'text-xs',
-          )}
-        >
-          <TailAdminTableHead>
-            <TailAdminTableRow>
-              {selection && (
-                <TailAdminTableCell
-                  isHeader
-                  className="w-12 text-center"
-                  style={{ width: '48px' }}
-                >
-                  <input
-                    ref={selectAllRef}
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={() => handleSelectAll()}
-                    aria-label="Select all rows"
-                    className="rounded border-line text-brand-600 focus:ring-brand-500"
-                  />
-                </TailAdminTableCell>
-              )}
-              {expandable && (
-                <TailAdminTableCell isHeader className="w-12 text-center" style={{ width: '48px' }} />
-              )}
-              {columns.map((column) => (
-                <TailAdminTableCell
-                  key={column.key}
-                  isHeader
-                  className={clsx(
-                    column.headerClassName,
-                    column.sortable && 'cursor-pointer select-none hover:bg-canvas',
-                    column.align === 'center' && 'text-center',
-                    column.align === 'right' && 'text-right',
-                  )}
-                  style={{
-                    width: column.width,
-                    minWidth: column.minWidth,
-                    maxWidth: column.maxWidth,
-                  } as CSSProperties}
-                  onClick={() => handleHeaderClick(column)}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <span>{column.header}</span>
-                    {column.sortable && sortConfig?.field === column.key && (
-                      <TailAdminIcon
-                        name={sortConfig.direction === 'asc' ? 'chevron-up' : 'chevron-down'}
-                        className="size-4 text-brand-600"
-                      />
-                    )}
-                    {column.sortable && sortConfig?.field !== column.key && (
-                      <TailAdminIcon name="sort" className="size-4 text-gray-300" />
-                    )}
-                  </div>
-                  {column.filterable && (
-                    <TailAdminInput
-                      type="text"
-                      placeholder="Filter"
-                      value={getFilterValue(column.key)}
-                      onChange={(e) => handleFilterChange(column.key, e.target.value)}
-                      className="mt-1.5 max-w-xs text-sm"
-                    />
-                  )}
-                </TailAdminTableCell>
-              ))}
-              {rowActions && (
-                <TailAdminTableCell isHeader className="w-32 text-center" style={{ width: '128px' }}>
-                  Actions
-                </TailAdminTableCell>
-              )}
-            </TailAdminTableRow>
-          </TailAdminTableHead>
-
-          <TailAdminTableBody>
-            {data.length === 0 ? (
-              <TailAdminTableRow>
-                <TailAdminTableCell
-                  colSpan={columns.length + (selection ? 1 : 0) + (expandable ? 1 : 0) + (rowActions ? 1 : 0)}
-                  className="py-12 text-center text-muted"
-                >
-                  {emptyMessage}
-                </TailAdminTableCell>
-              </TailAdminTableRow>
-            ) : (
-              data.map((row, rowIndex) => {
-                const key = keyExtractor(row);
-                const expanded = isExpanded(key);
-
-                return (
-                  <>
-                    <TailAdminTableRow
-                      key={key}
-                      className={clsx(
-                        hoverable && 'hover:bg-gray-50 dark:hover:bg-white/5',
-                        striped && rowIndex % 2 === 1 && 'bg-gray-25 dark:bg-white/5',
-                        rowClick && 'cursor-pointer',
-                        expanded && 'bg-brand-50/50 dark:bg-brand-500/5',
-                      )}
-                      onClick={() => rowClick?.(row)}
-                    >
-                      {selection && (
-                        <TailAdminTableCell className="w-12 text-center" style={{ width: '48px' }}>
-                          <input
-                            type="checkbox"
-                            checked={isSelected(key)}
-                            onChange={(e) => handleRowSelect(key, e.target.checked)}
-                            aria-label={`Select row ${rowIndex + 1}`}
-                            className="rounded border-line text-brand-600 focus:ring-brand-500"
-                          />
-                        </TailAdminTableCell>
-                      )}
-                      {expandable && (
-                        <TailAdminTableCell className="w-12 text-center" style={{ width: '48px' }}>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onRowExpand?.(key);
-                            }}
-                            aria-label={expanded ? 'Collapse row' : 'Expand row'}
-                            aria-expanded={expanded}
-                            className="inline-flex items-center justify-center text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"
-                          >
-                            <TailAdminIcon
-                              name={expanded ? 'chevron-down' : 'chevron-right'}
-                              className="size-4 transition-transform duration-200"
-                            />
-                          </button>
-                        </TailAdminTableCell>
-                      )}
-                      {columns.map((column) => (
-                        <TailAdminTableCell
-                          key={column.key}
-                          className={clsx(
-                            column.className,
-                            column.align === 'center' && 'text-center',
-                            column.align === 'right' && 'text-right',
-                          )}
-                          style={{
-                            width: column.width,
-                            minWidth: column.minWidth,
-                            maxWidth: column.maxWidth,
-                          } as CSSProperties}
-                        >
-                          {column.render ? column.render(row, rowIndex) : (row as any)[column.key]}
-                        </TailAdminTableCell>
-                      ))}
-                      {rowActions && (
-                        <TailAdminTableCell className="w-32 text-center" style={{ width: '128px' }}>
-                          <div className="inline-flex justify-center">{rowActions(row)}</div>
-                        </TailAdminTableCell>
-                      )}
-                    </TailAdminTableRow>
-
-                    {expanded && renderExpanded && (
-                      <TailAdminTableRow>
-                        <TailAdminTableCell
-                          colSpan={columns.length + (selection ? 1 : 0) + (expandable ? 1 : 0) + (rowActions ? 1 : 0)}
-                          className="bg-gray-25 dark:bg-white/5 border-t border-line px-0"
-                        >
-                          <div className="p-4">{renderExpanded(row)}</div>
-                        </TailAdminTableCell>
-                      </TailAdminTableRow>
-                    )}
-                  </>
-                );
-              })
-            )}
-          </TailAdminTableBody>
-        </TailAdminTable>
+      <div className={clsx('overflow-x-auto', virtualized && 'max-h-[600px]')}>
+        <table className="min-w-full border-separate border-spacing-0" role="grid">
+          <TailAdminTableHead
+            columns={columns}
+            sorting={sorting}
+            selection={selection ? { ...selection, selectAll, onSelectAll: handleSelectAll } : undefined}
+          />
+          <TailAdminTableBody
+            columns={columns}
+            data={data}
+            keyExtractor={keyExtractor}
+            selection={selection}
+            rowActions={rowActions}
+            rowClick={rowClick}
+            loading={loading}
+            emptyMessage={emptyMessage}
+            emptyIcon={emptyIcon}
+            striped={striped}
+            hoverable={hoverable}
+            compact={compact}
+          />
+          {footer && <tfoot>{footer}</tfoot>}
+        </table>
       </div>
 
       {pagination && (
@@ -385,11 +382,16 @@ export function TailAdminDataTable<T>({
           page={pagination.page}
           pageSize={pagination.pageSize}
           total={pagination.total}
-          onChange={onPaginationChange}
-          pageSizeOptions={pageSizeOptions}
+          onChange={pagination.onChange}
+          pageSizeOptions={pagination.pageSizeOptions}
+          showPageSize={pagination.showPageSize}
+          showTotal={pagination.showTotal}
           className="border-t border-line"
         />
       )}
-    </TailAdminCard>
+    </div>
   );
 }
+
+// Re-export basic table components for simpler use cases
+export { TailAdminTable, TailAdminTableHead, TailAdminTableBody, TailAdminTableRow, TailAdminTableCell } from './Table';

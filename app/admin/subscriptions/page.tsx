@@ -2,7 +2,7 @@
 
 import { createRazorpay, type RazorpayOptions, type RazorpayPaymentResponse } from '@/lib/payments';
 
-import type { TenantPublic, PlanPublic, TenantFeaturePublic } from '@/types/api.generated';
+import type { TenantPublic, PlanPublic, PlanPricingPublic, TenantFeaturePublic } from '@/types/api.generated';
 
 import { notify } from '@/lib/feedback';
 
@@ -11,6 +11,10 @@ import { apiFetch as fetch } from '@/lib/apiBase';
 import React, { useEffect, useState } from 'react';
 import { API_BASE_URL } from '@/lib/apiBase';
 import { useAuth } from '@/components/auth/AuthContext';
+
+function formatMoney(cents: number) {
+  return `₹${(cents / 100).toFixed(2)}`;
+}
 
 export default function SubscriptionsAdminPage() {
   const { token } = useAuth();
@@ -22,6 +26,7 @@ export default function SubscriptionsAdminPage() {
   const [newTenantDomain, setNewTenantDomain] = useState('');
   const [newPlanName, setNewPlanName] = useState('');
   const [newPlanPrice, setNewPlanPrice] = useState('0');
+  const [newPlanTier, setNewPlanTier] = useState('standard');
   const [users, setUsers] = useState<{id:string;full_name:string;email:string;role:string;tenant_id:string|null;tenant?:{name:string}|null}[]>([]);
   const [assigningUser, setAssigningUser] = useState<string | null>(null);
   const [selectedTenantForUser, setSelectedTenantForUser] = useState<string | null>(null);
@@ -29,6 +34,7 @@ export default function SubscriptionsAdminPage() {
   const [tenantFeatures, setTenantFeatures] = useState<TenantFeaturePublic[]>([]);
   const [assigningPlanTenant, setAssigningPlanTenant] = useState<string | null>(null);
   const [selectedPlanForTenant, setSelectedPlanForTenant] = useState<string | null>(null);
+  const [selectedBillingPeriod, setSelectedBillingPeriod] = useState('monthly');
 
   useEffect(() => {
     if (!token) return;
@@ -74,7 +80,12 @@ export default function SubscriptionsAdminPage() {
       const res = await fetch(`${API_BASE_URL}/admin/plans`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ name: newPlanName, price_cents: parseInt(newPlanPrice || '0', 10) }),
+        body: JSON.stringify({ 
+          name: newPlanName, 
+          plan_tier: newPlanTier,
+          price_cents: parseInt(newPlanPrice || '0', 10),
+          billing_period: 'monthly',
+        }),
       });
       if (!res.ok) throw new Error('Failed to create');
       const created = await res.json();
@@ -159,7 +170,7 @@ export default function SubscriptionsAdminPage() {
       const res = await fetch(`${API_BASE_URL}/billing/create-order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ tenant_id: tenantId, plan_id: selectedPlanForTenant }),
+        body: JSON.stringify({ tenant_id: tenantId, plan_id: selectedPlanForTenant, billing_period: selectedBillingPeriod }),
       });
       if (!res.ok) throw new Error('Failed to create order');
       const payload = await res.json();
@@ -201,6 +212,13 @@ export default function SubscriptionsAdminPage() {
     }
   }
 
+  const getPlanPricing = (plan: PlanPublic, billingPeriod: string) => {
+    const pricing = plan.pricing?.find(p => p.billing_period === billingPeriod);
+    if (pricing) return pricing;
+    // Fallback to first pricing or base price
+    return plan.pricing?.[0] || { price_cents: plan.price_cents, discount_percent: 0, offer_label: null };
+  };
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold">Subscriptions Admin</h1>
@@ -241,6 +259,12 @@ export default function SubscriptionsAdminPage() {
         <h2 className="text-xl">Create Plan</h2>
         <form onSubmit={createPlan} className="flex gap-2 items-center mt-2">
           <input value={newPlanName} onChange={(e) => setNewPlanName(e.target.value)} placeholder="Name" className="border px-2 py-1" />
+          <select value={newPlanTier} onChange={(e) => setNewPlanTier(e.target.value)} className="border px-2 py-1">
+            <option value="trail">Trail</option>
+            <option value="standard">Standard</option>
+            <option value="growth">Growth</option>
+            <option value="enterprise">Enterprise</option>
+          </select>
           <input value={newPlanPrice} onChange={(e) => setNewPlanPrice(e.target.value)} placeholder="Price cents" className="border px-2 py-1 w-32" />
           <button className="bg-green-600 text-white px-3 py-1">Create</button>
         </form>
@@ -252,10 +276,24 @@ export default function SubscriptionsAdminPage() {
               <li key={p.id} className="border p-2 mb-2">
                 <div className="flex justify-between">
                   <div>
-                    <div className="font-semibold">{p.name}</div>
+                    <div className="font-semibold">{p.name} <span className="text-xs bg-brand-100 text-brand-700 px-1 rounded ml-2">{p.plan_tier}</span></div>
                     <div className="text-sm text-gray-600">{p.description}</div>
+                    <div className="text-xs text-gray-500 mt-1">Max Employees: {p.max_employees}</div>
+                    {p.pricing && p.pricing.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {p.pricing.map((pricing: PlanPricingPublic) => (
+                          <span key={pricing.billing_period} className="px-2 py-1 text-xs bg-gray-100 rounded">
+                            {pricing.billing_period}: {formatMoney(pricing.price_cents)}
+                            {pricing.discount_percent > 0 && <span className="ml-1 text-green-600">({pricing.discount_percent}% off)</span>}
+                            {pricing.offer_label && <span className="ml-1 text-blue-600">{pricing.offer_label}</span>}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="text-sm">{(p.price_cents / 100).toFixed(2)}</div>
+                  <div className="text-sm">
+                    {(p.price_cents / 100).toFixed(2)}/mo
+                  </div>
                 </div>
               </li>
             ))}
@@ -323,8 +361,14 @@ export default function SubscriptionsAdminPage() {
             <select value={selectedPlanForTenant ?? ''} onChange={(e) => setSelectedPlanForTenant(e.target.value)} className="border px-2 py-1">
               <option value="">Choose plan</option>
               {plans.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} — {(p.price_cents/100).toFixed(2)}</option>
+                <option key={p.id} value={p.id}>{p.name} ({p.plan_tier})</option>
               ))}
+            </select>
+            <select value={selectedBillingPeriod} onChange={(e) => setSelectedBillingPeriod(e.target.value)} className="border px-2 py-1">
+              <option value="monthly">Monthly</option>
+              <option value="3-month">3 Months (10% off)</option>
+              <option value="6-month">6 Months (15% off)</option>
+              <option value="yearly">Yearly (20% off)</option>
             </select>
             <button onClick={() => assignPlanToTenant(assigningPlanTenant)} className="px-3 py-1 bg-brand-600 text-white">Purchase</button>
             <button onClick={() => setAssigningPlanTenant(null)} className="px-3 py-1 bg-gray-300">Close</button>

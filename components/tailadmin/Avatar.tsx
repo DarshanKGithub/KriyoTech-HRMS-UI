@@ -1,42 +1,56 @@
 'use client';
 
 import Image from 'next/image';
-import type { ReactNode } from 'react';
 import clsx from 'clsx';
+import type { ReactNode } from 'react';
 
-/**
- * TailAdmin Avatar component - replaces MUI Avatar
- * Supports image, initials fallback, status indicator, and multiple sizes
- */
-export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
-export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away';
+export interface TailAdminAvatarProps {
+  src?: string;
+  alt?: string;
+  initials?: string;
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  status?: 'online' | 'offline' | 'busy' | 'away';
+  statusPosition?: 'bottom-right' | 'top-right' | 'bottom-left' | 'top-left';
+  shape?: 'circle' | 'square';
+  className?: string;
+  onClick?: () => void;
+  // Backward compatibility
+  name?: string;
+}
 
-const sizeClasses: Record<AvatarSize, string> = {
-  xs: 'size-6 text-[10px]',
-  sm: 'size-8 text-xs',
-  md: 'size-10 text-sm',
-  lg: 'size-12 text-base',
-  xl: 'size-16 text-lg',
-  '2xl': 'size-24 text-xl',
+const sizeClasses = {
+  xs: 'h-6 w-6 text-[10px]',
+  sm: 'h-8 w-8 text-xs',
+  md: 'h-10 w-10 text-sm',
+  lg: 'h-12 w-12 text-base',
+  xl: 'h-16 w-16 text-lg',
+  '2xl': 'h-24 w-24 text-xl',
 };
 
-const statusSizeClasses: Record<AvatarSize, string> = {
-  xs: 'size-1.5',
-  sm: 'size-2',
-  md: 'size-2.5',
-  lg: 'size-3',
-  xl: 'size-4',
-  '2xl': 'size-5',
+const statusSizes = {
+  xs: 'h-1.5 w-1.5',
+  sm: 'h-2 w-2',
+  md: 'h-2.5 w-2.5',
+  lg: 'h-3 w-3',
+  xl: 'h-3.5 w-3.5',
+  '2xl': 'h-4 w-4',
 };
 
-const statusColorClasses: Record<AvatarStatus, string> = {
-  online: 'bg-success',
-  offline: 'bg-gray-400',
-  busy: 'bg-error',
-  away: 'bg-warning',
+const statusPositions = {
+  'bottom-right': 'bottom-0 right-0',
+  'top-right': 'top-0 right-0',
+  'bottom-left': 'bottom-0 left-0',
+  'top-left': 'top-0 left-0',
 };
 
-function getInitials(name: string): string {
+const statusColors = {
+  online: 'bg-success border-white dark:border-gray-900',
+  offline: 'bg-gray-400 border-white dark:border-gray-900',
+  busy: 'bg-error border-white dark:border-gray-900',
+  away: 'bg-warning border-white dark:border-gray-900',
+};
+
+function getInitialsFromName(name: string): string {
   return name
     .split(' ')
     .filter(Boolean)
@@ -46,118 +60,73 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
-function getColorFromName(name: string): string {
-  const colors = [
-    'bg-brand-500',
-    'bg-success',
-    'bg-warning',
-    'bg-error',
-    'bg-info',
-    'bg-purple-500',
-    'bg-pink-500',
-    'bg-orange-500',
-    'bg-teal-500',
-    'bg-indigo-500',
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
-}
-
-interface TailAdminAvatarProps {
-  src?: string;
-  alt?: string;
-  name?: string;
-  initials?: string;
-  size?: AvatarSize;
-  status?: AvatarStatus;
-  statusPosition?: 'bottom-right' | 'top-right' | 'bottom-left' | 'top-left';
-  className?: string;
-  shape?: 'circle' | 'square';
-}
-
 export function TailAdminAvatar({
   src,
   alt,
-  name,
   initials,
   size = 'md',
   status,
   statusPosition = 'bottom-right',
-  className,
   shape = 'circle',
+  className,
+  onClick,
+  // Backward compatibility
+  name,
 }: TailAdminAvatarProps) {
-  const displayInitials = initials ?? (name ? getInitials(name) : '?');
-  const bgColor = name ? getColorFromName(name) : 'bg-brand-500';
-  const imageSrc = src?.startsWith('http') ? src : src ? `/uploads/avatars/${src}` : undefined;
+  const shapeClass = shape === 'circle' ? 'rounded-full' : 'rounded-xl';
+  const hasImage = src && src.length > 0;
 
-  const positionClasses = {
-    'bottom-right': 'bottom-0 right-0',
-    'top-right': 'top-0 right-0',
-    'bottom-left': 'bottom-0 left-0',
-    'top-left': 'top-0 left-0',
-  };
+  // Backward compatibility: use name for alt/initials if not provided
+  const effectiveAlt = alt || name || 'Avatar';
+  const effectiveInitials = initials || (name ? getInitialsFromName(name) : undefined);
 
-  return (
-    <span
-      className={clsx(
-        'inline-flex shrink-0 relative overflow-hidden',
-        sizeClasses[size],
-        shape === 'circle' ? 'rounded-full' : 'rounded-xl',
-        className,
-      )}
-    >
-      {imageSrc ? (
-        <Image
-          src={imageSrc}
-          alt={alt ?? name ?? 'Avatar'}
-          fill
-          className="object-cover"
-          sizes={`${parseInt(sizeClasses[size]) * 4}px`}
-        />
-      ) : (
-        <span
-          className={clsx(
-            'flex h-full w-full items-center justify-center font-semibold text-white select-none',
-            bgColor,
-          )}
-          aria-hidden="true"
-        >
-          {displayInitials}
-        </span>
-      )}
-
-      {status && (
-        <span
-          className={clsx(
-            'absolute rounded-full border-2 border-white dark:border-gray-900',
-            statusSizeClasses[size],
-            statusColorClasses[status],
-            positionClasses[statusPosition],
-          )}
-          aria-label={`Status: ${status}`}
-        />
-      )}
+  const avatarContent = hasImage ? (
+    <Image
+      src={src}
+      alt={effectiveAlt}
+      fill
+      className={clsx('object-cover', shapeClass)}
+      sizes={`${sizeClasses[size].split(' ')[0].replace('h-', '')}px`}
+    />
+  ) : effectiveInitials ? (
+    <span className={clsx('flex h-full w-full items-center justify-center font-medium text-white', sizeClasses[size])}>
+      {effectiveInitials}
+    </span>
+  ) : (
+    <span className={clsx('flex h-full w-full items-center justify-center text-muted', sizeClasses[size])}>
+      <svg className="h-1/2 w-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M18 10c0 3.866-3.134 7-7 7s-7-3.134-7-7 3.134-7 7-7 7 3.134 7 7z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M2 20c0-3.866 3.134-7 7-7h10c3.866 0 7 3.134 7 7" />
+      </svg>
     </span>
   );
-}
 
-/**
- * AvatarGroup - for stacked avatars with overlap
- */
-interface TailAdminAvatarGroupProps {
-  avatars: Array<{
-    src?: string;
-    alt?: string;
-    name?: string;
-    initials?: string;
-    size?: AvatarSize;
-  }>;
-  max?: number;
-  size?: AvatarSize;
-  className?: string;
+  const statusIndicator = status ? (
+    <span
+      className={clsx(
+        'absolute rounded-full border-2',
+        statusSizes[size],
+        statusColors[status],
+        statusPositions[statusPosition]
+      )}
+      aria-label={`Status: ${status}`}
+    />
+  ) : null;
+
+  return (
+    <div
+      className={clsx('relative inline-flex shrink-0', shapeClass, className)}
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); }} : undefined}
+    >
+      <div className={clsx('relative bg-canvas overflow-hidden', sizeClasses[size], shapeClass)}>
+        {avatarContent}
+        {statusIndicator}
+      </div>
+    </div>
+  );
 }
 
 export function TailAdminAvatarGroup({
@@ -165,31 +134,34 @@ export function TailAdminAvatarGroup({
   max = 5,
   size = 'md',
   className,
-}: TailAdminAvatarGroupProps) {
-  const visible = avatars.slice(0, max);
-  const remaining = avatars.length - max;
-  const overlap = -8;
+}: {
+  avatars: Array<{ src?: string; alt?: string; initials?: string; name?: string }>;
+  max?: number;
+  size?: TailAdminAvatarProps['size'];
+  className?: string;
+}) {
+  const visibleAvatars = avatars.slice(0, max);
+  const remainingCount = avatars.length - max;
 
   return (
     <div className={clsx('flex -space-x-2', className)} aria-label={`${avatars.length} people`}>
-      {visible.map((avatar, index) => (
+      {visibleAvatars.map((avatar, index) => (
         <TailAdminAvatar
           key={index}
-          {...avatar}
+          src={avatar.src}
+          alt={avatar.alt}
+          initials={avatar.initials}
+          name={avatar.name}
           size={size}
-          className={clsx('ring-2 ring-white dark:ring-gray-900', index === 0 && 'z-10')}
+          className="ring-2 ring-white dark:ring-gray-900"
         />
       ))}
-      {remaining > 0 && (
-        <span
-          className={clsx(
-            'inline-flex shrink-0 items-center justify-center font-medium text-white bg-gray-500',
-            sizeClasses[size],
-            'rounded-full ring-2 ring-white dark:ring-gray-900',
-          )}
-        >
-          +{remaining}
-        </span>
+      {remainingCount > 0 && (
+        <TailAdminAvatar
+          size={size}
+          initials={`+${remainingCount}`}
+          className="ring-2 ring-white dark:ring-gray-900 bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400"
+        />
       )}
     </div>
   );

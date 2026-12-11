@@ -1,18 +1,15 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import clsx from 'clsx';
+import { TailAdminIcon } from './Icon';
 
-/**
- * TailAdmin Tabs component - replaces MUI Tabs
- * Supports line, enclosed, and soft variants
- */
 export interface TabItem {
   label: string;
   icon?: ReactNode;
   count?: number;
   disabled?: boolean;
-  key?: string;
+  href?: string;
 }
 
 interface TailAdminTabsProps {
@@ -21,7 +18,10 @@ interface TailAdminTabsProps {
   onChange: (index: number) => void;
   variant?: 'line' | 'enclosed' | 'soft';
   className?: string;
+  fullWidth?: boolean;
+  // Backward compatibility
   ariaLabel?: string;
+  ariaLabelledBy?: string;
 }
 
 export function TailAdminTabs({
@@ -30,108 +30,113 @@ export function TailAdminTabs({
   onChange,
   variant = 'line',
   className,
+  fullWidth = false,
   ariaLabel = 'Tab navigation',
 }: TailAdminTabsProps) {
+  const baseStyles = 'flex items-center gap-1 text-sm font-medium transition-colors duration-150';
   const variantStyles = {
-    line: 'border-b border-line',
-    enclosed: 'bg-canvas rounded-lg p-1',
-    soft: 'bg-transparent',
+    line: 'border-b-2 border-transparent',
+    enclosed: 'rounded-lg',
+    soft: 'rounded-lg',
   };
-
-  const tabStyles = {
-    line: 'border-b-2 -mb-px',
-    enclosed: 'rounded-md',
-    soft: 'rounded-md',
-  };
-
   const activeStyles = {
-    line: 'border-brand-500 text-brand-600 dark:text-brand-300',
-    enclosed: 'bg-white text-brand-600 dark:bg-brand-600 dark:text-white shadow-theme-xs',
-    soft: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300',
+    line: 'text-brand-600 border-brand-600 dark:text-brand-400 dark:border-brand-400',
+    enclosed: 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300',
+    soft: 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300',
   };
-
   const inactiveStyles = {
-    line: 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white',
-    enclosed: 'text-gray-700 hover:bg-white/50 dark:text-gray-300 dark:hover:bg-white/10',
-    soft: 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white',
+    line: 'text-muted hover:text-secondary hover:border-transparent',
+    enclosed: 'text-muted hover:bg-gray-100 dark:hover:bg-white/5',
+    soft: 'text-muted hover:bg-gray-100 dark:hover:bg-white/5',
   };
 
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={clsx('flex gap-1 overflow-x-auto', variantStyles[variant], className)}
+      className={clsx(
+        'flex',
+        fullWidth ? 'w-full' : '',
+        variant === 'line' ? 'border-b border-line' : 'gap-1',
+        className
+      )}
     >
-      {tabs.map((tab, index) => (
-        <button
-          key={tab.key ?? tab.label}
-          role="tab"
-          id={`tab-${index}`}
-          aria-selected={activeTab === index}
-          aria-controls={`tabpanel-${index}`}
-          tabIndex={activeTab === index ? 0 : -1}
-          disabled={tab.disabled}
-          onClick={() => !tab.disabled && onChange(index)}
-          onKeyDown={(e) => {
-            if (tab.disabled) return;
-            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-              e.preventDefault();
-              const next = (index + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
-              if (!tabs[next].disabled) {
-                onChange(next);
-                document.getElementById(`tab-${next}`)?.focus();
-              }
-            }
-          }}
-          className={clsx(
-            'shrink-0 px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 whitespace-nowrap',
-            tabStyles[variant],
-            activeTab === index ? activeStyles[variant] : inactiveStyles[variant],
-            tab.disabled && 'opacity-50 cursor-not-allowed',
-          )}
-        >
-          <span className="flex items-center gap-1.5">
-            {tab.icon && <span className="flex size-4" aria-hidden="true">{tab.icon}</span>}
-            {tab.label}
+      {tabs.map((tab, index) => {
+        const isActive = index === activeTab;
+        const isDisabled = tab.disabled;
+
+        return (
+          <button
+            key={index}
+            role="tab"
+            aria-selected={isActive}
+            aria-disabled={isDisabled}
+            aria-controls={`tabpanel-${index}`}
+            id={`tab-${index}`}
+            tabIndex={isActive ? 0 : -1}
+            onClick={() => !isDisabled && onChange(index)}
+            disabled={isDisabled}
+            className={clsx(
+              baseStyles,
+              variantStyles[variant],
+              isActive ? activeStyles[variant] : inactiveStyles[variant],
+              isDisabled && 'opacity-50 cursor-not-allowed',
+              fullWidth ? 'flex-1 justify-center' : 'px-4 py-2.5',
+              tab.icon && 'flex items-center gap-2',
+              variant === 'line' && 'pb-3 -mb-px',
+              variant !== 'line' && 'px-3 py-2'
+            )}
+          >
+            {tab.icon && <span className="flex-shrink-0" aria-hidden="true">{tab.icon}</span>}
+            <span>{tab.label}</span>
             {tab.count !== undefined && tab.count > 0 && (
               <span
                 className={clsx(
-                  'inline-flex items-center justify-center min-w-5 h-5 rounded-full px-1.5 text-[10px] font-semibold',
-                  activeTab === index
-                    ? variant === 'enclosed'
-                      ? 'bg-white/30 text-brand-600 dark:bg-white/20 dark:text-white'
-                      : 'bg-brand-100 text-brand-600 dark:bg-brand-400/20 dark:text-brand-200'
-                    : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300',
+                  'ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full',
+                  isActive
+                    ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300'
+                    : 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400'
                 )}
               >
                 {tab.count}
               </span>
             )}
-          </span>
-        </button>
-      ))}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-/**
- * TabPanel - use with TailAdminTabs for accessible tab panels
- */
-interface TailAdminTabPanelProps {
-  children?: ReactNode;
-  index: number;
-  value: number;
+interface TailAdminTabPanelsProps {
+  children: ReactNode;
   className?: string;
 }
 
-export function TailAdminTabPanel({ children, index, value, className }: TailAdminTabPanelProps) {
-  if (value !== index) return null;
+export function TailAdminTabPanels({ children, className }: TailAdminTabPanelsProps) {
+  return <div className={clsx('mt-4', className)}>{children}</div>;
+}
+
+interface TailAdminTabPanelProps {
+  index: number;
+  activeIndex?: number;
+  children: ReactNode;
+  className?: string;
+  // Backward compatibility
+  value?: number;
+}
+
+export function TailAdminTabPanel({ index, activeIndex, children, className, value }: TailAdminTabPanelProps) {
+  // Support both index/activeIndex and value props for backward compatibility
+  const isActive = value !== undefined ? value === index : (activeIndex !== undefined ? activeIndex === index : false);
+  if (!isActive) return null;
+
   return (
     <div
       role="tabpanel"
-      id={`tabpanel-${index}`}
       aria-labelledby={`tab-${index}`}
-      className={clsx('mt-4', className)}
+      id={`tabpanel-${index}`}
+      className={clsx('animate-fade-in', className)}
     >
       {children}
     </div>

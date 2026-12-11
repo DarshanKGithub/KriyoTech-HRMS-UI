@@ -18,7 +18,13 @@ export type TailAdminIconName =
   | 'people' | 'directory' | 'hierarchy' | 'recruitment' | 'clients' | 'packages' | 'tickets'
   | 'requests' | 'engagement' | 'workflow' | 'performance' | 'goals' | 'training'
   | 'docs' | 'campaign' | 'badge' | 'problem' | 'helpdesk' | 'todo' | 'services'
-  | 'notification-center' | 'notification-settings';
+  | 'notification-center' | 'notification-settings'
+  // Additional commonly used icons
+  | 'briefcase' | 'users' | 'file-text';
+
+export interface TailAdminIconProps extends SVGProps<SVGSVGElement> {
+  name: TailAdminIconName;
+}
 
 const paths: Record<TailAdminIconName, ReactNode> = {
   // HR Module icons (original)
@@ -335,6 +341,31 @@ const paths: Record<TailAdminIconName, ReactNode> = {
     </>
   ),
 
+  // Additional commonly used icons
+  briefcase: (
+    <>
+      <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2Z" />
+      <path d="M4 8h16" />
+      <path d="M8 12h8" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    </>
+  ),
+  'file-text': (
+    <>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+      <path d="M14 2v6h6" />
+      <path d="M16 13H8" />
+      <path d="M16 17H8" />
+      <path d="M10 9H8" />
+    </>
+  ),
+
   // Navigation & UI icons
   home: (
     <>
@@ -524,7 +555,7 @@ const paths: Record<TailAdminIconName, ReactNode> = {
     </>
   ),
 
-// Additional UI icons
+  // Additional UI icons
   fingerprint: (
     <>
       <path d="M23 13c-3.2 0-6.4 1.4-8.7 4.1C11.6 18.8 8.4 20 5 20c-3.3 0-6.5-1.2-8.7-3.8C-.8 14.3 0 11.1 3.2 8.5 6.7 5.8 11.5 4 17 4c5.4 0 10.2 1.8 13 5.5" />
@@ -611,6 +642,6 @@ const paths: Record<TailAdminIconName, ReactNode> = {
   ),
 };
 
-export function TailAdminIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: TailAdminIconName }) {
+export function TailAdminIcon({ name, ...props }: TailAdminIconProps) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[name]}</svg>;
 }

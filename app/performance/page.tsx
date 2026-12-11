@@ -24,6 +24,7 @@ import {
   TailAdminInput,
   TailAdminAlert,
   LinearProgress,
+  type TailAdminIconName,
 } from '@/components/tailadmin';
 
 const API_BASE = getApiBaseUrl();
@@ -170,7 +171,7 @@ export default function PerformancePage() {
     { label: 'Active Goals', icon: 'target' },
     { label: 'KPI Tracking', icon: 'trending-up' },
     { label: 'Appraisals', icon: 'assignment' },
-  ];
+  ] as const satisfies readonly { label: string; icon: TailAdminIconName }[];
 
   const getStatusColor = (status: string): 'primary' | 'success' | 'warning' | 'error' | 'info' | 'light' | 'dark' => {
     switch (status.toLowerCase()) {
@@ -297,7 +298,7 @@ export default function PerformancePage() {
 
         {/* Tabs */}
         <TailAdminTabs
-          tabs={tabs.map(t => ({ label: t.label, icon: <TailAdminIcon name={t.icon as any} className="size-4" /> }))}
+          tabs={tabs.map(t => ({ label: t.label, icon: <TailAdminIcon name={t.icon} className="size-4" /> }))}
           activeTab={activeTab}
           onChange={setActiveTab}
           variant="line"

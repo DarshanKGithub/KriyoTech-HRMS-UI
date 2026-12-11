@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo, type ReactNode } from 'react';
+import clsx from 'clsx';
 import {
   LineChart,
   Line,
@@ -19,508 +21,350 @@ import {
   RadialBarChart,
   RadialBar,
 } from 'recharts';
-import type { ReactNode } from 'react';
-import clsx from 'clsx';
-import { TailAdminCard } from './Card';
+import { TailAdminLoadingState } from './LoadingState';
 
-/**
- * TailAdmin Chart components - Recharts wrapper with TailAdmin styling
- * Provides consistent theming and responsive behavior
- */
-
-export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'radial';
-
-export interface ChartDataPoint {
-  [key: string]: string | number | Date;
-}
-
-export interface ChartSeries {
-  key: string;
-  name: string;
-  color?: string;
-  type?: 'line' | 'area' | 'bar';
-}
-
-interface BaseChartProps {
-  data: ChartDataPoint[];
+interface TailAdminChartProps {
+  type: 'line' | 'area' | 'bar' | 'pie' | 'radial';
+  data: Record<string, unknown>[];
+  xKey?: string;
+  yKeys: string | string[];
+  colors?: string[];
+  height?: number;
   width?: number;
-  height: number;
-  margin?: { top?: number; right?: number; bottom?: number; left?: number };
   className?: string;
   loading?: boolean;
-  emptyMessage?: string;
-  title?: string;
-  subtitle?: string;
-  legend?: boolean;
-  tooltip?: boolean;
-  grid?: boolean;
-  xAxisKey?: string;
-  yAxisKeys?: string[];
-  colors?: string[];
-  onClick?: (dataPoint: ChartDataPoint, seriesKey: string) => void;
-}
-
-interface LineChartProps extends BaseChartProps {
-  type: 'line';
-  series: ChartSeries[];
-  curve?: 'linear' | 'monotone' | 'natural' | 'step' | 'stepBefore' | 'stepAfter';
-  dot?: boolean;
-  activeDot?: boolean;
-}
-
-interface AreaChartProps extends BaseChartProps {
-  type: 'area';
-  series: ChartSeries[];
-  curve?: 'linear' | 'monotone' | 'natural' | 'step' | 'stepBefore' | 'stepAfter';
+  showLegend?: boolean;
+  showGrid?: boolean;
+  showTooltip?: boolean;
+  showXAxis?: boolean;
+  showYAxis?: boolean;
+  tooltipFormatter?: (value: number, name: string) => [ReactNode, ReactNode];
+  tooltipContent?: ReactNode;
+  legendPosition?: 'top' | 'bottom' | 'left' | 'right';
   stacked?: boolean;
-  opacity?: number;
-}
-
-interface BarChartProps extends BaseChartProps {
-  type: 'bar';
-  series: ChartSeries[];
-  stacked?: boolean;
-  layout?: 'vertical' | 'horizontal';
   barSize?: number;
-  radius?: number | [number, number, number, number];
-}
-
-interface PieChartProps extends BaseChartProps {
-  type: 'pie';
-  series: ChartSeries;
+  radius?: number;
   innerRadius?: number;
-  outerRadius?: number;
   startAngle?: number;
   endAngle?: number;
-  label?: boolean;
-  labelLine?: boolean;
 }
-
-interface RadialBarChartProps extends BaseChartProps {
-  type: 'radial';
-  series: ChartSeries;
-  innerRadius?: number;
-  background?: boolean;
-}
-
-export type TailAdminChartProps =
-  | LineChartProps
-  | AreaChartProps
-  | BarChartProps
-  | PieChartProps
-  | RadialBarChartProps;
 
 const defaultColors = [
-  '#465fff', // primary
-  '#12b76a', // success
-  '#f79009', // warning
-  '#f04438', // error
-  '#2e90fa', // info
-  '#8b5cf6', // purple
-  '#ec4899', // pink
-  '#f97316', // orange
-  '#14b8a6', // teal
-  '#6366f1', // indigo
+  '#3B82F6', // brand-500
+  '#10B981', // success
+  '#F59E0B', // warning
+  '#EF4444', // error
+  '#06B6D4', // info
+  '#8B5CF6', // violet
+  '#EC4899', // pink
+  '#F97316', // orange
 ];
 
-function getColor(index: number, colors?: string[]): string {
-  const palette = colors ?? defaultColors;
-  return palette[index % palette.length];
-}
-
-function DefaultTooltip({ active, payload, label }: any) {
-  if (!active || !payload) return null;
-
-  return (
-    <div className="rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-theme-lg p-3 min-w-[160px]">
-      <p className="font-medium text-gray-900 dark:text-white mb-2">{label}</p>
-      {payload.map((entry: any, index: number) => (
-        <div key={index} className="flex items-center gap-2 text-sm">
-          <span
-            className="w-3 h-3 rounded-full"
-            style={{ backgroundColor: entry.color }}
-          />
-          <span className="font-medium text-gray-900 dark:text-white">{entry.name}:</span>
-          <span className="text-gray-500 dark:text-gray-400">
-            {typeof entry.value === 'number' ? entry.value.toLocaleString() : entry.value}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function DefaultLegend({ payload }: any) {
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      {payload.map((entry: any) => (
-        <div key={entry.id} className="flex items-center gap-2">
-          <span
-            className="w-3 h-3 rounded-full"
-            style={{ backgroundColor: entry.color }}
-          />
-          <span className="text-sm text-gray-700 dark:text-gray-300">{entry.value}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function renderLineChart({
-  data,
-  margin,
-  xAxisKey,
-  grid,
-  tooltip,
-  legend,
-  series,
-  colors,
-  curve = 'monotone',
-  dot = false,
-  activeDot,
-  onClick,
-}: LineChartProps) {
-  return (
-    <LineChart data={data} margin={margin} onClick={onClick as any}>
-      {grid && <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200 dark:stroke-gray-700" />}
-      <XAxis
-        dataKey={xAxisKey}
-        tick={{ fill: '#667085', fontSize: 12 }}
-        axisLine={{ stroke: '#e4e7ec' }}
-        tickLine={{ stroke: '#e4e7ec' }}
-      />
-      <YAxis
-        tick={{ fill: '#667085', fontSize: 12 }}
-        axisLine={{ stroke: '#e4e7ec' }}
-        tickLine={{ stroke: '#e4e7ec' }}
-      />
-      {tooltip && <Tooltip content={<DefaultTooltip />} />}
-      {legend && <Legend content={<DefaultLegend />} wrapperStyle={{ paddingTop: 20 }} />}
-      {series.map((seriesItem, index) => (
-        <Line
-          key={seriesItem.key}
-          type={curve}
-          dataKey={seriesItem.key}
-          name={seriesItem.name}
-          stroke={seriesItem.color ?? getColor(index, colors)}
-          strokeWidth={2}
-          dot={dot}
-          activeDot={activeDot ?? { r: 6, strokeWidth: 2 }}
-          isAnimationActive={true}
-        />
-      ))}
-    </LineChart>
-  );
-}
-
-function renderAreaChart({
-  data,
-  margin,
-  xAxisKey,
-  grid,
-  tooltip,
-  legend,
-  series,
-  colors,
-  curve = 'monotone',
-  stacked = false,
-  opacity = 0.3,
-  onClick,
-}: AreaChartProps) {
-  return (
-    <AreaChart data={data} margin={margin} onClick={onClick as any}>
-      {grid && <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200 dark:stroke-gray-700" />}
-      <XAxis
-        dataKey={xAxisKey}
-        tick={{ fill: '#667085', fontSize: 12 }}
-        axisLine={{ stroke: '#e4e7ec' }}
-        tickLine={{ stroke: '#e4e7ec' }}
-      />
-      <YAxis
-        tick={{ fill: '#667085', fontSize: 12 }}
-        axisLine={{ stroke: '#e4e7ec' }}
-        tickLine={{ stroke: '#e4e7ec' }}
-      />
-      {tooltip && <Tooltip content={<DefaultTooltip />} />}
-      {legend && <Legend content={<DefaultLegend />} wrapperStyle={{ paddingTop: 20 }} />}
-      {series.map((seriesItem, index) => (
-        <Area
-          key={seriesItem.key}
-          type={curve}
-          dataKey={seriesItem.key}
-          name={seriesItem.name}
-          stroke={seriesItem.color ?? getColor(index, colors)}
-          fill={seriesItem.color ?? getColor(index, colors)}
-          fillOpacity={opacity}
-          stackId={stacked ? 'stack' : undefined}
-          isAnimationActive={true}
-        />
-      ))}
-    </AreaChart>
-  );
-}
-
-function renderBarChart({
-  data,
-  margin,
-  xAxisKey,
-  grid,
-  tooltip,
-  legend,
-  series,
-  colors,
-  stacked = false,
-  layout = 'vertical',
-  barSize,
-  radius,
-  onClick,
-}: BarChartProps) {
-  return (
-    <BarChart data={data} layout={layout} margin={margin} onClick={onClick as any}>
-      {grid && <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200 dark:stroke-gray-700" />}
-      <XAxis
-        dataKey={layout === 'horizontal' ? undefined : xAxisKey}
-        type={layout === 'horizontal' ? 'number' : 'category'}
-        tick={{ fill: '#667085', fontSize: 12 }}
-        axisLine={{ stroke: '#e4e7ec' }}
-        tickLine={{ stroke: '#e4e7ec' }}
-      />
-      <YAxis
-        dataKey={layout === 'horizontal' ? xAxisKey : undefined}
-        type={layout === 'horizontal' ? 'category' : 'number'}
-        tick={{ fill: '#667085', fontSize: 12 }}
-        axisLine={{ stroke: '#e4e7ec' }}
-        tickLine={{ stroke: '#e4e7ec' }}
-      />
-      {tooltip && <Tooltip content={<DefaultTooltip />} />}
-      {legend && <Legend content={<DefaultLegend />} wrapperStyle={{ paddingTop: 20 }} />}
-      {series.map((seriesItem, index) => (
-        <Bar
-          key={seriesItem.key}
-          dataKey={seriesItem.key}
-          name={seriesItem.name}
-          fill={seriesItem.color ?? getColor(index, colors)}
-          radius={radius}
-          barSize={barSize}
-          stackId={stacked ? 'stack' : undefined}
-          isAnimationActive={true}
-        />
-      ))}
-    </BarChart>
-  );
-}
-
-function renderPieChart({
-  data,
-  xAxisKey,
-  tooltip,
-  legend,
-  series,
-  colors,
-  innerRadius = 60,
-  outerRadius = 100,
-  startAngle = 0,
-  endAngle = 360,
-  label,
-  labelLine = true,
-  onClick,
-}: PieChartProps) {
-  return (
-    <PieChart onClick={onClick as any}>
-      <Pie
-        data={data}
-        cx="50%"
-        cy="50%"
-        innerRadius={innerRadius}
-        outerRadius={outerRadius}
-        startAngle={startAngle}
-        endAngle={endAngle}
-        dataKey={series.key}
-        nameKey={xAxisKey ?? 'name'}
-        label={label ?? ((payload: any) => `${payload.name} ${(payload.percent * 100).toFixed(0)}%`)}
-        labelLine={labelLine}
-      >
-        {data.map((_, index) => (
-          <Cell key={`cell-${index}`} fill={getColor(index, colors)} />
-        ))}
-      </Pie>
-      {tooltip && <Tooltip content={<DefaultTooltip />} />}
-      {legend && <Legend content={<DefaultLegend />} />}
-    </PieChart>
-  );
-}
-
-function renderRadialBarChart({
-  data,
-  xAxisKey,
-  tooltip,
-  legend,
-  series,
-  colors,
-  innerRadius = 60,
-  background = false,
-  onClick,
-}: RadialBarChartProps) {
-  return (
-    <RadialBarChart data={data} cx="50%" cy="50%" innerRadius={innerRadius} onClick={onClick as any}>
-      <RadialBar
-        dataKey={series.key}
-        background={background}
-      >
-        {data.map((_, index) => (
-          <Cell key={`cell-${index}`} fill={getColor(index, colors)} />
-        ))}
-      </RadialBar>
-      {tooltip && <Tooltip content={<DefaultTooltip />} />}
-      {legend && <Legend content={<DefaultLegend />} />}
-    </RadialBarChart>
-  );
-}
-
 export function TailAdminChart({
+  type,
   data,
+  xKey = 'name',
+  yKeys,
+  colors = defaultColors,
+  height = 300,
   width,
-  height,
-  margin = { top: 10, right: 20, bottom: 20, left: 20 },
   className,
   loading = false,
-  emptyMessage = 'No data available',
-  title,
-  subtitle,
-  legend = true,
-  tooltip = true,
-  grid = true,
-  xAxisKey,
-  yAxisKeys,
-  colors,
-  onClick,
-  ...rest
+  showLegend = true,
+  showGrid = true,
+  showTooltip = true,
+  showXAxis = true,
+  showYAxis = true,
+  tooltipFormatter,
+  tooltipContent,
+  legendPosition = 'bottom',
+  stacked = false,
+  barSize,
+  radius,
+  innerRadius,
+  startAngle = 0,
+  endAngle = 360,
 }: TailAdminChartProps) {
-  const hasData = data && data.length > 0;
+  const yKeyArray = useMemo(() => (Array.isArray(yKeys) ? yKeys : [yKeys]), [yKeys]);
 
   if (loading) {
     return (
-      <TailAdminCard className={className}>
-        <div role="status" aria-label="Loading chart" className="animate-pulse h-full w-full flex items-center justify-center">
-          <div className="h-[200px] w-full rounded-lg bg-canvas" />
-        </div>
-      </TailAdminCard>
-    );
-  }
-
-  if (!hasData) {
-    return (
-      <TailAdminCard className={clsx('flex items-center justify-center min-h-[300px]', className)}>
-        <div className="text-center text-muted">
-          <svg className="mx-auto mb-3 size-12 text-gray-300 dark:text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M3 3v18h18" />
-            <path d="m19 9-5 5-4-4-3 3" />
-          </svg>
-          <p className="font-medium">{emptyMessage}</p>
-        </div>
-      </TailAdminCard>
-    );
-  }
-
-  let chartContent: ReactNode = null;
-
-  switch (rest.type) {
-    case 'line':
-      chartContent = renderLineChart(rest as LineChartProps);
-      break;
-    case 'area':
-      chartContent = renderAreaChart(rest as AreaChartProps);
-      break;
-    case 'bar':
-      chartContent = renderBarChart(rest as BarChartProps);
-      break;
-    case 'pie':
-      chartContent = renderPieChart(rest as PieChartProps);
-      break;
-    case 'radial':
-      chartContent = renderRadialBarChart(rest as RadialBarChartProps);
-      break;
-  }
-
-  return (
-    <TailAdminCard className={clsx('overflow-hidden', className)}>
-      {(title || subtitle) && (
-        <div className="px-5 py-4 border-b border-line">
-          {title && <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h3>}
-          {subtitle && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{subtitle}</p>}
-        </div>
-      )}
-      <div className="p-5">
-        <ResponsiveContainer width={width ?? '100%'} height={height}>
-          {chartContent}
-        </ResponsiveContainer>
+      <div className={clsx('relative', className)} style={{ height, width }}>
+        <TailAdminLoadingState label="Loading chart..." />
       </div>
-    </TailAdminCard>
+    );
+  }
+
+  if (!data || data.length === 0) {
+    return (
+      <div className={clsx('relative flex items-center justify-center', className)} style={{ height, width }}>
+        <p className="text-muted">No data available</p>
+      </div>
+    );
+  }
+
+  const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number; name: string; color: string; dataKey: string }>; label?: string }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div
+          className="rounded-lg border border-line bg-white dark:bg-gray-900 shadow-theme-lg p-3"
+          style={{ minWidth: 160 }}
+        >
+          <p className="font-medium text-secondary mb-2">{label}</p>
+          {payload.map((entry, index) => (
+            <div key={index} className="flex items-center gap-2 text-sm">
+              <span className="size-2 rounded-full" style={{ backgroundColor: entry.color }} />
+              <span className="text-muted">{entry.name}:</span>
+              <span className="font-medium text-secondary">
+                {tooltipFormatter ? tooltipFormatter(entry.value, entry.name)[0] : entry.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  const chartProps = {
+    data,
+    margin: { top: 20, right: 30, left: 20, bottom: showXAxis ? 20 : 0 },
+  };
+
+  const showLegendComponent = showLegend;
+
+  switch (type) {
+    case 'line':
+      return (
+        <div className={clsx('relative', className)} style={{ height, width }}>
+          <ResponsiveContainer {...chartProps}>
+            <LineChart>
+              {showGrid && <CartesianGrid strokeDasharray="3 3" className="stroke-line" vertical={false} />}
+              {showXAxis && <XAxis dataKey={xKey} className="text-xs text-muted" tickLine={false} axisLine={false} />}
+              {showYAxis && <YAxis className="text-xs text-muted" tickLine={false} axisLine={false} />}
+              {showTooltip && <Tooltip content={<CustomTooltip />} />}
+              {showLegendComponent && <Legend />}
+              {yKeyArray.map((key, index) => (
+                <Line
+                  key={key}
+                  type="monotone"
+                  dataKey={key}
+                  stroke={colors[index % colors.length]}
+                  strokeWidth={2}
+                  dot={false}
+                  activeDot={{ r: 6, strokeWidth: 2 }}
+                />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      );
+
+    case 'area':
+      return (
+        <div className={clsx('relative', className)} style={{ height, width }}>
+          <ResponsiveContainer {...chartProps}>
+            <AreaChart>
+              {showGrid && <CartesianGrid strokeDasharray="3 3" className="stroke-line" vertical={false} />}
+              {showXAxis && <XAxis dataKey={xKey} className="text-xs text-muted" tickLine={false} axisLine={false} />}
+              {showYAxis && <YAxis className="text-xs text-muted" tickLine={false} axisLine={false} />}
+              {showTooltip && <Tooltip content={<CustomTooltip />} />}
+              {showLegendComponent && <Legend />}
+              {yKeyArray.map((key, index) => (
+                <Area
+                  key={key}
+                  type="monotone"
+                  dataKey={key}
+                  stroke={colors[index % colors.length]}
+                  fill={colors[index % colors.length]}
+                  fillOpacity={0.15}
+                  strokeWidth={2}
+                />
+              ))}
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      );
+
+    case 'bar':
+      return (
+        <div className={clsx('relative', className)} style={{ height, width }}>
+          <ResponsiveContainer {...chartProps}>
+            <BarChart layout="vertical" data={data}>
+              {showGrid && <CartesianGrid strokeDasharray="3 3" className="stroke-line" horizontal={false} />}
+              <XAxis type="number" className="text-xs text-muted" tickLine={false} axisLine={false} />
+              <YAxis type="category" dataKey={xKey} className="text-xs text-muted" tickLine={false} axisLine={false} width={100} />
+              {showTooltip && <Tooltip content={<CustomTooltip />} />}
+              {showLegendComponent && <Legend />}
+              {yKeyArray.map((key, index) => (
+                <Bar
+                  key={key}
+                  dataKey={key}
+                  fill={colors[index % colors.length]}
+                  radius={[0, 4, 4, 0]}
+                  barSize={barSize}
+                  stackId={stacked ? 'a' : undefined}
+                />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      );
+
+    case 'pie':
+      return (
+        <div className={clsx('relative', className)} style={{ height, width }}>
+          <ResponsiveContainer {...chartProps}>
+            <PieChart>
+              <Pie
+                data={data}
+                cx="50%"
+                cy="50%"
+                innerRadius={innerRadius || 60}
+                outerRadius={radius || 80}
+                startAngle={startAngle}
+                endAngle={endAngle}
+                paddingAngle={2}
+                dataKey={yKeyArray[0]}
+                nameKey={xKey}
+                label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
+                labelLine={false}
+              >
+                {data.map((_, index) => (
+                  <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+                ))}
+              </Pie>
+              {showTooltip && <Tooltip content={<CustomTooltip />} />}
+              {showLegendComponent && <Legend />}
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      );
+
+    case 'radial':
+      // RadialBarChart uses dataKey on RadialBar, innerRadius/outerRadius are on RadialBarChart
+      // data prop goes on RadialBarChart, not RadialBar
+      return (
+        <div className={clsx('relative', className)} style={{ height, width }}>
+          <ResponsiveContainer {...chartProps}>
+            <RadialBarChart
+              innerRadius={innerRadius || '60%'}
+              outerRadius={radius || '80%'}
+              startAngle={startAngle}
+              endAngle={endAngle}
+              data={data}
+            >
+              {yKeyArray.map((key, index) => (
+                <RadialBar
+                  key={key}
+                  cx="50%"
+                  cy="50%"
+                  background
+                  dataKey={key}
+                >
+                  <Cell fill={colors[index % colors.length]} />
+                </RadialBar>
+              ))}
+              {showLegendComponent && <Legend />}
+            </RadialBarChart>
+          </ResponsiveContainer>
+        </div>
+      );
+
+    default:
+      return null;
+  }
+}
+
+interface TailAdminChartCardProps {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+export function TailAdminChartCard({ title, subtitle, action, children, className }: TailAdminChartCardProps) {
+  return (
+    <div className={clsx('rounded-2xl border border-line bg-white dark:bg-gray-900 p-5', className)}>
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h3 className="text-sm font-semibold text-secondary">{title}</h3>
+          {subtitle && <p className="mt-1 text-xs text-muted">{subtitle}</p>}
+        </div>
+        {action && <div>{action}</div>}
+      </div>
+      <div className="h-64">{children}</div>
+    </div>
   );
 }
 
-/**
- * Simple sparkline chart for inline metrics
- */
-interface SparklineProps {
+interface TailAdminSparklineProps {
   data: number[];
-  color?: 'primary' | 'success' | 'warning' | 'error' | 'info';
-  width?: number;
+  color?: string;
   height?: number;
+  width?: number;
   className?: string;
+  showArea?: boolean;
   onClick?: () => void;
 }
 
-export function Sparkline({ data, color = 'primary', width = 120, height = 40, className, onClick }: SparklineProps) {
-  if (!data.length) return null;
-
-  const colorMap = {
-    primary: '#465fff',
-    success: '#12b76a',
-    warning: '#f79009',
-    error: '#f04438',
-    info: '#2e90fa',
-  };
-
-  const strokeColor = colorMap[color];
-  const min = Math.min(...data);
-  const max = Math.max(...data);
-  const range = max - min || 1;
-
-  const points = data.map((value, index) => {
-    const x = (index / (data.length - 1)) * width;
-    const y = height - ((value - min) / range) * height;
-    return `${x},${y}`;
-  }).join(' ');
+export function TailAdminSparkline({
+  data,
+  color = defaultColors[0],
+  height = 40,
+  width,
+  className,
+  showArea = true,
+  onClick,
+}: TailAdminSparklineProps) {
+  const points = useMemo(() => {
+    if (data.length < 2) return '';
+    const max = Math.max(...data);
+    const min = Math.min(...data);
+    const range = max - min || 1;
+    return data
+      .map((value, index) => {
+        const x = (index / (data.length - 1)) * 100;
+        const y = 100 - ((value - min) / range) * 100;
+        return `${x}%,${y}%`;
+      })
+      .join(' ');
+  }, [data]);
 
   return (
     <svg
+      className={clsx('overflow-visible', className)}
       width={width}
       height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      className={clsx('cursor-pointer', className)}
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
       onClick={onClick}
-      role="img"
-      aria-label={`Sparkline chart with ${data.length} data points`}
+      style={{ cursor: onClick ? 'pointer' : 'default' }}
     >
-      <defs>
-        <linearGradient id="sparkline-gradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={strokeColor} stopOpacity="0.3" />
-          <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
-        </linearGradient>
-      </defs>
+      {showArea && (
+        <path
+          d={`M${points} L100,100 L0,100 Z`}
+          fill={color}
+          fillOpacity="0.1"
+        />
+      )}
       <path
         d={`M${points}`}
+        stroke={color}
+        strokeWidth="2"
         fill="none"
-        stroke={strokeColor}
-        strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d={`M${points} L${width},${height} L0,${height} Z`}
-        fill="url(#sparkline-gradient)"
-      />
+      {data.length > 0 && (
+        <circle
+          cx={data.length > 1 ? ((data.length - 1) / (data.length - 1)) * 100 : 50}
+          cy={100 - ((data[data.length - 1] - Math.min(...data)) / (Math.max(...data) - Math.min(...data) || 1)) * 100}
+          r="3"
+          fill={color}
+        />
+      )}
     </svg>
   );
 }

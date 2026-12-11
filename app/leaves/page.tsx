@@ -984,7 +984,7 @@ export default function LeavesPage() {
                     type="submit"
                     disabled={submitting || !formLeaveTypeId || !formStartDate || !formEndDate || !canRequestLeave}
                   >
-                    {submitting && <LinearProgress size="sm" className="mr-2" />}
+                    {submitting && <LinearProgress size="sm" className="mr-2" value={50} />}
                     Submit
                   </TailAdminButton>
                   <TailAdminButton

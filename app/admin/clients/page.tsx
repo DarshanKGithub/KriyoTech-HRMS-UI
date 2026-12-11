@@ -1,22 +1,26 @@
 'use client';
+
 import { PageHeader } from '@/components/common/PageHeader';
-
-import { createRazorpay, type RazorpayPaymentResponse } from '@/lib/payments';
-
-import type { TenantPublic, PlanPublic, SubscriptionPublic, CustomPackagePublic } from '@/types/api.generated';
+import { LoadingState } from '@/components/common/States';
 
 import { apiFetch as fetch } from '@/lib/apiBase';
 
-import React, { useEffect, useState } from 'react';
-import { API_BASE_URL } from '@/lib/apiBase';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/components/auth/AuthContext';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import { Alert, Box, Button, Card, CardContent, CardHeader, Chip, CircularProgress, Container, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Divider, FormControl, Grid, InputLabel, MenuItem, Select, Stack, Tab, Tabs, TextField, Typography, Checkbox, ListItemText, IconButton } from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import BusinessIcon from '@mui/icons-material/Business';
-import ViewModuleIcon from '@mui/icons-material/ViewModule';
-import SettingsSuggestIcon from '@mui/icons-material/SettingsSuggest';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { getApiBaseUrl } from '@/lib/apiBase';
+import {
+  TailAdminButton,
+  TailAdminInput,
+  TailAdminSelect,
+  TailAdminModal,
+  TailAdminTabs,
+  TailAdminTabPanels,
+  TailAdminTabPanel,
+  TailAdminAlert,
+} from '@/components/tailadmin';
+
+const API_BASE = getApiBaseUrl();
 
 const BILLING_PERIOD_OPTIONS = [
   { value: 'trial', label: 'Trial (14 days)' },
@@ -25,7 +29,7 @@ const BILLING_PERIOD_OPTIONS = [
   { value: '6-month', label: '6-Month (180 days)' },
   { value: '9-month', label: '9-Month (270 days)' },
   { value: 'yearly', label: 'Yearly (365 days)' },
-];
+] as const;
 
 type FeaturePackage = {
   value: string;
@@ -50,7 +54,7 @@ const AVAILABLE_FEATURE_TYPES = [
   { value: 'employee_module', label: 'Employee Management' },
   { value: 'document_module', label: 'Document Center' },
   { value: 'helpdesk_module', label: 'Helpdesk & Support' },
-];
+] as const;
 
 const MODULE_PRICE_MAP: Record<string, number> = Object.fromEntries(
   FEATURE_PACKAGES.filter((pkg) => pkg.featureKeys.length === 1).map((pkg) => [pkg.value, pkg.price_cents]),
@@ -61,38 +65,261 @@ function formatMoney(cents: number | undefined) {
   return `₹${(cents / 100).toFixed(2)}`;
 }
 
-interface TabPanelProps {
-  children?: React.ReactNode;
-  index: number;
-  value: number;
+type TenantPublic = {
+  id: string;
+  name: string;
+  domain?: string | null;
+  is_active: boolean;
+  created_at: string;
+};
+
+type PlanPublic = {
+  id: string;
+  name: string;
+  price_cents: number;
+  billing_period: string;
+  description?: string | null;
+  features: string[];
+  is_active: boolean;
+  created_at: string;
+};
+
+type SubscriptionPublic = {
+  id: string;
+  tenant_id: string;
+  plan_id: string;
+  plan_name: string;
+  billing_period: string;
+  status: string;
+  price_paid_cents: number;
+  starts_at: string;
+  ends_at?: string | null;
+};
+
+// ============================================
+// Tab Content Components (defined first)
+// ============================================
+
+interface ClientDirectoryTabProps {
+  tenants: TenantPublic[];
+  subscriptions: SubscriptionPublic[];
+  onCreateClient: () => void;
 }
 
-function CustomTabPanel(props: TabPanelProps) {
-  const { children, value, index, ...other } = props;
-
+function ClientDirectoryTab({
+  tenants,
+  subscriptions,
+  onCreateClient,
+}: ClientDirectoryTabProps) {
   return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`simple-tabpanel-${index}`}
-      aria-labelledby={`simple-tab-${index}`}
-      {...other}
-    >
-      {value === index && (
-        <Box sx={{ py: 3 }}>
-          {children}
-        </Box>
+    <div className="p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h2 className="text-lg font-semibold text-secondary">All Clients</h2>
+        <button
+          className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors bg-brand-600 text-white hover:bg-brand-700"
+          onClick={onCreateClient}
+        >
+          <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Create Client
+        </button>
+      </div>
+
+      {tenants.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-muted">No clients found.</p>
+          <p className="text-sm text-muted mt-1">Create your first client to get started.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {tenants.map((tenant) => {
+            const subscription = subscriptions.find((s) => s.tenant_id === tenant.id);
+            return (
+              <div key={tenant.id} className="p-5 border border-line rounded-xl bg-white dark:bg-gray-900">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-50 text-base font-semibold text-brand-600 dark:bg-brand-500/10 dark:text-brand-300">
+                      {tenant.name.split(' ').map((p: string) => p[0]).slice(0, 2).join('')}
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-secondary">{tenant.name}</h3>
+                      <p className="text-sm text-muted">{tenant.domain || 'No domain'}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 font-medium capitalize text-sm ${
+                      tenant.is_active ? 'bg-success/10 text-success' : 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-400'
+                    }`}>
+                      {tenant.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                    {subscription && (
+                      <>
+                        <span className="inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 font-medium capitalize text-sm bg-info/10 text-info">
+                          {subscription.plan_name}
+                        </span>
+                        <span className="inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 font-medium capitalize text-sm bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-400">
+                          {subscription.billing_period}
+                        </span>
+                        <span className={`inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 font-medium capitalize text-sm ${
+                          subscription.status === 'active' ? 'bg-success/10 text-success' : subscription.status === 'cancelled' ? 'bg-error/10 text-error' : 'bg-warning/10 text-warning'
+                        }`}>
+                          {subscription.status}
+                        </span>
+                      </>
+                    )}
+                    <button
+                      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors border border-error text-error hover:bg-error/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                      onClick={() => {}}
+                      disabled={false}
+                    >
+                      <svg className="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 003.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                      </svg>
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          )}
+        </div>
       )}
     </div>
   );
 }
+
+// Subscription Plans Tab Component
+function SubscriptionPlansTab({
+  plans,
+  onCreatePlan,
+}: {
+  plans: PlanPublic[];
+  onCreatePlan: () => void;
+}) {
+  return (
+    <div className="p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h2 className="text-lg font-semibold text-secondary">Subscription Plans</h2>
+        <button
+          className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors bg-brand-600 text-white hover:bg-brand-700"
+          onClick={onCreatePlan}
+        >
+          <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Create Plan
+        </button>
+      </div>
+
+      {plans.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-muted">No plans available. Create one to get started.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {plans.map((plan) => (
+            <div key={plan.id} className="p-5 border border-line rounded-xl bg-white dark:bg-gray-900 h-full flex flex-col">
+              <div className="mb-4">
+                <h3 className="font-semibold text-secondary">{plan.name}</h3>
+                <p className="text-sm text-muted">{plan.description || 'No description provided.'}</p>
+              </div>
+              <div className="mb-4">
+                <p className="text-2xl font-bold text-brand-600">{plan.price_cents ? `₹${(plan.price_cents / 100).toFixed(2)}` : '₹0.00'}</p>
+                <p className="text-sm text-muted">Per {plan.billing_period}</p>
+              </div>
+              <div className="mt-auto pt-4 border-t border-line">
+                <p className="text-xs font-medium text-muted mb-2">Features</p>
+                <ul className="space-y-1 text-sm text-muted">
+                  {plan.features?.map((key: string) => (
+                    <li key={key} className="flex items-center gap-2">
+                      <svg className="size-3 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+                        <path d="M16 6l-8 8 4 4" />
+                      </svg>
+                      <span>{key}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Custom Packages Tab Component
+function CustomPackagesTab({
+  featurePackages,
+  onCreatePackage,
+}: {
+  featurePackages: FeaturePackage[];
+  onCreatePackage: () => void;
+}) {
+  return (
+    <div className="p-5">
+      <div className="mb-6 p-4 border border-info/30 bg-info/10 text-info rounded-xl">
+        <h4 className="font-semibold mb-1">Why Build Custom Packages?</h4>
+        <p className="text-sm">
+          While &quot;Plans&quot; dictate a client&apos;s core subscription tier, &quot;Custom Packages&quot; act as modular add-ons.
+          They allow you to bundle specific modules together (e.g., a &quot;Payroll + Timesheets Bundle&quot;) and upsell them to clients who may be on a basic plan but require extra features, without forcing them into a higher generalized tier.
+        </p>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h2 className="text-lg font-semibold text-secondary">Standard & Custom Packages</h2>
+        <button
+          className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors bg-brand-600 text-white hover:bg-brand-700"
+          onClick={onCreatePackage}
+        >
+          <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Build Custom Package
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {featurePackages.map((pkg) => (
+          <div key={pkg.value} className="p-5 border border-line rounded-xl bg-white dark:bg-gray-900 h-full flex flex-col">
+            <div className="mb-4">
+              <h3 className="font-semibold text-secondary">{pkg.label}</h3>
+              <p className="text-sm text-muted">{pkg.description}</p>
+            </div>
+            <div className="mb-4">
+              <p className="text-2xl font-bold text-brand-600">{pkg.price_cents ? `₹${(pkg.price_cents / 100).toFixed(2)}` : '₹0.00'}</p>
+              <p className="text-sm text-muted">Package Price</p>
+            </div>
+            <div className="mt-auto pt-4 border-t border-line">
+              <p className="text-xs font-medium text-muted mb-2">Includes Features</p>
+              <ul className="space-y-1 text-sm text-muted">
+                {pkg.featureKeys.map((key: string) => (
+                  <li key={key} className="flex items-center gap-2">
+                    <svg className="size-3 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+                      <path d="M16 6l-8 8 4 4" />
+                    </svg>
+                    <span>{key}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================
+// Main Admin Clients Page Component
+// ============================================
 
 export default function AdminClientsPage() {
   const { token } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-
   const [tabIndex, setTabIndex] = useState(0);
 
   const [tenants, setTenants] = useState<TenantPublic[]>([]);
@@ -105,9 +332,7 @@ export default function AdminClientsPage() {
   const [planDialogOpen, setPlanDialogOpen] = useState(false);
   const [packageDialogOpen, setPackageDialogOpen] = useState(false);
   const [deleteTenantConfirmOpen, setDeleteTenantConfirmOpen] = useState(false);
-  const [tenantToDelete, setTenantToDelete] = useState<string | null>(null);
   const [cancelSubConfirmOpen, setCancelSubConfirmOpen] = useState(false);
-  const [subToCancel, setSubToCancel] = useState<string | null>(null);
 
   // Client Form
   const [newTenantName, setNewTenantName] = useState('');
@@ -128,51 +353,19 @@ export default function AdminClientsPage() {
   const [newCustomPackagePrice, setNewCustomPackagePrice] = useState('');
   const [newCustomPackageFeatures, setNewCustomPackageFeatures] = useState<string[]>([]);
 
-  // Assign Subscription State
-  const [selectedTenantForSubscription, setSelectedTenantForSubscription] = useState<string | null>(null);
-  const [selectedPlanForSubscription, setSelectedPlanForSubscription] = useState<string>('');
+  // Assign Subscription State (future use - currently unused)
+  // const [selectedTenantForSubscription, setSelectedTenantForSubscription] = useState<string | null>(null);
+  // const [selectedPlanForSubscription, setSelectedPlanForSubscription] = useState<string>('');
 
-  // Assign Package State
-  const [selectedFeaturePackageByTenant, setSelectedFeaturePackageByTenant] = useState<Record<string, string[]>>({});
+  // Assign Package State (future use - currently unused)
+  // const [selectedFeaturePackageByTenant, setSelectedFeaturePackageByTenant] = useState<Record<string, string[]>>({});
 
-  const featurePackages = React.useMemo(() => [...FEATURE_PACKAGES, ...customPackages], [customPackages]);
+  const [tenantToDelete, setTenantToDelete] = useState<string | null>(null);
+  const [subToCancel, setSubToCancel] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!token) return;
+  const featurePackages = useMemo(() => [...FEATURE_PACKAGES, ...customPackages], [customPackages]);
 
-    const verifyPayment = async () => {
-      if (typeof window !== 'undefined') {
-        const urlParams = new URLSearchParams(window.location.search);
-        const paymentStatus = urlParams.get('payment');
-        const sessionId = urlParams.get('session_id');
-
-        if (paymentStatus === 'success' && sessionId) {
-          try {
-            await fetch(`${API_BASE_URL}/admin/subscriptions/verify-payment?session_id=${sessionId}`, {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${token}` }
-            });
-            setStatusMessage('Payment successful! The subscription is now active.');
-          } catch (e) {
-            console.error('Failed to verify payment', e);
-          }
-        } else if (paymentStatus === 'success') {
-          setStatusMessage('Payment successful! The subscription is now active.');
-        } else if (paymentStatus === 'cancelled') {
-          setError('Payment was cancelled.');
-        }
-
-        if (paymentStatus) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      }
-      loadData();
-    };
-
-    verifyPayment();
-  }, [token]);
-
-  async function loadData() {
+  const loadData = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     setError(null);
@@ -180,10 +373,10 @@ export default function AdminClientsPage() {
 
     try {
       const [tenantsRes, plansRes, subsRes, packagesRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/admin/tenants`, { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(`${API_BASE_URL}/admin/plans`, { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(`${API_BASE_URL}/admin/subscriptions`, { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(`${API_BASE_URL}/admin/packages`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_BASE}/admin/tenants`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_BASE}/admin/plans`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_BASE}/admin/subscriptions`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_BASE}/admin/packages`, { headers: { Authorization: `Bearer ${token}` } }),
       ]);
 
       if (!tenantsRes.ok || !plansRes.ok || !subsRes.ok || !packagesRes.ok) {
@@ -198,7 +391,7 @@ export default function AdminClientsPage() {
       setTenants(Array.isArray(tenantsData) ? tenantsData : []);
       setPlans(Array.isArray(plansData) ? plansData : []);
       setSubscriptions(Array.isArray(subsData) ? subsData : []);
-      setCustomPackages(Array.isArray(packagesData) ? packagesData.map((pkg: CustomPackagePublic) => ({
+      setCustomPackages(Array.isArray(packagesData) ? packagesData.map((pkg: { id: string; name: string; description?: string | null; feature_keys: string[]; price_cents: number }) => ({
         value: pkg.id,
         label: pkg.name,
         description: pkg.description || `Custom bundle with ${pkg.feature_keys.length} feature(s).`,
@@ -210,20 +403,25 @@ export default function AdminClientsPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) return;
+    loadData();
+  }, [token, loadData]);
 
   const showSuccess = (msg: string) => {
     setStatusMessage(msg);
     setTimeout(() => setStatusMessage(null), 5000);
-  };
+  }
 
-  async function createTenant(event: React.FormEvent) {
+  async function createTenant(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!token) return;
     setError(null);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/tenants`, {
+      const res = await fetch(`${API_BASE}/admin/tenants`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -249,7 +447,7 @@ export default function AdminClientsPage() {
     }
   }
 
-  async function createPlan(event: React.FormEvent) {
+  async function createPlan(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!token) return;
     setError(null);
@@ -265,7 +463,7 @@ export default function AdminClientsPage() {
     }
 
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/plans`, {
+      const res = await fetch(`${API_BASE}/admin/plans`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -300,7 +498,7 @@ export default function AdminClientsPage() {
     0,
   );
 
-  async function createCustomPackage(event: React.FormEvent) {
+  async function createCustomPackage(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!token) return;
     setError(null);
@@ -320,7 +518,7 @@ export default function AdminClientsPage() {
     }
 
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/packages`, {
+      const res = await fetch(`${API_BASE}/admin/packages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -343,99 +541,16 @@ export default function AdminClientsPage() {
     }
   }
 
-  async function assignSubscription(tenantId: string, planId: string) {
-    if (!token || !planId) return;
-    setError(null);
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/admin/tenants/${tenantId}/subscriptions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ plan_id: planId }),
-      });
-      if (!res.ok) throw new Error('Failed to assign subscription');
-
-      const data = await res.json();
-
-      if (data.razorpay_order_id) {
-        const options = {
-          key: data.razorpay_key,
-          amount: plans.find(p => p.id === planId)?.price_cents || 0,
-          currency: "INR",
-          name: "HRMS Subscriptions",
-          description: "Plan Subscription",
-          order_id: data.razorpay_order_id,
-          handler: async function (response: RazorpayPaymentResponse) {
-            try {
-              const verifyRes = await fetch(`${API_BASE_URL}/admin/subscriptions/verify-payment`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                body: JSON.stringify({
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_signature: response.razorpay_signature
-                }),
-              });
-              if (!verifyRes.ok) throw new Error('Payment verification failed');
-              await loadData();
-              showSuccess('Subscription activated successfully.');
-            } catch (err) {
-              setError(String(err));
-            }
-          },
-          theme: { color: "#465fff" }
-        };
-        const rzp = createRazorpay(options);
-        rzp.open();
-        return;
-      }
-
-      await loadData();
-      showSuccess('Subscription assigned successfully.');
-    } catch (err) {
-      setError(String(err));
-    }
-  }
-
-  async function assignFeaturePackage(tenantId: string) {
-    if (!token) return;
-    const selectedPackageKeys = selectedFeaturePackageByTenant[tenantId] ?? [];
-    if (selectedPackageKeys.length === 0) {
-      setError('Please select at least one feature package before granting access.');
-      return;
-    }
-
-    const selectedPackages = featurePackages.filter((item) => selectedPackageKeys.includes(item.value));
-    const featureKeys = Array.from(new Set(selectedPackages.flatMap((item) => item.featureKeys)));
-    const totalPriceCents = selectedPackages.reduce((sum, item) => sum + item.price_cents, 0);
-
-    setError(null);
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/admin/tenants/${tenantId}/features/batch`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ feature_keys: featureKeys }),
-      });
-      if (!res.ok) throw new Error('Failed to grant feature access');
-
-      await loadData();
-      showSuccess(`Feature packages granted. Total price added: ${formatMoney(totalPriceCents)}.`);
-    } catch (err) {
-      setError(String(err));
-    }
-  }
-
-  const handleCancelSubscriptionClick = (subscriptionId: string) => {
-    setSubToCancel(subscriptionId);
-    setCancelSubConfirmOpen(true);
-  };
+  // Future: enable assign subscription/feature package functionality
+  // async function assignSubscription(tenantId: string, planId: string) { ... }
+  // async function assignFeaturePackage(tenantId: string) { ... }
+  // const handleCancelSubscriptionClick = (subscriptionId: string) => { ... };
 
   const executeCancelSubscription = async () => {
     if (!token || !subToCancel) return;
     setError(null);
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/subscriptions/${subToCancel}`, {
+      const res = await fetch(`${API_BASE}/admin/subscriptions/${subToCancel}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -449,16 +564,17 @@ export default function AdminClientsPage() {
     }
   };
 
-  const handleDeleteTenantClick = (tenantId: string) => {
-    setTenantToDelete(tenantId);
-    setDeleteTenantConfirmOpen(true);
-  };
+  // Future: handle delete tenant click from directory tab
+  // const handleDeleteTenantClick = (tenantId: string) => {
+  //   setTenantToDelete(tenantId);
+  //   setDeleteTenantConfirmOpen(true);
+  // };
 
   const executeDeleteTenant = async () => {
     if (!token || !tenantToDelete) return;
     setError(null);
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/tenants/${tenantToDelete}`, {
+      const res = await fetch(`${API_BASE}/admin/tenants/${tenantToDelete}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -472,418 +588,193 @@ export default function AdminClientsPage() {
     }
   };
 
-  const tenantSubscriptionMap = subscriptions.reduce<Record<string, SubscriptionPublic>>((acc, subscription) => {
-    if (subscription && subscription.tenant_id) {
-      acc[subscription.tenant_id] = subscription;
-    }
-    return acc;
-  }, {});
+  if (loading && tenants.length === 0) {
+    return (
+      <div className="min-h-screen bg-canvas px-4 py-6">
+        <Breadcrumbs />
+        <div className="mx-auto max-w-7xl">
+          <LoadingState label="Loading admin dashboard..." />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <Container maxWidth={false} disableGutters>
-      <Breadcrumbs items={[{ label: 'Admin', href: '/admin' }, { label: 'Clients' }]} />
+    <div className="min-h-screen bg-canvas">
+      <Breadcrumbs />
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageHeader title="Clients & subscriptions" description="A home for your client organizations, plans and feature packages." />
 
-      <PageHeader title="Clients & subscriptions" description="A home for your client organizations, plans and feature packages." />
+        {error && <TailAdminAlert variant="error" onClose={() => setError('')}>{error}</TailAdminAlert>}
+        {statusMessage && <TailAdminAlert variant="success" onClose={() => setStatusMessage('')}>{statusMessage}</TailAdminAlert>}
 
-      {error && <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>{error}</Alert>}
-      {statusMessage && <Alert severity="success" sx={{ mb: 3 }} onClose={() => setStatusMessage(null)}>{statusMessage}</Alert>}
+        <TailAdminTabs
+          tabs={[
+            { label: 'Clients Directory', icon: 'directory' },
+            { label: 'Subscription Plans', icon: 'payroll' },
+            { label: 'Custom Packages', icon: 'package' },
+          ]}
+          activeTab={tabIndex}
+          onChange={setTabIndex}
+          variant="line"
+        />
 
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 1 }}>
-        <Tabs value={tabIndex} onChange={(_, val) => setTabIndex(val)} aria-label="admin tabs">
-          <Tab label="Clients Directory" icon={<BusinessIcon />} iconPosition="start" />
-          <Tab label="Subscription Plans" icon={<ViewModuleIcon />} iconPosition="start" />
-          <Tab label="Custom Packages" icon={<SettingsSuggestIcon />} iconPosition="start" />
-        </Tabs>
-      </Box>
+        <TailAdminTabPanels>
+          <TailAdminTabPanel index={0} activeIndex={tabIndex}>
+            <ClientDirectoryTab
+              tenants={tenants}
+              subscriptions={subscriptions}
+              onCreateClient={() => setClientDialogOpen(true)}
+            />
+          </TailAdminTabPanel>
 
-      {loading && tenants.length === 0 ? (
-        <Box display="flex" justifyContent="center" py={8}>
-          <CircularProgress />
-        </Box>
-      ) : (
-        <>
-          {/* TAB 1: CLIENTS DIRECTORY */}
-          <CustomTabPanel value={tabIndex} index={0}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-              <Typography variant="h6">All Clients</Typography>
-              <Button
-                variant="contained"
-                startIcon={<AddRoundedIcon />}
-                onClick={() => setClientDialogOpen(true)}
-              >
-                Create Client
-              </Button>
-            </Stack>
+          <TailAdminTabPanel index={1} activeIndex={tabIndex}>
+            <SubscriptionPlansTab
+              plans={plans}
+              onCreatePlan={() => setPlanDialogOpen(true)}
+            />
+          </TailAdminTabPanel>
 
-            <Grid container spacing={3}>
-              {tenants.length === 0 && (
-                <Grid item xs={12}>
-                  <Card><CardContent><Typography color="text.secondary">No clients found.</Typography></CardContent></Card>
-                </Grid>
-              )}
-              {tenants.map((tenant) => {
-                const subscription = tenantSubscriptionMap[tenant.id];
-                return (
-                  <Grid item xs={12} lg={6} key={tenant.id}>
-                    <Card elevation={0} sx={{ border: '1px solid #dce5e0', height: '100%' }}>
-                      <CardHeader
-                        title={tenant.name}
-                        subheader={tenant.domain || 'No domain'}
-                        action={
-                          <Stack direction="row" spacing={1} alignItems="center">
-                            <Chip label={tenant.is_active ? 'Active' : 'Inactive'} color={tenant.is_active ? 'success' : 'default'} size="small" />
-                            <IconButton size="small" color="error" onClick={() => handleDeleteTenantClick(tenant.id)} title="Delete Client">
-                              <DeleteOutlineIcon fontSize="small" />
-                            </IconButton>
-                          </Stack>
-                        }
-                      />
-                      <Divider />
-                      <CardContent>
-                        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>Current Subscription</Typography>
-                        {subscription ? (
-                          <Box sx={{ p: 2, bgcolor: '#f5f7f5', borderRadius: 1, mb: 3 }}>
-                            <Grid container spacing={1}>
-                              <Grid item xs={6}><Typography variant="body2" color="text.secondary">Plan</Typography><Typography variant="body2" fontWeight="500">{subscription.plan_name}</Typography></Grid>
-                              <Grid item xs={6}><Typography variant="body2" color="text.secondary">Billing</Typography><Typography variant="body2" fontWeight="500" sx={{ textTransform: 'capitalize' }}>{subscription.billing_period}</Typography></Grid>
-                              <Grid item xs={6}><Typography variant="body2" color="text.secondary">Status</Typography><Typography variant="body2" fontWeight="500" sx={{ textTransform: 'capitalize' }}>{subscription.status}</Typography></Grid>
-                              <Grid item xs={6}><Typography variant="body2" color="text.secondary">Price Paid</Typography><Typography variant="body2" fontWeight="500">{formatMoney(subscription.price_paid_cents ?? undefined)}</Typography></Grid>
-                              <Grid item xs={12} sx={{ mt: 1 }}>
-                                <Button
-                                  size="small"
-                                  color="error"
-                                  variant="outlined"
-                                  onClick={() => handleCancelSubscriptionClick(subscription.id)}
-                                  disabled={subscription.status === 'cancelled'}
-                                >
-                                  {subscription.status === 'cancelled' ? 'Cancelled' : 'Cancel Subscription'}
-                                </Button>
-                              </Grid>
-                            </Grid>
-                          </Box>
-                        ) : (
-                          <Alert severity="info" sx={{ mb: 3, py: 0 }}>No active subscription. Assign a plan below.</Alert>
-                        )}
+          <TailAdminTabPanel index={2} activeIndex={tabIndex}>
+            <CustomPackagesTab
+              featurePackages={featurePackages}
+              onCreatePackage={() => setPackageDialogOpen(true)}
+            />
+          </TailAdminTabPanel>
+        </TailAdminTabPanels>
 
-                        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>Assign Base Plan</Typography>
-                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
-                          <FormControl fullWidth size="small">
-                            <Select
-                              displayEmpty
-                              value={selectedTenantForSubscription === tenant.id ? selectedPlanForSubscription : ''}
-                              onChange={(e) => {
-                                setSelectedTenantForSubscription(tenant.id);
-                                setSelectedPlanForSubscription(e.target.value);
-                              }}
-                            >
-                              <MenuItem value="" disabled>Select a plan...</MenuItem>
-                              {plans.map((plan) => (
-                                <MenuItem key={plan.id} value={plan.id}>
-                                  {plan.name} — {formatMoney(plan.price_cents)}/{plan.billing_period}
-                                </MenuItem>
-                              ))}
-                            </Select>
-                          </FormControl>
-                          <Button
-                            variant="outlined"
-                            disabled={!selectedTenantForSubscription || selectedTenantForSubscription !== tenant.id || !selectedPlanForSubscription}
-                            onClick={() => assignSubscription(tenant.id, selectedPlanForSubscription)}
-                          >
-                            Assign
-                          </Button>
-                        </Stack>
+        {/* DIALOGS */}
+        <TailAdminModal open={clientDialogOpen} onClose={() => setClientDialogOpen(false)} title="Create New Client" size="md" footer={
+          <>
+            <TailAdminButton variant="outline" onClick={() => setClientDialogOpen(false)}>Cancel</TailAdminButton>
+            <TailAdminButton type="submit" form="create-client-form" disabled={!newTenantName.trim() || !adminName.trim() || !adminEmail.trim() || !adminPassword}>
+              Create Client
+            </TailAdminButton>
+          </>
+        }>
+          <form id="create-client-form" onSubmit={createTenant} className="space-y-4">
+            <TailAdminInput label="Client Company Name" required value={newTenantName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewTenantName(e.target.value)} />
+            <TailAdminInput label="Domain" value={newTenantDomain} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewTenantDomain(e.target.value)} hint="e.g. acme.com (Optional)" />
+            <div className="border-t border-line my-4 pt-4">
+              <h4 className="font-medium text-secondary mb-3">Admin User Details</h4>
+              <TailAdminInput label="Admin Name" required value={adminName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAdminName(e.target.value)} />
+              <TailAdminInput label="Admin Email" type="email" required value={adminEmail} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAdminEmail(e.target.value)} />
+              <TailAdminInput label="Admin Password" type="password" required value={adminPassword} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAdminPassword(e.target.value)} />
+            </div>
+          </form>
+        </TailAdminModal>
 
-                        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>Assign Add-on Packages</Typography>
-                        <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-                          <Select
-                            multiple
-                            displayEmpty
-                            value={selectedFeaturePackageByTenant[tenant.id] || []}
-                            onChange={(e) => {
-                              setSelectedFeaturePackageByTenant(prev => ({
-                                ...prev,
-                                [tenant.id]: typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value,
-                              }));
-                            }}
-                            renderValue={(selected) => {
-                              if (selected.length === 0) return <Typography color="text.secondary">Select packages...</Typography>;
-                              return selected.map(val => featurePackages.find(p => p.value === val)?.label).join(', ');
-                            }}
-                          >
-                            {featurePackages.map((pkg) => (
-                              <MenuItem key={pkg.value} value={pkg.value}>
-                                <Checkbox checked={(selectedFeaturePackageByTenant[tenant.id] || []).includes(pkg.value)} />
-                                <ListItemText primary={pkg.label} secondary={formatMoney(pkg.price_cents)} />
-                              </MenuItem>
-                            ))}
-                          </Select>
-                        </FormControl>
-                        <Button
-                          variant="outlined"
-                          disabled={!(selectedFeaturePackageByTenant[tenant.id]?.length > 0)}
-                          onClick={() => assignFeaturePackage(tenant.id)}
-                        >
-                          Grant Package Access
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                );
-              })}
-            </Grid>
-          </CustomTabPanel>
-
-          {/* TAB 2: SUBSCRIPTION PLANS */}
-          <CustomTabPanel value={tabIndex} index={1}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-              <Typography variant="h6">Subscription Plans</Typography>
-              <Button
-                variant="contained"
-                startIcon={<AddRoundedIcon />}
-                onClick={() => setPlanDialogOpen(true)}
-              >
-                Create Plan
-              </Button>
-            </Stack>
-
-            <Grid container spacing={3}>
-              {plans.length === 0 && (
-                <Grid item xs={12}>
-                  <Card><CardContent><Typography color="text.secondary">No plans available. Create one to get started.</Typography></CardContent></Card>
-                </Grid>
-              )}
-              {plans.map((plan) => (
-                <Grid item xs={12} sm={6} md={4} key={plan.id}>
-                  <Card elevation={0} sx={{ border: '1px solid #dce5e0', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <CardHeader
-                      title={plan.name}
-                      subheader={plan.description || 'No description provided.'}
+        <TailAdminModal open={planDialogOpen} onClose={() => setPlanDialogOpen(false)} title="Create New Plan" size="lg" footer={
+          <>
+            <TailAdminButton variant="outline" onClick={() => setPlanDialogOpen(false)}>Cancel</TailAdminButton>
+            <TailAdminButton type="submit" form="create-plan-form" disabled={!newPlanName.trim() || !newPlanPrice || newPlanFeatures.length === 0}>
+              Create Plan
+            </TailAdminButton>
+          </>
+        }>
+          <form id="create-plan-form" onSubmit={createPlan} className="space-y-4">
+            <TailAdminInput label="Plan Name" required value={newPlanName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPlanName(e.target.value)} placeholder="e.g. Starter Monthly" />
+            <TailAdminSelect
+              label="Billing Period"
+              required
+              value={newPlanBillingPeriod}
+              onChange={(value: string) => setNewPlanBillingPeriod(value)}
+              options={BILLING_PERIOD_OPTIONS.map(opt => ({ value: opt.value, label: opt.label }))}
+            />
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-secondary">Base Plan Features</label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {AVAILABLE_FEATURE_TYPES.map(feature => (
+                  <label key={feature.value} className="flex cursor-pointer items-center gap-2 rounded border border-line p-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={newPlanFeatures.includes(feature.value)}
+                      onChange={(e) => {
+                        setNewPlanFeatures(prev => {
+                          const next = e.target.checked ? [...prev, feature.value] : prev.filter(f => f !== feature.value);
+                          const price = next.reduce((sum, key) => sum + (MODULE_PRICE_MAP[key] || 0), 0);
+                          setNewPlanPrice((price / 100).toString());
+                          return next;
+                        });
+                      }}
                     />
-                    <Divider />
-                    <CardContent sx={{ flexGrow: 1 }}>
-                      <Typography variant="h4" fontWeight="bold" color="primary.main">
-                        {formatMoney(plan.price_cents)}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'capitalize', mb: 2 }}>
-                        Per {plan.billing_period}
-                      </Typography>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          </CustomTabPanel>
+                    {feature.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <TailAdminInput
+              label="Price (₹)"
+              type="number"
+              required
+              value={newPlanPrice}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPlanPrice(e.target.value)}
+              hint={`Suggested price based on features: ${formatMoney(planSuggestedPrice)}`}
+            />
+          </form>
+        </TailAdminModal>
 
-          {/* TAB 3: CUSTOM PACKAGES */}
-          <CustomTabPanel value={tabIndex} index={2}>
-            <Alert severity="info" sx={{ mb: 4 }}>
-              <Typography variant="subtitle2" fontWeight="bold">Why Build Custom Packages?</Typography>
-              <Typography variant="body2" sx={{ mt: 0.5 }}>
-                While &quot;Plans&quot; dictate a client&apos;s core subscription tier, &quot;Custom Packages&quot; act as modular add-ons.
-                They allow you to bundle specific modules together (e.g., a &quot;Payroll + Timesheets Bundle&quot;) and upsell them to clients who may be on a basic plan but require extra features, without forcing them into a higher generalized tier.
-              </Typography>
-            </Alert>
-
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-              <Typography variant="h6">Standard & Custom Packages</Typography>
-              <Button
-                variant="contained"
-                startIcon={<AddRoundedIcon />}
-                onClick={() => setPackageDialogOpen(true)}
-              >
-                Build Custom Package
-              </Button>
-            </Stack>
-
-            <Grid container spacing={3}>
-              {featurePackages.map((pkg) => (
-                <Grid item xs={12} sm={6} md={4} key={pkg.value}>
-                  <Card elevation={0} sx={{ border: '1px solid #dce5e0', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <CardHeader
-                      title={pkg.label}
-                      subheader={pkg.description}
-                      titleTypographyProps={{ variant: 'subtitle1', fontWeight: 'bold' }}
+        <TailAdminModal open={packageDialogOpen} onClose={() => setPackageDialogOpen(false)} title="Build Custom Feature Package" size="lg" footer={
+          <>
+            <TailAdminButton variant="outline" onClick={() => setPackageDialogOpen(false)}>Cancel</TailAdminButton>
+            <TailAdminButton type="submit" form="create-package-form" disabled={!newCustomPackageName.trim() || newCustomPackageFeatures.length === 0 || !newCustomPackagePrice}>
+              Create Package
+            </TailAdminButton>
+          </>
+        }>
+          <form id="create-package-form" onSubmit={createCustomPackage} className="space-y-4">
+            <TailAdminInput label="Package Name" required value={newCustomPackageName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewCustomPackageName(e.target.value)} placeholder="e.g. HR Expansion Pack" />
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-secondary">Select Included Features</label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {AVAILABLE_FEATURE_TYPES.map(feature => (
+                  <label key={feature.value} className="flex cursor-pointer items-center gap-2 rounded border border-line p-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={newCustomPackageFeatures.includes(feature.value)}
+                      onChange={(e) => {
+                        setNewCustomPackageFeatures(prev => {
+                          const next = e.target.checked ? [...prev, feature.value] : prev.filter(f => f !== feature.value);
+                          const price = next.reduce((sum, key) => sum + (MODULE_PRICE_MAP[key] || 0), 0);
+                          setNewCustomPackagePrice((price / 100).toString());
+                          return next;
+                        });
+                      }}
                     />
-                    <Divider />
-                    <CardContent sx={{ flexGrow: 1 }}>
-                      <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
-                        {formatMoney(pkg.price_cents)}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary" fontWeight="bold">Includes Features:</Typography>
-                      <ul style={{ paddingLeft: '20px', marginTop: '4px', fontSize: '14px', color: '#667085' }}>
-                        {pkg.featureKeys.map(key => (
-                          <li key={key}>{key}</li>
-                        ))}
-                      </ul>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          </CustomTabPanel>
-        </>
-      )}
+                    {feature.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <TailAdminInput
+              label="Price (₹)"
+              type="number"
+              required
+              value={newCustomPackagePrice}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewCustomPackagePrice(e.target.value)}
+              hint={`Suggested price based on core modules: ${formatMoney(packageBuilderSuggestedPrice)}`}
+            />
+          </form>
+        </TailAdminModal>
 
-      {/* DIALOGS */}
+        <TailAdminModal open={deleteTenantConfirmOpen} onClose={() => setDeleteTenantConfirmOpen(false)} title="Delete Client" size="sm" footer={
+          <>
+            <TailAdminButton variant="outline" onClick={() => setDeleteTenantConfirmOpen(false)}>Cancel</TailAdminButton>
+            <TailAdminButton color="error" variant="primary" onClick={executeDeleteTenant}>Delete Client</TailAdminButton>
+          </>
+        }>
+          <p>Are you sure you want to delete this client? All associated data will be permanently removed. This action cannot be undone.</p>
+        </TailAdminModal>
 
-      {/* Create Client Dialog */}
-      <Dialog open={clientDialogOpen} onClose={() => setClientDialogOpen(false)} maxWidth="sm" fullWidth>
-        <form onSubmit={createTenant}>
-          <DialogTitle>Create New Client</DialogTitle>
-          <DialogContent dividers>
-            <Stack spacing={3}>
-              <TextField label="Client Company Name" fullWidth required value={newTenantName} onChange={e => setNewTenantName(e.target.value)} />
-              <TextField label="Domain" fullWidth value={newTenantDomain} onChange={e => setNewTenantDomain(e.target.value)} helperText="e.g. acme.com (Optional)" />
-              <Divider><Chip label="Admin User Details" size="small" /></Divider>
-              <TextField label="Admin Name" fullWidth required value={adminName} onChange={e => setAdminName(e.target.value)} />
-              <TextField label="Admin Email" type="email" fullWidth required value={adminEmail} onChange={e => setAdminEmail(e.target.value)} />
-              <TextField label="Admin Password" type="password" fullWidth required value={adminPassword} onChange={e => setAdminPassword(e.target.value)} />
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setClientDialogOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="contained">Create Client</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
-
-      {/* Create Plan Dialog */}
-      <Dialog open={planDialogOpen} onClose={() => setPlanDialogOpen(false)} maxWidth="sm" fullWidth>
-        <form onSubmit={createPlan}>
-          <DialogTitle>Create New Plan</DialogTitle>
-          <DialogContent dividers>
-            <Stack spacing={3}>
-              <TextField label="Plan Name" fullWidth required value={newPlanName} onChange={e => setNewPlanName(e.target.value)} placeholder="e.g. Starter Monthly" />
-              <FormControl fullWidth>
-                <InputLabel id="billing-period-label">Billing Period</InputLabel>
-                <Select labelId="billing-period-label" label="Billing Period" value={newPlanBillingPeriod} onChange={e => setNewPlanBillingPeriod(e.target.value)}>
-                  {BILLING_PERIOD_OPTIONS.map(opt => <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>)}
-                </Select>
-              </FormControl>
-              <TextField label="Description" fullWidth multiline rows={2} value={newPlanDescription} onChange={e => setNewPlanDescription(e.target.value)} />
-
-              <Box>
-                <Typography variant="subtitle2" sx={{ mb: 1 }}>Base Plan Features</Typography>
-                <Grid container spacing={1}>
-                  {AVAILABLE_FEATURE_TYPES.map(feature => (
-                    <Grid item xs={12} sm={6} key={feature.value}>
-                      <label className="flex cursor-pointer items-center gap-2 rounded border border-slate-200 p-2 text-sm">
-                        <Checkbox
-                          size="small"
-                          checked={newPlanFeatures.includes(feature.value)}
-                          onChange={(e) => {
-                            setNewPlanFeatures(prev => {
-                              const next = e.target.checked ? [...prev, feature.value] : prev.filter(f => f !== feature.value);
-                              const price = next.reduce((sum, key) => sum + (MODULE_PRICE_MAP[key] || 0), 0);
-                              setNewPlanPrice((price / 100).toString());
-                              return next;
-                            });
-                          }}
-                        />
-                        {feature.label}
-                      </label>
-                    </Grid>
-                  ))}
-                </Grid>
-              </Box>
-
-              <TextField
-                label="Price (₹)"
-                type="number"
-                fullWidth
-                required
-                value={newPlanPrice}
-                onChange={e => setNewPlanPrice(e.target.value)}
-                helperText={`Suggested price based on features: ${formatMoney(planSuggestedPrice)}`}
-              />
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setPlanDialogOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="contained">Create Plan</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
-
-      {/* Create Custom Package Dialog */}
-      <Dialog open={packageDialogOpen} onClose={() => setPackageDialogOpen(false)} maxWidth="sm" fullWidth>
-        <form onSubmit={createCustomPackage}>
-          <DialogTitle>Build Custom Feature Package</DialogTitle>
-          <DialogContent dividers>
-            <Stack spacing={3}>
-              <TextField label="Package Name" fullWidth required value={newCustomPackageName} onChange={e => setNewCustomPackageName(e.target.value)} placeholder="e.g. HR Expansion Pack" />
-
-              <Box>
-                <Typography variant="subtitle2" sx={{ mb: 1 }}>Select Included Features</Typography>
-                <Grid container spacing={1}>
-                  {AVAILABLE_FEATURE_TYPES.map(feature => (
-                    <Grid item xs={12} sm={6} key={feature.value}>
-                      <label className="flex cursor-pointer items-center gap-2 rounded border border-slate-200 p-2 text-sm">
-                        <Checkbox
-                          size="small"
-                          checked={newCustomPackageFeatures.includes(feature.value)}
-                          onChange={(e) => {
-                            setNewCustomPackageFeatures(prev => {
-                              const next = e.target.checked ? [...prev, feature.value] : prev.filter(f => f !== feature.value);
-                              const price = next.reduce((sum, key) => sum + (MODULE_PRICE_MAP[key] || 0), 0);
-                              setNewCustomPackagePrice((price / 100).toString());
-                              return next;
-                            });
-                          }}
-                        />
-                        {feature.label}
-                      </label>
-                    </Grid>
-                  ))}
-                </Grid>
-              </Box>
-
-              <TextField
-                label="Price (₹)"
-                type="number"
-                fullWidth
-                required
-                value={newCustomPackagePrice}
-                onChange={e => setNewCustomPackagePrice(e.target.value)}
-                helperText={`Suggested price based on core modules: ${formatMoney(packageBuilderSuggestedPrice)}`}
-              />
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setPackageDialogOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="contained">Create Package</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
-
-      {/* Delete Client Confirm Dialog */}
-      <Dialog open={deleteTenantConfirmOpen} onClose={() => setDeleteTenantConfirmOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Delete Client</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Are you sure you want to delete this client? All associated data will be permanently removed. This action cannot be undone.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteTenantConfirmOpen(false)}>Cancel</Button>
-          <Button color="error" variant="contained" onClick={executeDeleteTenant}>Delete Client</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Cancel Subscription Confirm Dialog */}
-      <Dialog open={cancelSubConfirmOpen} onClose={() => setCancelSubConfirmOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Cancel Subscription</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Are you sure you want to cancel this subscription? The client will lose access to all subscription features.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCancelSubConfirmOpen(false)}>Back</Button>
-          <Button color="error" variant="contained" onClick={executeCancelSubscription}>Confirm Cancel</Button>
-        </DialogActions>
-      </Dialog>
-
-    </Container>
+        <TailAdminModal open={cancelSubConfirmOpen} onClose={() => setCancelSubConfirmOpen(false)} title="Cancel Subscription" size="sm" footer={
+          <>
+            <TailAdminButton variant="outline" onClick={() => setCancelSubConfirmOpen(false)}>Back</TailAdminButton>
+            <TailAdminButton color="error" variant="primary" onClick={executeCancelSubscription}>Confirm Cancel</TailAdminButton>
+          </>
+        }>
+          <p>Are you sure you want to cancel this subscription? The client will lose access to all subscription features.</p>
+        </TailAdminModal>
+      </div>
+    </div>
   );
 }

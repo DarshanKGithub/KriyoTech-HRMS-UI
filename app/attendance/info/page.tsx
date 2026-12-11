@@ -28,6 +28,7 @@ import {
   TailAdminInput,
   TailAdminAlert,
   LinearProgress,
+  type TailAdminIconName,
 } from '@/components/tailadmin';
 
 const API_BASE = getApiBaseUrl();
@@ -155,7 +156,7 @@ export default function AttendanceInfoPage() {
   const tabs = [
     { label: 'Attendance Info', key: 'info', icon: 'attendance' },
     { label: 'My Adjustments', key: 'adjustments', icon: 'calendar' },
-  ];
+  ] as const satisfies readonly { label: string; key: string; icon: TailAdminIconName }[];
 
   const subTabs = [
     { label: 'Apply', key: 'apply' },
@@ -186,7 +187,7 @@ export default function AttendanceInfoPage() {
         />
 
         <TailAdminTabs
-          tabs={tabs.map(t => ({ label: t.label, icon: <TailAdminIcon name={t.icon as any} className="size-4" /> }))}
+          tabs={tabs.map(t => ({ label: t.label, icon: <TailAdminIcon name={t.icon} className="size-4" /> }))}
           activeTab={tab}
           onChange={setTab}
           variant="line"
@@ -282,7 +283,7 @@ export default function AttendanceInfoPage() {
                               {formatTime(reg.requested_check_in)} / {formatTime(reg.requested_check_out)}
                             </TailAdminTableCell>
                             <TailAdminTableCell>
-                              <TailAdminBadge color={colors as any} variant="light">{reg.status}</TailAdminBadge>
+                              <TailAdminBadge color={colors} variant="light">{reg.status}</TailAdminBadge>
                             </TailAdminTableCell>
                           </TailAdminTableRow>
                         );
@@ -326,7 +327,7 @@ export default function AttendanceInfoPage() {
                               {formatTime(reg.requested_check_in)} / {formatTime(reg.requested_check_out)}
                             </TailAdminTableCell>
                             <TailAdminTableCell>
-                              <TailAdminBadge color={colors as any} variant="light">{reg.status}</TailAdminBadge>
+                              <TailAdminBadge color={colors} variant="light">{reg.status}</TailAdminBadge>
                             </TailAdminTableCell>
                           </TailAdminTableRow>
                         );
