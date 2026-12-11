@@ -25,9 +25,9 @@ export function AttendanceRules() {
   return <form onSubmit={submit} className="space-y-4">
     <h2 className="text-base font-semibold text-gray-900 dark:text-white">Attendance rules</h2>
     {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}{save.isError && <ErrorState error={save.error} />}
-    <TailAdminSelect label="Attendance rule" name="attendance-rule-type" value={type} onChange={event => setType(event.target.value)}>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</TailAdminSelect>
-    <TailAdminInput required type="number" label="Threshold in minutes" name="threshold-minutes" value={minutes} onChange={event => setMinutes(event.target.value)} min={0} max={1440} step={1} hint={type === 'half_day' ? 'Completed attendance below this working duration counts as half a day. Changes apply when attendance is calculated.' : 'Minutes used to classify attendance.'} />
-    <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"><input type="checkbox" checked={active} onChange={event => setActive(event.target.checked)} className="size-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />Rule enabled</label>
+    <TailAdminSelect label="Attendance rule" name="attendance-rule-type" value={type} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setType(e.target.value)}>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</TailAdminSelect>
+    <TailAdminInput required type="number" label="Threshold in minutes" name="threshold-minutes" value={minutes} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMinutes(e.target.value)} min={0} max={1440} step={1} hint={type === 'half_day' ? 'Completed attendance below this working duration counts as half a day. Changes apply when attendance is calculated.' : 'Minutes used to classify attendance.'} />
+    <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"><input type="checkbox" checked={active} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setActive(e.target.checked)} className="size-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />Rule enabled</label>
     <div><TailAdminButton type="submit" disabled={save.isPending || query.isPending || query.isError}>{save.isPending ? 'Saving…' : 'Save attendance rule'}</TailAdminButton></div>
   </form>;
 }

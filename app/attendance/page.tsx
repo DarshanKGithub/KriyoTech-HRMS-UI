@@ -1,56 +1,39 @@
 'use client';
+
 import { businessDate } from '@/lib/businessDate';
 import { PageHeader } from '@/components/common/PageHeader';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/States';
+import { StatusChip } from '@/components/common/StatusChip';
 
 import { getErrorMessage } from '@/lib/api';
-
 import { apiFetch as fetch } from '@/lib/apiBase';
 
 import { useEffect, useState } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Chip from '@mui/material/Chip';
-
-import Alert from '@mui/material/Alert';
-import Skeleton from '@mui/material/Skeleton';
-import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import TextField from '@mui/material/TextField';
-import MenuItem from '@mui/material/MenuItem';
-import Typography from '@mui/material/Typography';
-import Tooltip from '@mui/material/Tooltip';
-
-import LogoutIcon from '@mui/icons-material/Logout';
-
-
-import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
-import FingerprintIcon from '@mui/icons-material/Fingerprint';
-import PinDropIcon from '@mui/icons-material/PinDrop';
 import { useAuth } from '@/components/auth/AuthContext';
 import { useEmployeeId } from '@/components/auth/useEmployeeId';
 import { usePermissions } from '@/components/auth/usePermissions';
 import { useRouter } from 'next/navigation';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { getApiBaseUrl } from '@/lib/apiBase';
+import {
+  TailAdminCard,
+  TailAdminButton,
+  TailAdminBadge,
+  TailAdminTable,
+  TailAdminTableHead,
+  TailAdminTableBody,
+  TailAdminTableRow,
+  TailAdminTableCell,
+  TailAdminInput,
+  TailAdminSelect,
+  TailAdminModal,
+  TailAdminIcon,
+  TailAdminAvatar,
+  TailAdminTooltip,
+  TailAdminAlert,
+} from '@/components/tailadmin';
 
 const API_BASE_URL = getApiBaseUrl();
-
-const commonCardStyles = {
-  borderRadius: '20px',
-  boxShadow: '0 4px 24px -12px rgba(16, 24, 40, 0.12)',
-  bgcolor: '#ffffff',
-  height: '100%',
-
-
-};
-
 
 type AttendanceRecord = {
   id: string;
@@ -106,6 +89,8 @@ type AttendanceSummary = {
     is_work_from_home: boolean;
   }>;
 };
+
+const STATUS_OPTIONS = ['present', 'half-day', 'work-from-home', 'holiday', 'absent'] as const;
 
 export default function AttendancePage() {
   const auth = useAuth();
@@ -330,6 +315,7 @@ export default function AttendancePage() {
       setChecking(false);
     });
   }
+
   async function handleStartBreak() {
     if (!auth.token || !auth.user || !todayAttendance) return;
 
@@ -628,411 +614,320 @@ export default function AttendancePage() {
     const normalized = status?.toLowerCase() || 'absent';
     switch (normalized) {
       case 'present':
-        return { bg: 'rgba(70, 95, 255, 0.1)', text: '#465fff' };
+        return { bg: 'bg-brand-50', text: 'text-brand-600', border: 'border-brand-100' };
       case 'late':
-        return { bg: 'rgba(251, 191, 36, 0.12)', text: '#ca8a04' };
+        return { bg: 'bg-warning/10', text: 'text-warning', border: 'border-warning/20' };
       case 'absent':
-        return { bg: 'rgba(240, 68, 56, 0.1)', text: '#f04438' };
+        return { bg: 'bg-error/10', text: 'text-error', border: 'border-error/20' };
       case 'half-day':
-        return { bg: 'rgba(247, 144, 9, 0.1)', text: '#f79009' };
+        return { bg: 'bg-warning/10', text: 'text-warning', border: 'border-warning/20' };
       case 'work-from-home':
-        return { bg: 'rgba(59, 130, 246, 0.1)', text: '#465fff' };
+        return { bg: 'bg-info/10', text: 'text-info', border: 'border-info/20' };
       case 'holiday':
-        return { bg: 'rgba(14, 165, 233, 0.1)', text: '#0369a1' };
+        return { bg: 'bg-info/10', text: 'text-info', border: 'border-info/20' };
       default:
-        return { bg: 'rgba(100, 116, 139, 0.1)', text: '#667085' };
+        return { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-200' };
     }
   };
 
   const attendanceStats = [
-    { label: 'Today status', value: formatAttendanceStatusLabel(todayAttendance?.status ?? 'pending'), accent: '#465fff' },
-    { label: 'Check-in', value: todayAttendance ? formatTime(todayAttendance.check_in_time) : '—', accent: '#465fff' },
-    { label: 'Check-out', value: todayAttendance ? formatTime(todayAttendance.check_out_time) : '—', accent: '#f79009' },
-    { label: 'Worked hours', value: todayAttendance ? formatAttendanceStatusLabel(calculateDuration(todayAttendance.check_in_time, todayAttendance.check_out_time) ?? 'Pending') : '—', accent: '#465fff' },
+    { label: 'Today status', value: formatAttendanceStatusLabel(todayAttendance?.status ?? 'pending'), accent: 'text-brand-600' },
+    { label: 'Check-in', value: todayAttendance ? formatTime(todayAttendance.check_in_time) : '—', accent: 'text-brand-600' },
+    { label: 'Check-out', value: todayAttendance ? formatTime(todayAttendance.check_out_time) : '—', accent: 'text-warning' },
+    { label: 'Worked hours', value: todayAttendance ? calculateDuration(todayAttendance.check_in_time, todayAttendance.check_out_time) ?? 'Pending' : '—', accent: 'text-brand-600' },
   ];
 
   if (auth.status === 'loading' || loading) {
     return (
-      <Box sx={{ minHeight: '100vh', bgcolor: '#f5f7f5', p: { xs: 2, md: 4 } }}>
-        <Box sx={{ mx: 'auto', maxWidth: 1120 }}>
-          <Stack spacing={3}>
-            <Skeleton variant="rounded" height={140} sx={{ borderRadius: 4 }} />
-            <Grid container spacing={3}>
-              {[1, 2, 3].map((item) => (
-                <Grid item xs={12} sm={4} key={item}>
-                  <Skeleton variant="rounded" height={120} sx={{ borderRadius: 4 }} />
-                </Grid>
-              ))}
-            </Grid>
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={6}>
-                <Skeleton variant="rounded" height={220} sx={{ borderRadius: 4 }} />
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <Skeleton variant="rounded" height={220} sx={{ borderRadius: 4 }} />
-              </Grid>
-            </Grid>
-            <Skeleton variant="rounded" height={320} sx={{ borderRadius: 4 }} />
-          </Stack>
-        </Box>
-      </Box>
+      <div className="min-h-screen bg-canvas p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <LoadingState label="Loading attendance dashboard" />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {[1, 2, 3].map((item) => (
+              <LoadingState key={item} label="Loading stat card" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <LoadingState label="Loading check-in card" />
+            <LoadingState label="Loading check-out card" />
+          </div>
+          <LoadingState label="Loading attendance table" />
+        </div>
+      </div>
     );
   }
 
   return (
-    <Box sx={{ width: '100%' }}>
+    <div className="min-h-screen bg-canvas">
       <Breadcrumbs />
-
-      <PageHeader title="Time & attendance" description="Keep track of your workday, breaks and attendance records." />
-
-      <Stack spacing={4}>
-        {/* Soft UI Hero Banner */}
-        {/* Top KPIs */}
-        <Grid container spacing={3}>
-          {attendanceStats.map((stat) => (
-            <Grid item xs={12} sm={4} key={stat.label}>
-              <Card sx={{ ...commonCardStyles, '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 8px 32px rgba(0,0,0,0.04)' } }}>
-                <CardContent sx={{ p: 3 }}>
-                  <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.label}</Typography>
-                  <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: stat.accent }}>{stat.value}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageHeader title="Time & attendance" description="Keep track of your workday, breaks and attendance records." />
 
         {/* Alerts */}
-        {error && <Alert severity="error" sx={{ borderRadius: 2 }}>{error}</Alert>}
-        {!canMarkAttendance && <Alert severity="warning" sx={{ borderRadius: 2 }}>You do not have permission to mark attendance.</Alert>}
-        {success && <Alert severity="success" sx={{ borderRadius: 2 }}>{success}</Alert>}
+        {error && <TailAdminAlert variant="error" onClose={() => setError(null)}>{error}</TailAdminAlert>}
+        {!canMarkAttendance && <TailAdminAlert variant="warning">You do not have permission to mark attendance.</TailAdminAlert>}
+        {success && <TailAdminAlert variant="success" onClose={() => setSuccess(null)}>{success}</TailAdminAlert>}
 
-        <Grid container spacing={3} sx={{ mb: 0 }}>
-          {[
-            { label: 'Present', value: statusSummary.present, color: '#465fff' },
-            { label: 'Half Day', value: statusSummary.halfDay, color: '#f79009' },
-            { label: 'Late', value: statusSummary.late, color: '#f04438' },
-            { label: 'Absent', value: statusSummary.absent, color: '#667085' },
-            { label: 'WFH', value: statusSummary.workFromHome, color: '#465fff' },
-            { label: 'Holiday', value: statusSummary.holiday, color: '#0f766e' },
-          ].map((stat) => (
-            <Grid item xs={12} sm={6} md={4} key={stat.label}>
-              <Card sx={{ ...commonCardStyles, '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 8px 32px rgba(0,0,0,0.04)' } }}>
-                <CardContent sx={{ p: 3 }}>
-                  <Typography sx={{ color: '#667085', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.label}</Typography>
-                  <Typography variant="h4" sx={{ mt: 1, fontWeight: 700, color: stat.color }}>{stat.value}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
+        {/* Top KPIs */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+          {attendanceStats.map((stat) => (
+            <TailAdminCard key={stat.label} className="p-5 hover:shadow-theme-lg transition-shadow">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-muted">{stat.label}</p>
+                  <p className="mt-2 text-2xl font-semibold leading-none tracking-tight text-secondary tabular-nums">{stat.value}</p>
+                </div>
+                <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 ${stat.accent}`}>
+                  <TailAdminIcon name="attendance" className="size-5" />
+                </span>
+              </div>
+            </TailAdminCard>
           ))}
-        </Grid>
+        </div>
+
+        {/* Monthly Summary Stats */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6 mb-6">
+          {[
+            { label: 'Present', value: statusSummary.present, color: 'success' },
+            { label: 'Half Day', value: statusSummary.halfDay, color: 'warning' },
+            { label: 'Late', value: statusSummary.late, color: 'error' },
+            { label: 'Absent', value: statusSummary.absent, color: 'light' },
+            { label: 'WFH', value: statusSummary.workFromHome, color: 'info' },
+            { label: 'Holiday', value: statusSummary.holiday, color: 'primary' },
+          ].map((stat) => (
+            <TailAdminCard key={stat.label} className="p-5">
+              <p className="text-sm font-medium text-muted">{stat.label}</p>
+              <p className="mt-2 text-2xl font-semibold leading-none tracking-tight text-secondary tabular-nums">{stat.value}</p>
+            </TailAdminCard>
+          ))}
+        </div>
 
         {/* Action Cards (Check-In / Check-Out) */}
-        <Grid container spacing={3}>
-          <Grid item xs={12} md={6}>
-            <Card sx={commonCardStyles}>
-              <CardContent sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                  <Typography sx={{ color: '#262e89', fontWeight: 700, fontSize: '1.1rem' }}>Check In</Typography>
-                  <FingerprintIcon sx={{ color: '#465fff', opacity: 0.2, fontSize: 32 }} />
-                </Box>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-6">
+          {/* Check In Card */}
+          <TailAdminCard className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-secondary flex items-center gap-2">
+                <TailAdminIcon name="fingerprint" className="size-5 text-brand-600" />
+                Check In
+              </h3>
+            </div>
 
-                {todayAttendance?.check_in_time ? (
-                  <Stack spacing={1.5} sx={{ mb: 4, flex: 1 }}>
-                    <Typography variant="h3" sx={{ fontWeight: 700, color: '#465fff', letterSpacing: '-0.02em' }}>
-                      {formatTime(todayAttendance.check_in_time)}
-                    </Typography>
-                    {todayAttendance.is_late && (
-                      <Chip
-                        label={`Late by ${todayAttendance.late_minutes} min`}
-                        sx={{ bgcolor: 'rgba(247, 144, 9, 0.1)', color: '#f79009', width: 'fit-content', fontWeight: 700 }}
-                      />
-                    )}
-                    <Typography sx={{ color: '#667085', fontWeight: 600 }}>
-                      {formatDate(todayAttendance.attendance_date)}
-                    </Typography>
-                  </Stack>
-                ) : (
-                  <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', mb: 4 }}>
-                    <Typography sx={{ color: '#98a2b3', fontSize: '1.1rem', fontWeight: 500 }}>Ready to start your day?</Typography>
-                  </Box>
+            {todayAttendance?.check_in_time ? (
+              <div className="space-y-3 mb-4">
+                <div className="text-3xl font-semibold text-brand-600">{formatTime(todayAttendance.check_in_time)}</div>
+                {todayAttendance.is_late && (
+                  <TailAdminBadge color="warning" variant="light">Late by {todayAttendance.late_minutes} min</TailAdminBadge>
                 )}
+                <p className="text-sm text-muted">{formatDate(todayAttendance.attendance_date)}</p>
+              </div>
+            ) : (
+              <div className="mb-4">
+                <p className="text-muted text-center py-4">Ready to start your day?</p>
+              </div>
+            )}
 
-                <Stack spacing={2} sx={{ mt: 'auto' }}>
-                  <Button
-                    variant="contained"
-                    onClick={handleCheckIn}
-                    disabled={checking || !!todayAttendance?.check_in_time || !canMarkAttendance}
-                    sx={{
-                      py: 1.5,
-                      borderRadius: 2,
-                      bgcolor: '#465fff',
-                      fontWeight: 700,
-                      fontSize: '1rem',
-                      boxShadow: '0 4px 12px rgba(70, 95, 255, 0.2)',
-                      '&:hover': { bgcolor: '#465fff' }
-                    }}
-                    fullWidth
-                  >
-                    {checking ? 'Processing...' : 'Mark Check In (Network)'}
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    startIcon={<PinDropIcon />}
-                    onClick={handleGeoCheckIn}
-                    disabled={checking || !!todayAttendance?.check_in_time || !canMarkAttendance}
-                    sx={{
-                      py: 1.2,
-                      borderRadius: 2,
-                      borderColor: '#dce5e0',
-                      color: '#667085',
-                      fontWeight: 700,
-                      '&:hover': { bgcolor: '#f5f7f5', borderColor: '#cbd8d0' }
-                    }}
-                    fullWidth
-                  >
-                    Geo-Location Check In (GPS)
-                  </Button>
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
+            <div className="space-y-2">
+              <TailAdminButton
+                onClick={handleCheckIn}
+                disabled={checking || !!todayAttendance?.check_in_time || !canMarkAttendance}
+                className="w-full"
+              >
+                {checking ? 'Processing...' : 'Mark Check In (Network)'}
+              </TailAdminButton>
+              <TailAdminButton
+                variant="outline"
+                startIcon={<TailAdminIcon name="map-pin" className="size-4" />}
+                onClick={handleGeoCheckIn}
+                disabled={checking || !!todayAttendance?.check_in_time || !canMarkAttendance}
+                className="w-full"
+              >
+                Geo-Location Check In (GPS)
+              </TailAdminButton>
+            </div>
+          </TailAdminCard>
 
-          <Grid item xs={12} md={6}>
-            <Card sx={commonCardStyles}>
-              <CardContent sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                  <Typography sx={{ color: '#262e89', fontWeight: 700, fontSize: '1.1rem' }}>Check Out</Typography>
-                  <LogoutIcon sx={{ color: '#f04438', opacity: 0.2, fontSize: 32 }} />
-                </Box>
+          {/* Check Out Card */}
+          <TailAdminCard className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-secondary flex items-center gap-2">
+                <TailAdminIcon name="logout" className="size-5 text-error" />
+                Check Out
+              </h3>
+            </div>
 
-                {todayAttendance?.check_out_time ? (
-                  <Stack spacing={1.5} sx={{ mb: 4, flex: 1 }}>
-                    <Typography variant="h3" sx={{ fontWeight: 700, color: '#f04438', letterSpacing: '-0.02em' }}>
-                      {formatTime(todayAttendance.check_out_time)}
-                    </Typography>
-                    {todayAttendance.is_half_day && (
-                      <Chip
-                        label="Half Day Marked"
-                        sx={{ bgcolor: 'rgba(247, 144, 9, 0.1)', color: '#f79009', width: 'fit-content', fontWeight: 700 }}
-                      />
-                    )}
-                  </Stack>
-                ) : (
-                  <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', mb: 4 }}>
-                    <Typography sx={{ color: '#98a2b3', fontSize: '1.1rem', fontWeight: 500 }}>
-                      {todayAttendance?.breaks?.find((b) => !b.end_time) ? 'You are currently on break.' : 'You are currently punched in.'}
-                    </Typography>
-                  </Box>
+            {todayAttendance?.check_out_time ? (
+              <div className="space-y-3 mb-4">
+                <div className="text-3xl font-semibold text-error">{formatTime(todayAttendance.check_out_time)}</div>
+                {todayAttendance.is_half_day && (
+                  <TailAdminBadge color="warning" variant="light">Half Day Marked</TailAdminBadge>
                 )}
+              </div>
+            ) : (
+              <div className="mb-4">
+                <p className="text-muted text-center py-4">
+                  {todayAttendance?.breaks?.find((b) => !b.end_time) ? 'You are currently on break.' : 'You are currently punched in.'}
+                </p>
+              </div>
+            )}
 
-                <Stack spacing={2} sx={{ mt: 'auto' }}>
-                  {todayAttendance?.check_in_time && !todayAttendance?.check_out_time && (
-                    <Button
-                      variant="outlined"
-                      onClick={todayAttendance?.breaks?.find((b) => !b.end_time) ? handleEndBreak : handleStartBreak}
-                      disabled={checking || !canMarkAttendance}
-                      sx={{
-                        py: 1.2,
-                        borderRadius: 2,
-                        borderColor: todayAttendance?.breaks?.find((b) => !b.end_time) ? '#f79009' : '#2e90fa',
-                        color: todayAttendance?.breaks?.find((b) => !b.end_time) ? '#f79009' : '#2e90fa',
-                        fontWeight: 700,
-                        '&:hover': { bgcolor: todayAttendance?.breaks?.find((b) => !b.end_time) ? 'rgba(247, 144, 9, 0.1)' : 'rgba(59, 130, 246, 0.1)' }
-                      }}
-                      fullWidth
-                    >
-                      {todayAttendance?.breaks?.find((b) => !b.end_time) ? 'End Break' : 'Start Break'}
-                    </Button>
-                  )}
-                  <Button
-                    variant="contained"
-                    onClick={handleCheckOut}
-                    disabled={checking || !todayAttendance?.check_in_time || !!todayAttendance?.check_out_time || !!todayAttendance?.breaks?.find((b) => !b.end_time) || !canMarkAttendance}
-                    sx={{
-                      py: 1.5,
-                      borderRadius: 2,
-                      bgcolor: '#f04438',
-                      fontWeight: 700,
-                      fontSize: '1rem',
-                      boxShadow: '0 4px 12px rgba(240, 68, 56, 0.2)',
-                      '&:hover': { bgcolor: '#dc2626' }
-                    }}
-                    fullWidth
-                  >
-                    {checking ? 'Processing...' : 'Mark Check Out'}
-                  </Button>
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+            <div className="space-y-2">
+              {todayAttendance?.check_in_time && !todayAttendance?.check_out_time && (
+                <TailAdminButton
+                  variant="outline"
+                  onClick={todayAttendance?.breaks?.find((b) => !b.end_time) ? handleEndBreak : handleStartBreak}
+                  disabled={checking || !canMarkAttendance}
+                  className="w-full"
+                  startIcon={
+                    todayAttendance?.breaks?.find((b) => !b.end_time)
+                      ? <TailAdminIcon name="stop" className="size-4" />
+                      : <TailAdminIcon name="coffee" className="size-4" />
+                  }
+                >
+                  {todayAttendance?.breaks?.find((b) => !b.end_time) ? 'End Break' : 'Start Break'}
+                </TailAdminButton>
+              )}
 
+              <TailAdminButton
+                variant="primary"
+                onClick={handleCheckOut}
+                disabled={checking || !todayAttendance?.check_in_time || !!todayAttendance?.check_out_time || !!todayAttendance?.breaks?.find((b) => !b.end_time) || !canMarkAttendance}
+                className="w-full"
+              >
+                {checking ? 'Processing...' : 'Mark Check Out'}
+              </TailAdminButton>
+            </div>
+          </TailAdminCard>
+        </div>
+
+        {/* Adjust Attendance Time (for managers) */}
         {canAdjustAttendance && todayAttendance && (
-          <Grid container spacing={3}>
-            <Grid item xs={12}>
-              <Card sx={commonCardStyles}>
-                <CardContent sx={{ p: 4 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89', mb: 2 }}>Adjust Attendance Time</Typography>
-                  <Grid container spacing={3}>
-                    <Grid item xs={12} md={6}>
-                      <TextField
-                        label="Check-in time"
-                        type="datetime-local"
-                        value={adjustmentInputs.check_in_time}
-                        onChange={(e) => setAdjustmentInputs((prev) => ({ ...prev, check_in_time: e.target.value }))}
-                        fullWidth
-                        InputLabelProps={{ shrink: true }}
-                      />
-                    </Grid>
-                    <Grid item xs={12} md={6}>
-                      <TextField
-                        label="Check-out time"
-                        type="datetime-local"
-                        value={adjustmentInputs.check_out_time}
-                        onChange={(e) => setAdjustmentInputs((prev) => ({ ...prev, check_out_time: e.target.value }))}
-                        fullWidth
-                        InputLabelProps={{ shrink: true }}
-                      />
-                    </Grid>
-                    <Grid item xs={12} md={4}>
-                      <TextField
-                        label="Status"
-                        select
-                        fullWidth
-                        value={adjustmentInputs.status}
-                        onChange={(e) => setAdjustmentInputs((prev) => ({ ...prev, status: e.target.value }))}
-                        InputLabelProps={{ shrink: true }}
-                      >
-                        {['present', 'half-day', 'work-from-home', 'holiday', 'absent'].map((status) => (
-                          <MenuItem key={status} value={status}>
-                            {formatAttendanceStatusLabel(status)}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                    </Grid>
-                    <Grid item xs={12} md={8}>
-                      <TextField
-                        label="Notes"
-                        value={adjustmentInputs.notes}
-                        onChange={(e) => setAdjustmentInputs((prev) => ({ ...prev, notes: e.target.value }))}
-                        fullWidth
-                      />
-                    </Grid>
-                    <Grid item xs={12}>
-                      <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={handleUpdateAttendance}
-                        disabled={adjusting || !todayAttendance}
-                        sx={{ borderRadius: 2, py: 1.5, fontWeight: 700, fontSize: '1rem' }}
-                      >
-                        {adjusting ? 'Saving changes...' : 'Update attendance record'}
-                      </Button>
-                    </Grid>
-                  </Grid>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
+          <TailAdminCard className="p-5 mb-6">
+            <h3 className="text-lg font-semibold text-secondary mb-4">Adjust Attendance Time</h3>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <TailAdminInput
+                label="Check-in time"
+                type="datetime-local"
+                value={adjustmentInputs.check_in_time}
+                onChange={(e) => setAdjustmentInputs((prev) => ({ ...prev, check_in_time: e.target.value }))}
+              />
+              <TailAdminInput
+                label="Check-out time"
+                type="datetime-local"
+                value={adjustmentInputs.check_out_time}
+                onChange={(e) => setAdjustmentInputs((prev) => ({ ...prev, check_out_time: e.target.value }))}
+              />
+              <TailAdminSelect
+                label="Status"
+                value={adjustmentInputs.status}
+                onChange={(value: string) => setAdjustmentInputs((prev) => ({ ...prev, status: value }))}
+                options={STATUS_OPTIONS.map((s) => ({ value: s, label: formatAttendanceStatusLabel(s) }))}
+              />
+              <TailAdminInput
+                label="Notes"
+                value={adjustmentInputs.notes}
+                onChange={(e) => setAdjustmentInputs((prev) => ({ ...prev, notes: e.target.value }))}
+              />
+            </div>
+            <div className="mt-4">
+              <TailAdminButton onClick={handleUpdateAttendance} disabled={adjusting || !todayAttendance}>
+                {adjusting ? 'Saving changes...' : 'Update attendance record'}
+              </TailAdminButton>
+            </div>
+          </TailAdminCard>
         )}
 
         {/* Recent Attendance Table */}
-        <Grid container spacing={3}>
-          <Grid item xs={12}>
-            <Card sx={commonCardStyles}>
-              <CardContent sx={{ p: 4, pb: '32px !important' }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, color: '#262e89', mb: 2 }}>
-                  Monthly Attendance Log
-                </Typography>
+        <TailAdminCard className="overflow-hidden">
+          <div className="px-5 py-4 border-b border-line">
+            <h3 className="text-lg font-semibold text-secondary">Monthly Attendance Log</h3>
+          </div>
 
-                {recentRecords.length > 0 ? (
-                  <Box sx={{ overflowX: 'auto' }}>
-                    <Table sx={{ minWidth: 600 }}>
-                      <TableHead>
-                        <TableRow sx={{ '& th': { borderBottom: '1px solid #edf4ef', py: 2 } }}>
-                          <TableCell sx={{ fontWeight: 700, color: '#667085', fontSize: '0.85rem', textTransform: 'uppercase' }}>Date</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#667085', fontSize: '0.85rem', textTransform: 'uppercase' }}>Check In</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#667085', fontSize: '0.85rem', textTransform: 'uppercase' }}>Check Out</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#667085', fontSize: '0.85rem', textTransform: 'uppercase' }}>Breaks</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#667085', fontSize: '0.85rem', textTransform: 'uppercase' }}>Status</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#667085', fontSize: '0.85rem', textTransform: 'uppercase' }}>Remark</TableCell>
-                          <TableCell sx={{ fontWeight: 700, color: '#667085', fontSize: '0.85rem', textTransform: 'uppercase', align: 'right' }}>Late</TableCell>
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {recentRecords.map((record) => {
-                          const recordStatus = deriveAttendanceStatus(record);
-                          const colors = getStatusColor(recordStatus);
-                          return (
-                            <TableRow key={record.id} sx={{ '& td': { borderBottom: '1px solid #f5f7f5', py: 2.5 } }}>
-                              <TableCell sx={{ color: '#262e89', fontWeight: 600 }}>{formatDate(record.attendance_date)}</TableCell>
-                              <TableCell sx={{ color: '#667085', fontWeight: 500 }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                  {formatTime(record.check_in_time)}
-                                  {record.check_in_latitude && (
-                                    <Tooltip title={`Lat: ${record.check_in_latitude}, Lng: ${record.check_in_longitude}`}>
-                                      <PinDropIcon sx={{ fontSize: '1rem', color: '#465fff' }} />
-                                    </Tooltip>
-                                  )}
-                                </Box>
-                              </TableCell>
-                              <TableCell sx={{ color: '#667085', fontWeight: 500 }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                  {formatTime(record.check_out_time)}
-                                  {record.check_out_latitude && (
-                                    <Tooltip title={`Lat: ${record.check_out_latitude}, Lng: ${record.check_out_longitude}`}>
-                                      <PinDropIcon sx={{ fontSize: '1rem', color: '#465fff' }} />
-                                    </Tooltip>
-                                  )}
-                                </Box>
-                              </TableCell>
-                              <TableCell sx={{ color: '#667085', fontWeight: 500 }}>
-                                {record.breaks && record.breaks.length > 0 ? (
-                                  <Tooltip title={
-                                    record.breaks.map(b =>
-                                      `${b.break_type}: ${formatTime(b.start_time)} - ${b.end_time ? formatTime(b.end_time) : 'Ongoing'}`
-                                    ).join('\n')
-                                  } style={{ whiteSpace: 'pre-line' }}>
-                                    <Chip label={`${record.breaks.length} breaks`} size="small" variant="outlined" />
-                                  </Tooltip>
-                                ) : '-'}
-                              </TableCell>
-                              <TableCell>
-                                <Chip
-                                  label={formatAttendanceStatusLabel(record.status ? record.status : deriveAttendanceStatus(record))}
-                                  size="small"
-                                  sx={{
-                                    bgcolor: colors.bg,
-                                    color: colors.text,
-                                    fontWeight: 700,
-                                    px: 1
-                                  }}
-                                />
-                              </TableCell>
-                              <TableCell sx={{ color: '#667085', fontWeight: 500, maxWidth: 280, whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                                {formatAttendanceRemark(record)}
-                              </TableCell>
-                              <TableCell align="right" sx={{ color: '#667085', fontWeight: 500 }}>
-                                {record.is_late ? `${record.late_minutes} min` : '-'}
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </Box>
-                ) : (
-                  <Box sx={{ py: 6, textAlign: 'center' }}>
-                    <InsightsRoundedIcon sx={{ fontSize: 48, color: '#cbd8d0', mb: 2 }} />
-                    <Typography sx={{ color: '#262e89', fontWeight: 700, mb: 1, fontSize: '1.1rem' }}>No attendance records found</Typography>
-                    <Typography sx={{ color: '#667085' }}>Check in to populate your timeline and attendance analytics.</Typography>
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
-      </Stack>
-    </Box>
+          {recentRecords.length > 0 ? (
+            <div className="overflow-x-auto">
+              <TailAdminTable aria-label="Monthly attendance log">
+                <TailAdminTableHead>
+                  <TailAdminTableRow>
+                    <TailAdminTableCell isHeader>Date</TailAdminTableCell>
+                    <TailAdminTableCell isHeader>Check In</TailAdminTableCell>
+                    <TailAdminTableCell isHeader>Check Out</TailAdminTableCell>
+                    <TailAdminTableCell isHeader>Breaks</TailAdminTableCell>
+                    <TailAdminTableCell isHeader>Status</TailAdminTableCell>
+                    <TailAdminTableCell isHeader>Remark</TailAdminTableCell>
+                    <TailAdminTableCell isHeader className="text-right">Late</TailAdminTableCell>
+                  </TailAdminTableRow>
+                </TailAdminTableHead>
+                <TailAdminTableBody>
+                  {recentRecords.map((record) => {
+                    const recordStatus = deriveAttendanceStatus(record);
+                    const colors = getStatusColor(recordStatus);
+                    return (
+                      <TailAdminTableRow key={record.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
+                        <TailAdminTableCell className="font-medium text-secondary">{formatDate(record.attendance_date)}</TailAdminTableCell>
+                        <TailAdminTableCell>
+                          <div className="flex items-center gap-1.5">
+                            <span>{formatTime(record.check_in_time)}</span>
+                            {record.check_in_latitude && (
+                              <TailAdminTooltip content={`Lat: ${record.check_in_latitude}, Lng: ${record.check_in_longitude}`}>
+                                <TailAdminIcon name="map-pin" className="size-4 text-brand-600" />
+                              </TailAdminTooltip>
+                            )}
+                          </div>
+                        </TailAdminTableCell>
+                        <TailAdminTableCell>
+                          <div className="flex items-center gap-1.5">
+                            <span>{formatTime(record.check_out_time)}</span>
+                            {record.check_out_latitude && (
+                              <TailAdminTooltip content={`Lat: ${record.check_out_latitude}, Lng: ${record.check_out_longitude}`}>
+                                <TailAdminIcon name="map-pin" className="size-4 text-brand-600" />
+                              </TailAdminTooltip>
+                            )}
+                          </div>
+                        </TailAdminTableCell>
+                        <TailAdminTableCell>
+                          {record.breaks && record.breaks.length > 0 ? (
+                            <TailAdminTooltip
+                              content={
+                                record.breaks.map((b) =>
+                                  `${b.break_type}: ${formatTime(b.start_time)} - ${b.end_time ? formatTime(b.end_time) : 'Ongoing'}`
+                                ).join('\n')
+                              }
+                            >
+                              <TailAdminBadge variant="light" color="primary">{record.breaks.length} breaks</TailAdminBadge>
+                            </TailAdminTooltip>
+                          ) : (
+                            '-'
+                          )}
+                        </TailAdminTableCell>
+                        <TailAdminTableCell>
+                          <TailAdminBadge
+                            color={colors.text.replace('text-', '') as 'primary' | 'success' | 'warning' | 'error' | 'info' | 'light' | 'dark'}
+                            variant="light"
+                          >
+                            {formatAttendanceStatusLabel(record.status ? record.status : deriveAttendanceStatus(record))}
+                          </TailAdminBadge>
+                        </TailAdminTableCell>
+                        <TailAdminTableCell className="max-w-xs">
+                          {formatAttendanceRemark(record)}
+                        </TailAdminTableCell>
+                        <TailAdminTableCell className="text-right">
+                          {record.is_late ? `${record.late_minutes} min` : '-'}
+                        </TailAdminTableCell>
+                      </TailAdminTableRow>
+                    );
+                  })}
+                </TailAdminTableBody>
+              </TailAdminTable>
+            </div>
+          ) : (
+            <div className="px-5 py-12 text-center">
+              <TailAdminIcon name="attendance" className="mx-auto mb-3 size-12 text-gray-300 dark:text-gray-600" />
+              <p className="font-semibold text-secondary mb-1">No attendance records found</p>
+              <p className="text-muted">Check in to populate your timeline and attendance analytics.</p>
+            </div>
+          )}
+        </TailAdminCard>
+      </div>
+    </div>
   );
 }

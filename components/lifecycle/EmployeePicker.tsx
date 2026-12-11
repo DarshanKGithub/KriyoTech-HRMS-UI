@@ -17,8 +17,8 @@ export function EmployeePicker({ label = 'Employee', value, onChange }: { label?
     return value && selected.data && !employees.some(item => item.id === selected.data?.id) ? [selected.data, ...employees] : employees;
   }, [query.data?.items, selected.data, value]);
   return <div className="space-y-2">
-    <TailAdminInput label={`${label} search`} name="employee-picker-search" type="search" placeholder="Search employees by name or email" value={search} onChange={event => setSearch(event.target.value)} />
-    <TailAdminSelect label={label} name="employee-picker" value={value} onChange={event => onChange(event.target.value)} error={query.isError ? 'Could not load employees.' : selected.isError ? 'Employee not available.' : undefined}>
+    <TailAdminInput label={`${label} search`} name="employee-picker-search" type="search" placeholder="Search employees by name or email" value={search} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)} />
+    <TailAdminSelect label={label} name="employee-picker" value={value} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)} error={query.isError ? 'Could not load employees.' : selected.isError ? 'Employee not available.' : undefined}>
       <option value="">Select an employee</option>{options.map(item => <option key={item.id} value={item.id}>{item.full_name} ({item.email})</option>)}
     </TailAdminSelect>
     {query.isFetching && <p role="status" className="text-xs text-gray-500">Searching employees…</p>}

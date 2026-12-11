@@ -2,14 +2,89 @@
 
 Adapted from [TailAdmin Free React Tailwind Admin Dashboard](https://github.com/TailAdmin/free-react-tailwind-admin-dashboard), MIT licensed.
 
-The shared UI here ports TailAdmin's Button, Badge, composable Table, Card, AppHeader, sidebar menu item, Input, Select, and Modal patterns to the project's Next.js App Router and Tailwind CSS 3 setup. The TailAdmin palette and Outfit typography are in the shared application tokens and are used by Tailwind and the remaining MUI compatibility theme.
+The shared UI here ports TailAdmin's Button, Badge, composable Table, Card, AppHeader, sidebar menu item, Input, Select, Modal, Tabs, Avatar, DataTable, Pagination, Breadcrumbs, Dropdown, Progress, Tooltip, and Chart patterns to the project's Next.js App Router and Tailwind CSS 3 setup. The TailAdmin palette and Outfit typography are in the shared application tokens and are used by Tailwind and the remaining MUI compatibility theme.
 
-- Button.tsx, Badge.tsx, and Table.tsx adapt the corresponding TailAdmin UI primitives.
-- Card.tsx uses TailAdmin's dashboard panel surface pattern.
-- AppHeader.tsx and SidebarItem.tsx provide the TailAdmin navigation shell patterns and receive user/route data already filtered through KriyoHR authentication and permissions.
-- Icon.tsx ports TailAdmin-style line symbols for KriyoHR's existing navigation keys; shell/iconMapping.tsx maps those symbols to the unchanged navigation configuration.
-- Input.tsx, Select.tsx, and Modal.tsx provide TailAdmin form and modal patterns for migrated workflows.
-- Shared page headings, dashboard metric cards, status chips, loading/error/empty states, confirmation dialogs, and toast notifications use TailAdmin-based primitives.
+## Component Status
 
-The upstream starter currently uses Tailwind CSS 4 and Vite. KriyoHR stays on Next.js App Router and Tailwind CSS 3; the upstream app configuration and router are not copied. Migration is underway: legacy page-level MUI controls remain in modules that have not yet been converted. The original Inter dependency was removed; Outfit is loaded using the same Google Fonts family as the upstream theme. MUI dependencies remain only until the remaining page conversions and their form, chart, and table replacements are complete.
+### ✅ Core Primitives (Complete)
+| Component | File | Description |
+|-----------|------|-------------|
+| Button | `Button.tsx` | Primary/outline variants, sizes, icons |
+| Badge | `Badge.tsx` | Status colors (success, error, warning, info, primary), light/solid variants |
+| Card | `Card.tsx` | Dashboard panel surface pattern |
+| Input | `Input.tsx` | Form input with label, hint, error, leading/trailing icons |
+| Select | `Select.tsx` | **Enhanced** - searchable, grouped, clearable, multi-select variant |
+| Modal | `Modal.tsx` | Accessible dialog with focus trap, keyboard nav, sizes |
+| Icon | `Icon.tsx` | Lucide-style SVG icons |
+| Avatar | `Avatar.tsx` | **New** - image/initials, status indicator, sizes, group |
 
+### ✅ Layout & Navigation (Complete)
+| Component | File | Description |
+|-----------|------|-------------|
+| AppHeader | `AppHeader.tsx` | Top bar with notifications, profile menu, sidebar toggle |
+| SidebarItem | `SidebarItem.tsx` | Collapsible nav item with active state |
+| Tabs | `Tabs.tsx` | **New** - line/enclosed/soft variants, keyboard nav, badges |
+| Breadcrumbs | `Breadcrumbs.tsx` | **New** - auto-generated from pathname, collapsible |
+| Dropdown | `Dropdown.tsx` | **New** - accessible menu with sections, shortcuts, keyboard nav |
+
+### ✅ Data Display (Complete)
+| Component | File | Description |
+|-----------|------|-------------|
+| Table | `Table.tsx` | Composable table primitives (Table, Head, Body, Row, Cell) |
+| DataTable | `DataTable.tsx` | **New** - sorting, filtering, pagination, selection, row expansion |
+| Pagination | `Pagination.tsx` | **New** - page size selector, first/last, ellipsis, simple variant |
+
+### ✅ Feedback & Progress (Complete)
+| Component | File | Description |
+|-----------|------|-------------|
+| Progress | `Progress.tsx` | **New** - Linear (determinate/indeterminate), Circular, StepProgress |
+| Tooltip | `Tooltip.tsx` | **New** - hover/focus, placements, portal variant |
+
+### ✅ Charts (Complete)
+| Component | File | Description |
+|-----------|------|-------------|
+| Chart | `Chart.tsx` | **New** - Line, Area, Bar, Pie, RadialBar via Recharts |
+| Sparkline | `Chart.tsx` | **New** - inline mini charts for metrics |
+
+### ✅ Common Patterns (Already TailAdmin)
+| Component | File | Description |
+|-----------|------|-------------|
+| PageHeader | `../common/PageHeader.tsx` | Title, description, eyebrow, action |
+| MetricCard | `../common/MetricCard.tsx` | Dashboard stat card with icon |
+| States | `../common/States.tsx` | EmptyState, ErrorState, LoadingState, PermissionDenied |
+| StatusChip | `../common/StatusChip.tsx` | Status indicator (Active, Pending, etc.) |
+| ConfirmDialog | `../common/ConfirmDialog.tsx` | Destructive action confirmation |
+
+## Usage
+
+```tsx
+import {
+  TailAdminButton,
+  TailAdminCard,
+  TailAdminDataTable,
+  TailAdminTabs,
+  TailAdminChart,
+  // ... all components
+} from '@/components/tailadmin';
+```
+
+## Design Tokens
+
+All components use the shared design tokens from `lib/brand.ts`:
+- Colors: primary, success, warning, error, info, brand scale
+- Typography: Outfit font family
+- Spacing: 4px base unit
+- Border radius: 16px default
+- Shadows: theme-xs, theme-lg, soft, panel
+
+## Migration Notes
+
+- The upstream starter uses Tailwind CSS 4 and Vite
+- KriyoHR stays on Next.js App Router and Tailwind CSS 3
+- Upstream app configuration and router are **not** copied
+- MUI dependencies remain only until remaining page conversions complete
+- Original Inter dependency removed; Outfit loaded via Google Fonts (same as upstream)
+
+## License
+
+MIT - see LICENSE.md

@@ -1,25 +1,36 @@
 'use client';
-import dayjs from 'dayjs';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+
+import { PageHeader } from '@/components/common/PageHeader';
+import { EmptyState, LoadingState } from '@/components/common/States';
 
 import { apiFetch as fetch } from '@/lib/apiBase';
+import { getErrorMessage } from '@/lib/api';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-
-import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography, Skeleton } from '@mui/material';
-import WorkIcon from '@mui/icons-material/Work';
-import PeopleIcon from '@mui/icons-material/People';
-import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import EventNoteIcon from '@mui/icons-material/EventNote';
-import AddIcon from '@mui/icons-material/Add';
-import { PageHeader } from '@/components/common/PageHeader';
-import { apiRequest, getErrorMessage } from '@/lib/api';
-import { useToast } from '@/components/providers/ToastProvider';
-
-import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
+import { useToast } from '@/components/providers/ToastProvider';
+import { apiRequest } from '@/lib/api';
+import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { getApiBaseUrl } from '@/lib/apiBase';
+import {
+  TailAdminCard,
+  TailAdminButton,
+  TailAdminBadge,
+  TailAdminTable,
+  TailAdminTableHead,
+  TailAdminTableBody,
+  TailAdminTableRow,
+  TailAdminTableCell,
+  TailAdminInput,
+  TailAdminSelect,
+  TailAdminModal,
+  TailAdminTabs,
+  TailAdminTabPanel,
+  TailAdminIcon,
+  TailAdminAlert,
+  TailAdminAvatar,
+} from '@/components/tailadmin';
 
 const API_BASE = getApiBaseUrl();
 
@@ -68,11 +79,25 @@ type ParseResult = {
   summary: string;
 };
 
-const APPLICATION_STATUS_OPTIONS = ['Applied', 'Screening', 'Interviewing', 'Offered', 'Hired', 'Rejected'];
-
+const APPLICATION_STATUS_OPTIONS = ['Applied', 'Screening', 'Interviewing', 'Offered', 'Hired', 'Rejected'] as const;
+const EMPLOYMENT_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship', 'Remote'] as const;
+const JOB_STATUS_OPTIONS = ['Open', 'Draft', 'Closed'] as const;
+const CANDIDATE_SOURCES = ['Website', 'LinkedIn', 'Referral', 'Job Board', 'Agency', 'Other'] as const;
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString();
+}
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString();
+}
+
+function getStatusColor(status: string): 'primary' | 'success' | 'warning' | 'error' | 'info' | 'light' | 'dark' {
+  const s = status.toLowerCase();
+  if (['open', 'active', 'hired', 'offered'].includes(s)) return 'success';
+  if (['screening', 'interviewing', 'pending', 'draft'].includes(s)) return 'warning';
+  if (['rejected', 'closed', 'cancelled'].includes(s)) return 'error';
+  return 'light';
 }
 
 export default function RecruitmentPage() {
@@ -95,17 +120,31 @@ export default function RecruitmentPage() {
   const [openApplicationModal, setOpenApplicationModal] = useState(false);
   const [openInterviewModal, setOpenInterviewModal] = useState(false);
 
-  const [jobForm, setJobForm] = useState({ title: '', location: '', employment_type: 'Full-time', description: '', requirements: '', status: 'Open' });
-  const [candidateForm, setCandidateForm] = useState({ first_name: '', last_name: '', email: '', phone: '', source: 'Website', resume_text: '' });
+  const [jobForm, setJobForm] = useState({
+    title: '',
+    location: '',
+    employment_type: 'Full-time',
+    description: '',
+    requirements: '',
+    status: 'Open',
+  });
+  const [candidateForm, setCandidateForm] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    source: 'Website',
+    resume_text: '',
+  });
   const [applicationForm, setApplicationForm] = useState({ job_id: '', candidate_id: '', status: 'Applied' });
   const [interviewForm, setInterviewForm] = useState({ application_id: '', scheduled_at: '', meeting_link: '' });
 
   const isAdminOrHR = hasPermission('manage_recruitment');
   const recruitmentStats = [
-    { label: 'Open roles', value: jobs.filter(job => job.status === 'Open').length, accent: '#3641f5' },
-    { label: 'Candidates', value: candidates.length, accent: '#16a34a' },
-    { label: 'Applications', value: applications.length, accent: '#465fff' },
-    { label: 'Interviews', value: interviews.length, accent: '#dc2626' },
+    { label: 'Open roles', value: jobs.filter(job => job.status === 'Open').length, icon: 'briefcase', color: 'primary' },
+    { label: 'Candidates', value: candidates.length, icon: 'users', color: 'success' },
+    { label: 'Applications', value: applications.length, icon: 'file-text', color: 'info' },
+    { label: 'Interviews', value: interviews.length, icon: 'calendar', color: 'warning' },
   ];
 
   const jobMap = useMemo(() => new Map(jobs.map((job) => [job.id, job])), [jobs]);
@@ -153,8 +192,8 @@ export default function RecruitmentPage() {
           setInterviews(data || []);
         }
       }
-    } catch (error) {
-      setError(getErrorMessage(error));
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -168,7 +207,7 @@ export default function RecruitmentPage() {
       const updated = await apiRequest<JobApplication>(`/recruitment/applications/${id}/status`, token, { method: 'PUT', body: JSON.stringify({ status }) });
       setApplications(previous => previous.map(item => item.id === id ? updated : item));
       showToast('Application stage updated.', 'success');
-    } catch (error) { showToast(getErrorMessage(error), 'error'); } finally { setMoving(null); }
+    } catch (err) { showToast(getErrorMessage(err), 'error'); } finally { setMoving(null); }
   }
 
   async function createJob() {
@@ -290,294 +329,484 @@ export default function RecruitmentPage() {
     setError(payload?.detail || 'Failed to schedule interview');
   }
 
+  const tabs = [
+    { label: 'Job Openings', key: 'jobs', icon: 'briefcase' },
+    { label: 'Candidates', key: 'candidates', icon: 'users' },
+    { label: 'Applications', key: 'applications', icon: 'file-text' },
+    { label: 'Interviews', key: 'interviews', icon: 'calendar' },
+  ].filter(t => t.key === 'jobs' || isAdminOrHR);
+
+  const recruitmentTabs = tabs.map(t => ({ label: t.label, icon: <TailAdminIcon name={t.icon as any} className="size-4" /> }));
+
+  if (token && (loading || error)) {
+    return (
+      <div className="min-h-screen bg-canvas p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <LoadingState label="Loading recruitment dashboard" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            {recruitmentStats.map((item) => (
+              <LoadingState key={item.label} label={`Loading ${item.label}`} />
+            ))}
+          </div>
+          <LoadingState label="Loading tab content" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <Box>
+    <div className="min-h-screen bg-canvas">
       <Breadcrumbs />
-      <PageHeader title="Recruitment" description="Manage job openings, candidates, applications and interviews." action={isAdminOrHR && <>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenJobModal(true)}>New job</Button>
-        <Button variant="outlined" onClick={() => setOpenCandidateModal(true)}>New candidate</Button>
-        <Button variant="outlined" onClick={() => setOpenApplicationModal(true)}>New application</Button>
-        <Button variant="outlined" onClick={() => setOpenInterviewModal(true)}>Schedule interview</Button>
-      </>} />
-      {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={() => void fetchData()}>Retry</Button>}>{error}</Alert>}
-      <Grid container spacing={2} sx={{ mb: 3 }}>{recruitmentStats.filter(item => isAdminOrHR || item.label === 'Open roles').map(item => <Grid item xs={6} md={3} key={item.label}><Card><CardContent><Typography color="text.secondary">{item.label}</Typography><Typography variant="h4">{loading || error ? '—' : item.value}</Typography></CardContent></Card></Grid>)}</Grid>
-      <Tabs value={activeTab} onChange={(_, next) => setActiveTab(next)} sx={{ mb: 3, borderBottom: '1px solid #e0e7e3' }}>
-        <Tab label="Job Openings" icon={<WorkIcon fontSize="small" />} iconPosition="start" />
-        {isAdminOrHR && <Tab label="Candidates" icon={<PeopleIcon fontSize="small" />} iconPosition="start" />}
-        {isAdminOrHR && <Tab label="Applications" icon={<AssignmentIndIcon fontSize="small" />} iconPosition="start" />}
-        {isAdminOrHR && <Tab label="Interviews" icon={<EventNoteIcon fontSize="small" />} iconPosition="start" />}
-      </Tabs>
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageHeader
+          title="Recruitment"
+          description="Manage job openings, candidates, applications and interviews."
+          action={isAdminOrHR && (
+            <div className="flex flex-wrap gap-2">
+              <TailAdminButton startIcon={<TailAdminIcon name="plus" className="size-4" />} onClick={() => setOpenJobModal(true)}>
+                New job
+              </TailAdminButton>
+              <TailAdminButton variant="outline" onClick={() => setOpenCandidateModal(true)}>
+                New candidate
+              </TailAdminButton>
+              <TailAdminButton variant="outline" onClick={() => setOpenApplicationModal(true)}>
+                New application
+              </TailAdminButton>
+              <TailAdminButton variant="outline" onClick={() => setOpenInterviewModal(true)}>
+                Schedule interview
+              </TailAdminButton>
+            </div>
+          )}
+        />
 
-      {loading ? (
-        <Stack spacing={2.5} sx={{ my: 2 }}>
-          <Skeleton variant="rounded" height={68} sx={{ borderRadius: 4 }} />
-          <Skeleton variant="rounded" height={320} sx={{ borderRadius: 4 }} />
-        </Stack>
-      ) : activeTab === 0 ? (
-        <Card sx={{ borderRadius: 3, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
-          <Table>
-            <TableHead sx={{ bgcolor: '#f8faf9' }}>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>Job Title</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Location</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Type</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Posted On</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {jobs.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
-                    <Stack spacing={1} alignItems="center">
-                      <WorkIcon sx={{ color: '#cbd8d0' }} />
-                      <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>No active job postings.</Typography>
-                      <Typography sx={{ color: 'text.secondary' }}>Post a role to start building the pipeline.</Typography>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                jobs.map((job) => (
-                  <TableRow key={job.id} hover>
-                    <TableCell sx={{ fontWeight: 600 }}>{job.title}</TableCell>
-                    <TableCell>{job.location || 'Remote'}</TableCell>
-                    <TableCell>{job.employment_type || 'N/A'}</TableCell>
-                    <TableCell>
-                      <Chip label={job.status} size="small" sx={{ bgcolor: job.status === 'Open' ? '#dcfce7' : '#f3f4f6', color: job.status === 'Open' ? '#166534' : '#4b5563', fontWeight: 700 }} />
-                    </TableCell>
-                    <TableCell>{new Date(job.created_at).toLocaleDateString()}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </Card>
-      ) : activeTab === 1 ? (
-        <Card sx={{ borderRadius: 3, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
-          <Table>
-            <TableHead sx={{ bgcolor: '#f8faf9' }}>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>Candidate</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Phone</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Source</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Skills</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {candidates.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
-                    <Stack spacing={1} alignItems="center">
-                      <PeopleIcon sx={{ color: '#cbd8d0' }} />
-                      <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>No candidates in the pool yet.</Typography>
-                      <Typography sx={{ color: 'text.secondary' }}>Import a profile or create the first candidate card.</Typography>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                candidates.map((candidate) => (
-                  <TableRow key={candidate.id} hover>
-                    <TableCell sx={{ fontWeight: 600 }}>{candidate.first_name} {candidate.last_name}</TableCell>
-                    <TableCell>{candidate.email}</TableCell>
-                    <TableCell>{candidate.phone || 'N/A'}</TableCell>
-                    <TableCell>{candidate.source || 'Direct'}</TableCell>
-                    <TableCell>
-                      <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-                        {(candidate.parsed_skills || '')
-                          .split(',')
-                          .map((skill) => skill.trim())
-                          .filter(Boolean)
-                          .map((skill) => (
-                            <Chip key={skill} label={skill} size="small" variant="outlined" />
-                          ))}
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </Card>
-      ) : activeTab === 2 ? (
-        <Stack spacing={2}>
-          <TextField label="Search applications" value={applicationSearch} onChange={event => setApplicationSearch(event.target.value)} placeholder="Candidate or job title" />
-          {applications.length === 0 && <Alert severity="info">No applications yet. Connect a candidate to a job to start tracking progress.</Alert>}
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' }, gap: 2 }}>
-            {Array.from(new Set([...APPLICATION_STATUS_OPTIONS, ...applications.map(item => item.status)])).map(stage => {
-              const items = applications.filter(application => {
-                const candidate = candidateMap.get(application.candidate_id);
-                return application.status === stage && `${candidate?.first_name ?? ''} ${candidate?.last_name ?? ''} ${jobMap.get(application.job_id)?.title ?? ''}`.toLowerCase().includes(applicationSearch.toLowerCase());
-              });
-              return <Box component="section" key={stage} aria-label={`${stage} applications`} sx={{ p: 2, bgcolor: 'action.hover', borderRadius: 2, minWidth: 0 }}>
-                <Typography component="h2" variant="h6" sx={{ mb: 2 }}>{stage} ({items.length})</Typography>
-                <Stack spacing={2}>{items.length === 0 && <Typography color="text.secondary" variant="body2">No matching applications.</Typography>}{items.map(application => {
-                  const candidate = candidateMap.get(application.candidate_id);
-                  const name = candidate ? `${candidate.first_name} ${candidate.last_name}` : application.candidate_id;
-                  return <Card key={application.id}><CardContent><Typography fontWeight={600}>{name}</Typography><Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>{jobMap.get(application.job_id)?.title ?? application.job_id}</Typography><TextField select fullWidth size="small" label={`Stage for ${name}`} value={application.status} disabled={moving !== null} onChange={event => void moveApplication(application.id, event.target.value)}>{Array.from(new Set([...APPLICATION_STATUS_OPTIONS, application.status])).map(status => <MenuItem key={status} value={status}>{status}</MenuItem>)}</TextField></CardContent></Card>;
-                })}</Stack>
-              </Box>;
-            })}
-          </Box>
-        </Stack>
-      ) : (
-        <Card sx={{ borderRadius: 3, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
-          <Table>
-            <TableHead sx={{ bgcolor: '#f8faf9' }}>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>Interview</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Application</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Scheduled</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Rating</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {interviews.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
-                    <Stack spacing={1} alignItems="center">
-                      <EventNoteIcon sx={{ color: '#cbd8d0' }} />
-                      <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>No interviews scheduled.</Typography>
-                      <Typography sx={{ color: 'text.secondary' }}>Once interviews are booked, they’ll show up here.</Typography>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                interviews.map((interview) => (
-                  <TableRow key={interview.id} hover>
-                    <TableCell sx={{ fontWeight: 600 }}>{interview.id.slice(0, 8)}</TableCell>
-                    <TableCell>{applicationMap.get(interview.application_id)?.id.slice(0, 8) || interview.application_id}</TableCell>
-                    <TableCell>{formatDateTime(interview.scheduled_at)}</TableCell>
-                    <TableCell>
-                      <Chip label={interview.status} size="small" sx={{ fontWeight: 700 }} />
-                    </TableCell>
-                    <TableCell>{interview.rating ?? 'N/A'}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </Card>
-      )}
+        {error && (
+          <TailAdminAlert variant="error" onClose={() => setError(null)} className="mb-4">
+            <div className="flex items-center justify-between gap-3">
+              <span>{error}</span>
+              <TailAdminButton size="sm" variant="outline" onClick={() => void fetchData()}>Retry</TailAdminButton>
+            </div>
+          </TailAdminAlert>
+        )}
 
-      <Dialog open={openJobModal} onClose={() => setOpenJobModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>Post a New Job</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 2 }}>
-            <TextField label="Job Title" fullWidth value={jobForm.title} onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })} />
-            <TextField label="Location" fullWidth value={jobForm.location} onChange={(e) => setJobForm({ ...jobForm, location: e.target.value })} placeholder="e.g. Remote" />
-            <TextField label="Employment Type" fullWidth value={jobForm.employment_type} onChange={(e) => setJobForm({ ...jobForm, employment_type: e.target.value })} />
-            <TextField label="Status" fullWidth select value={jobForm.status} onChange={(e) => setJobForm({ ...jobForm, status: e.target.value })}>
-              <MenuItem value="Open">Open</MenuItem>
-              <MenuItem value="Draft">Draft</MenuItem>
-              <MenuItem value="Closed">Closed</MenuItem>
-            </TextField>
-            <TextField label="Job Description" fullWidth multiline rows={4} value={jobForm.description} onChange={(e) => setJobForm({ ...jobForm, description: e.target.value })} />
-            <TextField label="Requirements" fullWidth multiline rows={3} value={jobForm.requirements} onChange={(e) => setJobForm({ ...jobForm, requirements: e.target.value })} />
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenJobModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createJob} sx={{ bgcolor: '#465fff', textTransform: 'none' }} disabled={!jobForm.title || !jobForm.description}>
-            Create Job
-          </Button>
-        </DialogActions>
-      </Dialog>
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-6">
+          {recruitmentStats.map((item) => (
+            <TailAdminCard key={item.label} className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-muted">{item.label}</p>
+                  <p className="mt-2 text-2xl font-semibold leading-none tracking-tight text-secondary tabular-nums">{loading || error ? '—' : item.value}</p>
+                </div>
+                <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-${item.color}/10 text-${item.color}`}>
+                  <TailAdminIcon name={item.icon as any} className="size-5" />
+                </span>
+              </div>
+            </TailAdminCard>
+          ))}
+        </div>
 
-      <Dialog open={openCandidateModal} onClose={() => setOpenCandidateModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>Add Candidate</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 2 }}>
-            <Grid container spacing={2}>
-              <Grid item xs={6}>
-                <TextField label="First name" fullWidth value={candidateForm.first_name} onChange={(e) => setCandidateForm({ ...candidateForm, first_name: e.target.value })} />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField label="Last name" fullWidth value={candidateForm.last_name} onChange={(e) => setCandidateForm({ ...candidateForm, last_name: e.target.value })} />
-              </Grid>
-            </Grid>
-            <TextField label="Email" fullWidth value={candidateForm.email} onChange={(e) => setCandidateForm({ ...candidateForm, email: e.target.value })} />
-            <TextField label="Phone" fullWidth value={candidateForm.phone} onChange={(e) => setCandidateForm({ ...candidateForm, phone: e.target.value })} />
-            <TextField label="Source" fullWidth value={candidateForm.source} onChange={(e) => setCandidateForm({ ...candidateForm, source: e.target.value })} />
-            <TextField
-              label="Resume text"
-              fullWidth
-              multiline
-              rows={6}
-              value={candidateForm.resume_text}
-              onChange={(e) => setCandidateForm({ ...candidateForm, resume_text: e.target.value })}
-              helperText="Paste resume text here to auto-extract skills before saving."
-            />
-            {candidateSkills.length > 0 && (
-              <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-                {candidateSkills.map((skill) => (
-                  <Chip key={skill} label={skill} size="small" />
-                ))}
-              </Stack>
+        {/* Tabs */}
+        <TailAdminTabs
+          tabs={recruitmentTabs}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          variant="line"
+          ariaLabel="Recruitment tabs"
+        />
+
+        {/* Job Openings Tab */}
+        <TailAdminTabPanel value={activeTab} index={0}>
+          <TailAdminCard className="overflow-hidden">
+            {loading ? (
+              <LoadingState label="Loading job openings" />
+            ) : jobs.length === 0 ? (
+              <EmptyState
+                title="No active job postings"
+                description="Post a role to start building the pipeline."
+                action={<TailAdminButton startIcon={<TailAdminIcon name="plus" className="size-4" />} onClick={() => setOpenJobModal(true)}>Post a role</TailAdminButton>}
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <TailAdminTable aria-label="Job openings">
+                  <TailAdminTableHead>
+                    <TailAdminTableRow>
+                      <TailAdminTableCell isHeader>Job Title</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Location</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Type</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Status</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Posted On</TailAdminTableCell>
+                    </TailAdminTableRow>
+                  </TailAdminTableHead>
+                  <TailAdminTableBody>
+                    {jobs.map((job) => (
+                      <TailAdminTableRow key={job.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
+                        <TailAdminTableCell className="font-semibold text-secondary">{job.title}</TailAdminTableCell>
+                        <TailAdminTableCell>{job.location || 'Remote'}</TailAdminTableCell>
+                        <TailAdminTableCell>{job.employment_type || 'N/A'}</TailAdminTableCell>
+                        <TailAdminTableCell>
+                          <TailAdminBadge color={getStatusColor(job.status)} variant="light">{job.status}</TailAdminBadge>
+                        </TailAdminTableCell>
+                        <TailAdminTableCell>{formatDate(job.created_at)}</TailAdminTableCell>
+                      </TailAdminTableRow>
+                    ))}
+                  </TailAdminTableBody>
+                </TailAdminTable>
+              </div>
             )}
-            <Button variant="outlined" onClick={parseResume} sx={{ textTransform: 'none', fontWeight: 700 }}>
+          </TailAdminCard>
+        </TailAdminTabPanel>
+
+        {/* Candidates Tab */}
+        <TailAdminTabPanel value={activeTab} index={1}>
+          <TailAdminCard className="overflow-hidden">
+            {loading ? (
+              <LoadingState label="Loading candidates" />
+            ) : candidates.length === 0 ? (
+              <EmptyState
+                title="No candidates in the pool yet"
+                description="Import a profile or create the first candidate card."
+                action={<TailAdminButton startIcon={<TailAdminIcon name="plus" className="size-4" />} onClick={() => setOpenCandidateModal(true)}>Add candidate</TailAdminButton>}
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <TailAdminTable aria-label="Candidates">
+                  <TailAdminTableHead>
+                    <TailAdminTableRow>
+                      <TailAdminTableCell isHeader>Candidate</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Email</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Phone</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Source</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Skills</TailAdminTableCell>
+                    </TailAdminTableRow>
+                  </TailAdminTableHead>
+                  <TailAdminTableBody>
+                    {candidates.map((candidate) => (
+                      <TailAdminTableRow key={candidate.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
+                        <TailAdminTableCell>
+                          <TailAdminAvatar name={`${candidate.first_name} ${candidate.last_name}`} size="sm" className="mr-2" />
+                          <span className="font-semibold text-secondary">{candidate.first_name} {candidate.last_name}</span>
+                        </TailAdminTableCell>
+                        <TailAdminTableCell>{candidate.email}</TailAdminTableCell>
+                        <TailAdminTableCell>{candidate.phone || 'N/A'}</TailAdminTableCell>
+                        <TailAdminTableCell>{candidate.source || 'Direct'}</TailAdminTableCell>
+                        <TailAdminTableCell>
+                          <div className="flex flex-wrap gap-1">
+                            {(candidate.parsed_skills || '')
+                              .split(',')
+                              .map((skill) => skill.trim())
+                              .filter(Boolean)
+                              .map((skill) => (
+                                <TailAdminBadge key={skill} variant="light" color="primary" size="sm">{skill}</TailAdminBadge>
+                              ))}
+                          </div>
+                        </TailAdminTableCell>
+                      </TailAdminTableRow>
+                    ))}
+                  </TailAdminTableBody>
+                </TailAdminTable>
+              </div>
+            )}
+          </TailAdminCard>
+        </TailAdminTabPanel>
+
+        {/* Applications Tab - Kanban Board */}
+        <TailAdminTabPanel value={activeTab} index={2}>
+          <TailAdminCard>
+            <div className="p-4 border-b border-line">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <TailAdminInput
+                  placeholder="Search applications"
+                  value={applicationSearch}
+                  onChange={(e) => setApplicationSearch(e.target.value)}
+                  className="max-w-xs"
+                  leading={<TailAdminIcon name="search" className="size-4" />}
+                />
+              </div>
+            </div>
+
+            {applications.length === 0 ? (
+              <EmptyState
+                title="No applications yet"
+                description="Connect a candidate to a job to start tracking progress."
+              />
+            ) : (
+              <div className="p-4">
+                <div
+                  className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}
+                >
+                  {Array.from(new Set([...APPLICATION_STATUS_OPTIONS, ...applications.map(item => item.status)])).map(stage => {
+                    const items = applications.filter(application => {
+                      const candidate = candidateMap.get(application.candidate_id);
+                      return application.status === stage && `${candidate?.first_name ?? ''} ${candidate?.last_name ?? ''} ${jobMap.get(application.job_id)?.title ?? ''}`.toLowerCase().includes(applicationSearch.toLowerCase());
+                    });
+                    return (
+                      <div key={stage} className="bg-gray-25 dark:bg-gray-900/50 rounded-xl border border-line p-4 min-h-[400px]">
+                        <div className="flex items-center justify-between mb-3">
+                          <h3 className="font-semibold text-secondary">{stage} ({items.length})</h3>
+                        </div>
+                        <div className="space-y-2 min-h-[300px]">
+                          {items.length === 0 && (
+                            <p className="text-center text-muted text-sm py-8">No matching applications.</p>
+                          )}
+                          {items.map((application) => {
+                            const candidate = candidateMap.get(application.candidate_id);
+                            const name = candidate ? `${candidate.first_name} ${candidate.last_name}` : application.candidate_id;
+                            return (
+                              <TailAdminCard key={application.id} className="p-3">
+                                <p className="font-semibold text-secondary truncate">{name}</p>
+                                <p className="text-sm text-muted truncate mb-2">{jobMap.get(application.job_id)?.title ?? application.job_id}</p>
+                                <TailAdminSelect
+                                  value={application.status}
+                                  onChange={(value: string) => moveApplication(application.id, value)}
+                                  options={APPLICATION_STATUS_OPTIONS.map(s => ({ value: s, label: s }))}
+                                  disabled={moving !== null}
+                                  className="text-xs"
+                                />
+                              </TailAdminCard>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </TailAdminCard>
+        </TailAdminTabPanel>
+
+        {/* Interviews Tab */}
+        <TailAdminTabPanel value={activeTab} index={3}>
+          <TailAdminCard className="overflow-hidden">
+            {loading ? (
+              <LoadingState label="Loading interviews" />
+            ) : interviews.length === 0 ? (
+              <EmptyState
+                title="No interviews scheduled"
+                description="Once interviews are booked, they'll show up here."
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <TailAdminTable aria-label="Interviews">
+                  <TailAdminTableHead>
+                    <TailAdminTableRow>
+                      <TailAdminTableCell isHeader>Interview</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Application</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Scheduled</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Status</TailAdminTableCell>
+                      <TailAdminTableCell isHeader>Rating</TailAdminTableCell>
+                    </TailAdminTableRow>
+                  </TailAdminTableHead>
+                  <TailAdminTableBody>
+                    {interviews.map((interview) => (
+                      <TailAdminTableRow key={interview.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
+                        <TailAdminTableCell className="font-mono text-sm">{interview.id.slice(0, 8)}</TailAdminTableCell>
+                        <TailAdminTableCell className="font-mono text-sm">{applicationMap.get(interview.application_id)?.id.slice(0, 8) || interview.application_id}</TailAdminTableCell>
+                        <TailAdminTableCell>{formatDateTime(interview.scheduled_at)}</TailAdminTableCell>
+                        <TailAdminTableCell>
+                          <TailAdminBadge color={getStatusColor(interview.status)} variant="light">{interview.status}</TailAdminBadge>
+                        </TailAdminTableCell>
+                        <TailAdminTableCell>{interview.rating ?? 'N/A'}</TailAdminTableCell>
+                      </TailAdminTableRow>
+                    ))}
+                  </TailAdminTableBody>
+                </TailAdminTable>
+              </div>
+            )}
+          </TailAdminCard>
+        </TailAdminTabPanel>
+
+        {/* Job Modal */}
+        <TailAdminModal
+          open={openJobModal}
+          onClose={() => setOpenJobModal(false)}
+          title="Post a New Job"
+          size="lg"
+          footer={
+            <>
+              <TailAdminButton variant="outline" onClick={() => setOpenJobModal(false)}>Cancel</TailAdminButton>
+              <TailAdminButton onClick={createJob} disabled={!jobForm.title || !jobForm.description}>
+                Create Job
+              </TailAdminButton>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <TailAdminInput label="Job Title" value={jobForm.title} onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })} required />
+            <TailAdminInput label="Location" value={jobForm.location} onChange={(e) => setJobForm({ ...jobForm, location: e.target.value })} placeholder="e.g. Remote" />
+            <TailAdminSelect
+              label="Employment Type"
+              value={jobForm.employment_type}
+              onChange={(value: string) => setJobForm({ ...jobForm, employment_type: value })}
+              options={EMPLOYMENT_TYPES.map(t => ({ value: t, label: t }))}
+            />
+            <TailAdminSelect
+              label="Status"
+              value={jobForm.status}
+              onChange={(value: string) => setJobForm({ ...jobForm, status: value })}
+              options={JOB_STATUS_OPTIONS.map(s => ({ value: s, label: s }))}
+            />
+            <div className="w-full">
+              <label htmlFor="job-description" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Job Description</label>
+              <div className="relative">
+                <textarea
+                  id="job-description"
+                  value={jobForm.description}
+                  onChange={(e) => setJobForm({ ...jobForm, description: e.target.value })}
+                  rows={4}
+                  className="h-28 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs outline-none transition placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                />
+              </div>
+            </div>
+            <div className="w-full">
+              <label htmlFor="job-requirements" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Requirements</label>
+              <div className="relative">
+                <textarea
+                  id="job-requirements"
+                  value={jobForm.requirements}
+                  onChange={(e) => setJobForm({ ...jobForm, requirements: e.target.value })}
+                  rows={3}
+                  className="h-24 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs outline-none transition placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                />
+              </div>
+            </div>
+          </div>
+        </TailAdminModal>
+
+        {/* Candidate Modal */}
+        <TailAdminModal
+          open={openCandidateModal}
+          onClose={() => setOpenCandidateModal(false)}
+          title="Add Candidate"
+          size="lg"
+          footer={
+            <>
+              <TailAdminButton variant="outline" onClick={() => setOpenCandidateModal(false)}>Cancel</TailAdminButton>
+              <TailAdminButton onClick={createCandidate} disabled={!candidateForm.first_name || !candidateForm.last_name || !candidateForm.email}>
+                Save Candidate
+              </TailAdminButton>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <TailAdminInput label="First name" value={candidateForm.first_name} onChange={(e) => setCandidateForm({ ...candidateForm, first_name: e.target.value })} required />
+              <TailAdminInput label="Last name" value={candidateForm.last_name} onChange={(e) => setCandidateForm({ ...candidateForm, last_name: e.target.value })} required />
+            </div>
+            <TailAdminInput label="Email" type="email" value={candidateForm.email} onChange={(e) => setCandidateForm({ ...candidateForm, email: e.target.value })} required />
+            <TailAdminInput label="Phone" value={candidateForm.phone} onChange={(e) => setCandidateForm({ ...candidateForm, phone: e.target.value })} />
+            <TailAdminSelect
+              label="Source"
+              value={candidateForm.source}
+              onChange={(value: string) => setCandidateForm({ ...candidateForm, source: value })}
+              options={CANDIDATE_SOURCES.map(s => ({ value: s, label: s }))}
+            />
+            <div className="w-full">
+              <label htmlFor="candidate-resume" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Resume text</label>
+              <div className="relative">
+                <textarea
+                  id="candidate-resume"
+                  value={candidateForm.resume_text}
+                  onChange={(e) => setCandidateForm({ ...candidateForm, resume_text: e.target.value })}
+                  rows={6}
+                  className="h-32 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs outline-none transition placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                  placeholder="Paste resume text here to auto-extract skills before saving."
+                />
+              </div>
+              <p className="mt-1.5 text-xs text-muted">Paste resume text here to auto-extract skills before saving.</p>
+            </div>
+            {candidateSkills.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {candidateSkills.map((skill) => (
+                  <TailAdminBadge key={skill} variant="light" color="primary" size="sm">{skill}</TailAdminBadge>
+                ))}
+              </div>
+            )}
+            <TailAdminButton variant="outline" onClick={parseResume}>
+              <TailAdminIcon name="refresh" className="size-4 mr-2" />
               Parse resume text
-            </Button>
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenCandidateModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createCandidate} sx={{ bgcolor: '#262e89', textTransform: 'none' }} disabled={!candidateForm.first_name || !candidateForm.last_name || !candidateForm.email}>
-            Save Candidate
-          </Button>
-        </DialogActions>
-      </Dialog>
+            </TailAdminButton>
+          </div>
+        </TailAdminModal>
 
-      <Dialog open={openApplicationModal} onClose={() => setOpenApplicationModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>Create Application</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 2 }}>
-            <TextField select fullWidth label="Job" value={applicationForm.job_id} onChange={(e) => setApplicationForm({ ...applicationForm, job_id: e.target.value })}>
-              {jobs.map((job) => (
-                <MenuItem key={job.id} value={job.id}>{job.title}</MenuItem>
-              ))}
-            </TextField>
-            <TextField select fullWidth label="Candidate" value={applicationForm.candidate_id} onChange={(e) => setApplicationForm({ ...applicationForm, candidate_id: e.target.value })}>
-              {candidates.map((candidate) => (
-                <MenuItem key={candidate.id} value={candidate.id}>{candidate.first_name} {candidate.last_name}</MenuItem>
-              ))}
-            </TextField>
-            <TextField select fullWidth label="Status" value={applicationForm.status} onChange={(e) => setApplicationForm({ ...applicationForm, status: e.target.value })}>
-              {APPLICATION_STATUS_OPTIONS.map((status) => (
-                <MenuItem key={status} value={status}>{status}</MenuItem>
-              ))}
-            </TextField>
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenApplicationModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createApplication} sx={{ bgcolor: '#3641f5', textTransform: 'none' }} disabled={!applicationForm.job_id || !applicationForm.candidate_id}>
-            Save Application
-          </Button>
-        </DialogActions>
-      </Dialog>
+        {/* Application Modal */}
+        <TailAdminModal
+          open={openApplicationModal}
+          onClose={() => setOpenApplicationModal(false)}
+          title="Create Application"
+          size="md"
+          footer={
+            <>
+              <TailAdminButton variant="outline" onClick={() => setOpenApplicationModal(false)}>Cancel</TailAdminButton>
+              <TailAdminButton onClick={createApplication} disabled={!applicationForm.job_id || !applicationForm.candidate_id}>
+                Save Application
+              </TailAdminButton>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <TailAdminSelect
+              label="Job"
+              value={applicationForm.job_id}
+              onChange={(value: string) => setApplicationForm({ ...applicationForm, job_id: value })}
+              options={jobs.map((job) => ({ value: job.id, label: job.title }))}
+              required
+            />
+            <TailAdminSelect
+              label="Candidate"
+              value={applicationForm.candidate_id}
+              onChange={(value: string) => setApplicationForm({ ...applicationForm, candidate_id: value })}
+              options={candidates.map((candidate) => ({ value: candidate.id, label: `${candidate.first_name} ${candidate.last_name}` }))}
+              required
+            />
+            <TailAdminSelect
+              label="Status"
+              value={applicationForm.status}
+              onChange={(value: string) => setApplicationForm({ ...applicationForm, status: value })}
+              options={APPLICATION_STATUS_OPTIONS.map(s => ({ value: s, label: s }))}
+              required
+            />
+          </div>
+        </TailAdminModal>
 
-      <Dialog open={openInterviewModal} onClose={() => setOpenInterviewModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>Schedule Interview</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 2 }}>
-            <TextField select fullWidth label="Application" value={interviewForm.application_id} onChange={(e) => setInterviewForm({ ...interviewForm, application_id: e.target.value })}>
-              {applications.map((application) => (
-                <MenuItem key={application.id} value={application.id}>{application.id.slice(0, 8)} - {jobMap.get(application.job_id)?.title || application.job_id}</MenuItem>
-              ))}
-            </TextField>
-            <DateTimePicker label="Scheduled at" value={interviewForm.scheduled_at ? dayjs(interviewForm.scheduled_at) : null} onChange={value => setInterviewForm({ ...interviewForm, scheduled_at: value?.isValid() ? value.toISOString() : '' })} slotProps={{ textField: { fullWidth: true, helperText: 'Times use your browser time zone.' } }} />
-            <TextField label="Meeting link" fullWidth value={interviewForm.meeting_link} onChange={(e) => setInterviewForm({ ...interviewForm, meeting_link: e.target.value })} />
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenInterviewModal(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createInterview} sx={{ bgcolor: '#465fff', textTransform: 'none' }} disabled={!interviewForm.application_id || !interviewForm.scheduled_at}>
-            Schedule
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+        {/* Interview Modal */}
+        <TailAdminModal
+          open={openInterviewModal}
+          onClose={() => setOpenInterviewModal(false)}
+          title="Schedule Interview"
+          size="md"
+          footer={
+            <>
+              <TailAdminButton variant="outline" onClick={() => setOpenInterviewModal(false)}>Cancel</TailAdminButton>
+              <TailAdminButton onClick={createInterview} disabled={!interviewForm.application_id || !interviewForm.scheduled_at}>
+                Schedule
+              </TailAdminButton>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <TailAdminSelect
+              label="Application"
+              value={interviewForm.application_id}
+              onChange={(value: string) => setInterviewForm({ ...interviewForm, application_id: value })}
+              options={applications.map((application) => ({
+                value: application.id,
+                label: `${application.id.slice(0, 8)} - ${jobMap.get(application.job_id)?.title || application.job_id}`
+              }))}
+              required
+            />
+            <TailAdminInput
+              label="Scheduled at"
+              type="datetime-local"
+              value={interviewForm.scheduled_at}
+              onChange={(e) => setInterviewForm({ ...interviewForm, scheduled_at: e.target.value })}
+              required
+            />
+            <TailAdminInput label="Meeting link" value={interviewForm.meeting_link} onChange={(e) => setInterviewForm({ ...interviewForm, meeting_link: e.target.value })} />
+          </div>
+        </TailAdminModal>
+      </div>
+    </div>
   );
 }

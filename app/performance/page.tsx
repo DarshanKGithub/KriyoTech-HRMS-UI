@@ -1,27 +1,72 @@
 'use client';
+
 import { PageHeader } from '@/components/common/PageHeader';
-
-
-
-import type { GoalPublic, KPIPublic, PerformanceAppraisalPublic } from '@/types/api.generated';
+import { EmptyState, LoadingState } from '@/components/common/States';
 
 import { apiFetch as fetch } from '@/lib/apiBase';
+import { getErrorMessage } from '@/lib/api';
 
 import { useState, useEffect } from 'react';
-import { Box, Card, CardContent, Typography, Stack, CircularProgress, Alert, LinearProgress, Chip, Grid, Tab, Tabs, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import TargetIcon from '@mui/icons-material/EmojiEvents';
-
-import AssignmentIcon from '@mui/icons-material/Assignment';
-import AddIcon from '@mui/icons-material/Add';
 import { useAuth } from '@/components/auth/AuthContext';
 import { useEmployeeId } from '@/components/auth/useEmployeeId';
 import { usePermissions } from '@/components/auth/usePermissions';
 import { useRouter } from 'next/navigation';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { getApiBaseUrl } from '@/lib/apiBase';
+import {
+  TailAdminCard,
+  TailAdminButton,
+  TailAdminBadge,
+  TailAdminTabs,
+  TailAdminTabPanel,
+  TailAdminModal,
+  TailAdminIcon,
+  TailAdminInput,
+  TailAdminAlert,
+  LinearProgress,
+} from '@/components/tailadmin';
 
 const API_BASE = getApiBaseUrl();
+
+// Type definitions matching the backend API
+type GoalPublic = {
+  id: string;
+  title: string;
+  description?: string;
+  target_value: number;
+  achieved_value: number;
+  achievement_percentage: number;
+  status: string;
+  start_date: string;
+  end_date: string;
+};
+
+type KPIPublic = {
+  id: string;
+  title: string;
+  description?: string;
+  target_value: number;
+  achieved_value: number;
+  weightage: number;
+  status: string;
+};
+
+type PerformanceAppraisalPublic = {
+  id: string;
+  review_period: string;
+  status: string;
+  rating?: number;
+  comments?: string;
+};
+
+type PerformanceScore = {
+  score: number;
+  kpi_count: number;
+  total_goals: number;
+  completed_goals: number;
+  total_kpis: number;
+  active_kpis: number;
+};
 
 export default function PerformancePage() {
   const { token, user, status } = useAuth();
@@ -31,7 +76,7 @@ export default function PerformancePage() {
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
-  const [performanceScore, setPerformanceScore] = useState<{score:number;kpi_count:number;total_goals:number;completed_goals:number;total_kpis:number;active_kpis:number} | null>(null);
+  const [performanceScore, setPerformanceScore] = useState<PerformanceScore | null>(null);
   const [goals, setGoals] = useState<GoalPublic[]>([]);
   const [kpis, setKpis] = useState<KPIPublic[]>([]);
   const [appraisals, setAppraisals] = useState<PerformanceAppraisalPublic[]>([]);
@@ -111,7 +156,7 @@ export default function PerformancePage() {
       } else {
         setError('Failed to create goal');
       }
-    } catch  {
+    } catch {
       setError('Network error');
     }
   }
@@ -121,307 +166,336 @@ export default function PerformancePage() {
   const completedGoals = goals.filter(g => g.status === 'Completed');
   const recentAppraisals = appraisals.slice(0, 3);
 
+  const tabs = [
+    { label: 'Active Goals', icon: 'target' },
+    { label: 'KPI Tracking', icon: 'trending-up' },
+    { label: 'Appraisals', icon: 'assignment' },
+  ];
+
+  const getStatusColor = (status: string): 'primary' | 'success' | 'warning' | 'error' | 'info' | 'light' | 'dark' => {
+    switch (status.toLowerCase()) {
+      case 'active':
+      case 'completed':
+      case 'approved':
+        return 'success';
+      case 'pending':
+      case 'in_progress':
+        return 'warning';
+      case 'rejected':
+      case 'cancelled':
+        return 'error';
+      default:
+        return 'light';
+    }
+  };
+
+  if (status === 'loading' || loading) {
+    return (
+      <div className="min-h-screen bg-canvas p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <LoadingState label="Loading performance dashboard" />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <LoadingState key={i} label="Loading metric card" />
+            ))}
+          </div>
+          <LoadingState label="Loading tabs content" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <Box>
+    <div className="min-h-screen bg-canvas">
       <Breadcrumbs />
-      <PageHeader title="Growth & performance" description="Turn goals into progress. Review performance and support your team's development." action={canManagePerformance && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenGoalDialog(true)}>Set goal</Button>} />
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageHeader
+          title="Growth & performance"
+          description="Turn goals into progress. Review performance and support your team's development."
+          action={canManagePerformance && (
+            <TailAdminButton startIcon={<TailAdminIcon name="plus" className="size-4" />} onClick={() => setOpenGoalDialog(true)}>
+              Set goal
+            </TailAdminButton>
+          )}
+        />
 
-      {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
-      {message && <Alert severity="success" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
+        {error && <TailAdminAlert variant="error" onClose={() => setError('')} className="mb-4">{error}</TailAdminAlert>}
+        {message && <TailAdminAlert variant="success" onClose={() => setMessage('')} className="mb-4">{message}</TailAdminAlert>}
 
-      {loading ? (
-        <CircularProgress sx={{ display: 'block', mx: 'auto', my: 4 }} />
-      ) : (
-        <>
-          {/* KPI Summary Cards */}
-          <Grid container spacing={2.0} sx={{ mb: 2 }}>
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
-                <CardContent>
-                  <Stack spacing={1}>
-                    <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Performance Score</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                      {performanceScore?.score?.toFixed(1) || '0'}%
-                    </Typography>
+        {/* KPI Summary Cards */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+          <TailAdminCard className="p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-muted">Performance Score</p>
+                <p className="mt-2 text-3xl font-semibold leading-none tracking-tight text-secondary tabular-nums">
+                  {performanceScore?.score?.toFixed(1) || '0'}%
+                </p>
+                <LinearProgress
+                  value={performanceScore?.score || 0}
+                  className="mt-3"
+                  size="sm"
+                  color="primary"
+                />
+                <p className="mt-2 text-xs text-muted">
+                  Based on {performanceScore?.kpi_count || 0} KPIs
+                </p>
+              </div>
+              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <TailAdminIcon name="trending-up" className="size-5" />
+              </span>
+            </div>
+          </TailAdminCard>
+
+          <TailAdminCard className="p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-muted">Active Goals</p>
+                <p className="mt-2 text-3xl font-semibold leading-none tracking-tight text-secondary tabular-nums">
+                  {activeGoals.length}
+                </p>
+                <p className="mt-2 text-xs text-muted">
+                  {completedGoals.length} completed this period
+                </p>
+              </div>
+              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-success/10 text-success">
+                <TailAdminIcon name="target" className="size-5" />
+              </span>
+            </div>
+          </TailAdminCard>
+
+          <TailAdminCard className="p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-muted">Active KPIs</p>
+                <p className="mt-2 text-3xl font-semibold leading-none tracking-tight text-secondary tabular-nums">
+                  {activeKpis.length}
+                </p>
+                <p className="mt-2 text-xs text-muted">Being tracked</p>
+              </div>
+              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning">
+                <TailAdminIcon name="trending-up" className="size-5" />
+              </span>
+            </div>
+          </TailAdminCard>
+
+          <TailAdminCard className="p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-muted">Appraisals</p>
+                <p className="mt-2 text-3xl font-semibold leading-none tracking-tight text-secondary tabular-nums">
+                  {appraisals.length}
+                </p>
+                <p className="mt-2 text-xs text-muted">Total appraisals on record</p>
+              </div>
+              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-info/10 text-info">
+                <TailAdminIcon name="assignment" className="size-5" />
+              </span>
+            </div>
+          </TailAdminCard>
+        </div>
+
+        {/* Tabs */}
+        <TailAdminTabs
+          tabs={tabs.map(t => ({ label: t.label, icon: <TailAdminIcon name={t.icon as any} className="size-4" /> }))}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          variant="line"
+          ariaLabel="Performance tabs"
+        />
+
+        {/* Goals Tab */}
+        <TailAdminTabPanel value={activeTab} index={0}>
+          <TailAdminCard className="p-5">
+            {activeGoals.length === 0 ? (
+              <EmptyState
+                title="No active goals"
+                description="Create a goal to start tracking your progress."
+                action={canManagePerformance && (
+                  <TailAdminButton startIcon={<TailAdminIcon name="plus" className="size-4" />} onClick={() => setOpenGoalDialog(true)}>
+                    Set goal
+                  </TailAdminButton>
+                )}
+              />
+            ) : (
+              <div className="space-y-4">
+                {activeGoals.map((goal) => (
+                  <TailAdminCard key={goal.id} className="p-5 border border-line">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-lg font-semibold text-secondary">{goal.title}</h3>
+                        {goal.description && (
+                          <p className="mt-1 text-sm text-muted">{goal.description}</p>
+                        )}
+                      </div>
+                      <TailAdminBadge color={getStatusColor(goal.status)} variant="light">
+                        {goal.status}
+                      </TailAdminBadge>
+                    </div>
+                    <div className="flex flex-wrap gap-4 text-sm text-muted">
+                      <span><strong>Target:</strong> {goal.target_value}</span>
+                      <span><strong>Achieved:</strong> {goal.achieved_value || 0}</span>
+                      <span><strong>Progress:</strong> {goal.achievement_percentage?.toFixed(1)}%</span>
+                    </div>
                     <LinearProgress
-                      variant="determinate"
-                      value={performanceScore?.score || 0}
-                      sx={{
-                        height: 6,
-                        borderRadius: 3,
-                        backgroundColor: '#e0e7e3',
-                        '& .MuiLinearProgress-bar': { backgroundColor: '#3641f5' },
-                      }}
+                      value={goal.achievement_percentage || 0}
+                      size="md"
+                      color={goal.achievement_percentage >= 100 ? 'success' : 'primary'}
                     />
-                    <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                      Based on {performanceScore?.kpi_count || 0} KPIs
-                    </Typography>
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
+                  </TailAdminCard>
+                ))}
+              </div>
+            )}
+          </TailAdminCard>
+        </TailAdminTabPanel>
 
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
-                <CardContent>
-                  <Stack spacing={1}>
-                    <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Active Goals</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                      {activeGoals.length}
-                    </Typography>
-                    <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                      {completedGoals.length} completed this period
-                    </Typography>
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
+        {/* KPI Tracking Tab */}
+        <TailAdminTabPanel value={activeTab} index={1}>
+          <TailAdminCard className="p-5">
+            {activeKpis.length === 0 ? (
+              <EmptyState
+                title="No active KPIs"
+                description="KPIs will appear here once they are assigned."
+              />
+            ) : (
+              <div className="space-y-4">
+                {activeKpis.map((kpi) => {
+                  const achievement = kpi.target_value > 0 ? ((kpi.achieved_value || 0) / kpi.target_value) * 100 : 0;
+                  return (
+                    <TailAdminCard key={kpi.id} className="p-5 border border-line">
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-lg font-semibold text-secondary">{kpi.title}</h3>
+                          {kpi.description && (
+                            <p className="mt-1 text-sm text-muted">{kpi.description}</p>
+                          )}
+                        </div>
+                        <TailAdminBadge variant="light" color="primary">
+                          {kpi.weightage}% weight
+                        </TailAdminBadge>
+                      </div>
+                      <div className="flex flex-wrap gap-4 text-sm text-muted">
+                        <span><strong>Target:</strong> {kpi.target_value}</span>
+                        <span><strong>Achieved:</strong> {kpi.achieved_value || 0}</span>
+                        <span><strong>Progress:</strong> {achievement.toFixed(1)}%</span>
+                      </div>
+                      <LinearProgress
+                        value={Math.min(achievement, 100)}
+                        size="md"
+                        color={achievement >= 100 ? 'success' : 'primary'}
+                      />
+                    </TailAdminCard>
+                  );
+                })}
+              </div>
+            )}
+          </TailAdminCard>
+        </TailAdminTabPanel>
 
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
-                <CardContent>
-                  <Stack spacing={1}>
-                    <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Active KPIs</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                      {activeKpis.length}
-                    </Typography>
-                    <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                      Being tracked
-                    </Typography>
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
+        {/* Appraisals Tab */}
+        <TailAdminTabPanel value={activeTab} index={2}>
+          <TailAdminCard className="p-5">
+            {recentAppraisals.length === 0 ? (
+              <EmptyState
+                title="No performance appraisals"
+                description="Your performance appraisals will appear here once completed."
+              />
+            ) : (
+              <div className="space-y-4">
+                {recentAppraisals.map((appraisal) => (
+                  <TailAdminCard key={appraisal.id} className="p-5 border border-line">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold text-secondary">{appraisal.review_period}</h3>
+                        <TailAdminBadge color={getStatusColor(appraisal.status)} variant="light">
+                          {appraisal.status}
+                        </TailAdminBadge>
+                      </div>
+                      <div className="flex flex-wrap gap-4 text-sm text-muted">
+                        {appraisal.rating && (
+                          <span><strong>Rating:</strong> {appraisal.rating}/5.0</span>
+                        )}
+                      </div>
+                    </div>
+                    {appraisal.comments && (
+                      <div className="mt-3 pt-3 border-t border-line">
+                        <p className="text-sm text-muted">{appraisal.comments}</p>
+                      </div>
+                    )}
+                  </TailAdminCard>
+                ))}
+              </div>
+            )}
+          </TailAdminCard>
+        </TailAdminTabPanel>
 
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ borderRadius: 1, border: '1px solid #dce5e0', boxShadow: 'none' }}>
-                <CardContent>
-                  <Stack spacing={1}>
-                    <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>Appraisals</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                      {appraisals.length}
-                    </Typography>
-                    <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                      Total appraisals on record
-                    </Typography>
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
-
-          {/* Tabs for Goals, KPIs, and Appraisals */}
-          <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: '1px solid #e0e7e3' }}>
-            <Tab label="Active Goals" icon={<TargetIcon fontSize="small" />} iconPosition="start" />
-            <Tab label="KPI Tracking" icon={<TrendingUpIcon fontSize="small" />} iconPosition="start" />
-            <Tab label="Appraisals" icon={<AssignmentIcon fontSize="small" />} iconPosition="start" />
-          </Tabs>
-
-          {/* Goals Tab */}
-          {activeTab === 0 && (
-            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
-              <CardContent>
-                {activeGoals.length === 0 ? (
-                  <Typography sx={{ color: 'text.secondary', py: 3 }}>No active goals. Create one to get started.</Typography>
-                ) : (
-                  <Stack spacing={2}>
-                    {activeGoals.map((goal) => (
-                      <Card key={goal.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e0e7e3' }}>
-                        <CardContent>
-                          <Stack spacing={1.5}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: 2 }}>
-                              <Box sx={{ flex: 1 }}>
-                                <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                                  {goal.title}
-                                </Typography>
-                                {goal.description && (
-                                  <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', mt: 0.5 }}>
-                                    {goal.description}
-                                  </Typography>
-                                )}
-                              </Box>
-                              <Chip
-                                label={goal.status}
-                                sx={{
-                                  bgcolor: goal.status === 'Active' ? '#dcfce7' : '#fef3c7',
-                                  color: goal.status === 'Active' ? '#15803d' : '#92400e',
-                                }}
-                              />
-                            </Box>
-                            <Stack direction="row" spacing={2} sx={{ fontSize: '0.875rem' }}>
-                              <Typography><strong>Target:</strong> {goal.target_value}</Typography>
-                              <Typography><strong>Achieved:</strong> {goal.achieved_value || 0}</Typography>
-                              <Typography><strong>Progress:</strong> {goal.achievement_percentage?.toFixed(1)}%</Typography>
-                            </Stack>
-                            <LinearProgress
-                              variant="determinate"
-                              value={goal.achievement_percentage || 0}
-                              sx={{
-                                height: 8,
-                                borderRadius: 2,
-                                backgroundColor: '#e0e7e3',
-                                '& .MuiLinearProgress-bar': { backgroundColor: '#3641f5' },
-                              }}
-                            />
-                          </Stack>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </Stack>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* KPI Tracking Tab */}
-          {activeTab === 1 && (
-            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
-              <CardContent>
-                {activeKpis.length === 0 ? (
-                  <Typography sx={{ color: 'text.secondary', py: 3 }}>No active KPIs set yet.</Typography>
-                ) : (
-                  <Stack spacing={2}>
-                    {activeKpis.map((kpi) => {
-                      const achievement = kpi.target_value > 0 ? ((kpi.achieved_value || 0) / kpi.target_value) * 100 : 0;
-                      return (
-                        <Card key={kpi.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e0e7e3' }}>
-                          <CardContent>
-                            <Stack spacing={1.5}>
-                              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
-                                <Box>
-                                  <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                                    {kpi.title}
-                                  </Typography>
-                                  {kpi.description && (
-                                    <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', mt: 0.5 }}>
-                                      {kpi.description}
-                                    </Typography>
-                                  )}
-                                </Box>
-                                <Chip label={`${kpi.weightage}% weight`} variant="outlined" />
-                              </Box>
-                              <Stack direction="row" spacing={2} sx={{ fontSize: '0.875rem' }}>
-                                <Typography><strong>Target:</strong> {kpi.target_value}</Typography>
-                                <Typography><strong>Achieved:</strong> {kpi.achieved_value || 0}</Typography>
-                                <Typography><strong>Progress:</strong> {achievement.toFixed(1)}%</Typography>
-                              </Stack>
-                              <LinearProgress
-                                variant="determinate"
-                                value={Math.min(achievement, 100)}
-                                sx={{
-                                  height: 8,
-                                  borderRadius: 2,
-                                  backgroundColor: '#e0e7e3',
-                                  '& .MuiLinearProgress-bar': {
-                                    backgroundColor: achievement >= 100 ? '#16a34a' : '#3641f5',
-                                  },
-                                }}
-                              />
-                            </Stack>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
-                  </Stack>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Appraisals Tab */}
-          {activeTab === 2 && (
-            <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
-              <CardContent>
-                {recentAppraisals.length === 0 ? (
-                  <Typography sx={{ color: 'text.secondary', py: 3 }}>No performance appraisals yet.</Typography>
-                ) : (
-                  <Stack spacing={2}>
-                    {recentAppraisals.map((appraisal) => (
-                      <Card key={appraisal.id} variant="outlined" sx={{ borderRadius: 2, borderColor: '#e0e7e3' }}>
-                        <CardContent>
-                          <Stack spacing={1}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                                {appraisal.review_period}
-                              </Typography>
-                              <Chip label={appraisal.status} />
-                            </Box>
-                            {appraisal.rating && (
-                              <Typography sx={{ color: 'text.secondary' }}>
-                                <strong>Rating:</strong> {appraisal.rating}/5.0
-                              </Typography>
-                            )}
-                            {appraisal.comments && (
-                              <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
-                                {appraisal.comments}
-                              </Typography>
-                            )}
-                          </Stack>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </Stack>
-                )}
-              </CardContent>
-            </Card>
-          )}
-        </>
-      )}
-
-      {/* Create Goal Dialog */}
-      <Dialog open={openGoalDialog} onClose={() => setOpenGoalDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Set New Goal</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 2 }}>
-            <TextField
+        {/* Create Goal Dialog */}
+        <TailAdminModal
+          open={openGoalDialog}
+          onClose={() => setOpenGoalDialog(false)}
+          title="Set New Goal"
+          size="md"
+          footer={
+            <>
+              <TailAdminButton variant="outline" onClick={() => setOpenGoalDialog(false)}>
+                Cancel
+              </TailAdminButton>
+              <TailAdminButton onClick={createGoal} disabled={!goalForm.title || !goalForm.target_value || !goalForm.start_date || !goalForm.end_date}>
+                Create Goal
+              </TailAdminButton>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <TailAdminInput
               label="Goal Title"
-              fullWidth
+              placeholder="e.g., Increase sales by 20%"
               value={goalForm.title}
               onChange={(e) => setGoalForm({ ...goalForm, title: e.target.value })}
-              placeholder="e.g., Increase sales by 20%"
+              required
             />
-            <TextField
-              label="Description"
-              fullWidth
-              multiline
-              rows={3}
-              value={goalForm.description}
-              onChange={(e) => setGoalForm({ ...goalForm, description: e.target.value })}
-              placeholder="Add details about this goal"
-            />
-            <TextField
+            <div className="w-full">
+              <label htmlFor="goal-description" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Description
+              </label>
+              <div className="relative">
+                <textarea
+                  id="goal-description"
+                  placeholder="Add details about this goal"
+                  value={goalForm.description}
+                  onChange={(e) => setGoalForm({ ...goalForm, description: e.target.value })}
+                  rows={3}
+                  className="h-24 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs outline-none transition placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                />
+              </div>
+            </div>
+            <TailAdminInput
               label="Target Value"
               type="number"
-              fullWidth
+              placeholder="e.g., 100"
               value={goalForm.target_value}
               onChange={(e) => setGoalForm({ ...goalForm, target_value: Number(e.target.value) })}
-              placeholder="e.g., 100"
+              required
             />
-            <TextField
-              label="Start Date"
-              type="date"
-              fullWidth
-              value={goalForm.start_date}
-              onChange={(e) => setGoalForm({ ...goalForm, start_date: e.target.value })}
-              InputLabelProps={{ shrink: true }}
-            />
-            <TextField
-              label="End Date"
-              type="date"
-              fullWidth
-              value={goalForm.end_date}
-              onChange={(e) => setGoalForm({ ...goalForm, end_date: e.target.value })}
-              InputLabelProps={{ shrink: true }}
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenGoalDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={createGoal} sx={{ bgcolor: '#3641f5' }}>
-            Create Goal
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <TailAdminInput
+                label="Start Date"
+                type="date"
+                value={goalForm.start_date}
+                onChange={(e) => setGoalForm({ ...goalForm, start_date: e.target.value })}
+                required
+              />
+              <TailAdminInput
+                label="End Date"
+                type="date"
+                value={goalForm.end_date}
+                onChange={(e) => setGoalForm({ ...goalForm, end_date: e.target.value })}
+                required
+              />
+            </div>
+          </div>
+        </TailAdminModal>
+      </div>
+    </div>
   );
 }

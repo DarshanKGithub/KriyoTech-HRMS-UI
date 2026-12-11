@@ -1,156 +1,59 @@
 'use client';
 
-
-
-import { apiFetch as fetch } from '@/lib/apiBase';
-
-import { useState, useEffect } from 'react';
-import { Box, Card, Typography, Stack, CircularProgress, Alert, Table, TableHead, TableRow, TableCell, TableBody, Tabs, Tab, Button, Chip } from '@mui/material';
-import ExtensionIcon from '@mui/icons-material/Extension';
-import WebAssetIcon from '@mui/icons-material/WebAsset';
-import AddIcon from '@mui/icons-material/Add';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth/AuthContext';
 import { usePermissions } from '@/components/auth/usePermissions';
 import { useRouter } from 'next/navigation';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import { getApiBaseUrl } from '@/lib/apiBase';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/States';
+import { TailAdminBadge } from '@/components/tailadmin/Badge';
+import { TailAdminCard } from '@/components/tailadmin/Card';
+import { TailAdminIcon } from '@/components/tailadmin/Icon';
+import { TailAdminTable, TailAdminTableBody, TailAdminTableCell, TailAdminTableHead, TailAdminTableRow } from '@/components/tailadmin/Table';
+import { apiFetch, getApiBaseUrl } from '@/lib/apiBase';
 
 const API_BASE = getApiBaseUrl();
+type Workflow = { id: string; name: string; trigger_event: string; is_active: boolean; created_at: string };
+type WorkflowForm = { id: string; name: string; description: string | null; is_active: boolean; created_at: string };
 
 export default function WorkflowFormsPage() {
   const { token, user, status } = useAuth();
   const { hasPermission } = usePermissions();
   const router = useRouter();
-
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(0);
-  const [workflows, setWorkflows] = useState<{id:string;name:string;trigger_event:string;is_active:boolean;created_at:string}[]>([]);
-  const [forms, setForms] = useState<{id:string;name:string;description:string|null;is_active:boolean;created_at:string}[]>([]);
+  const [activeTab, setActiveTab] = useState<'workflows' | 'forms'>('workflows');
+  const [workflows, setWorkflows] = useState<Workflow[]>([]);
+  const [forms, setForms] = useState<WorkflowForm[]>([]);
   const [error, setError] = useState('');
+  const canManage = hasPermission('manage_workflows');
 
-  useEffect(() => {
-    if (status === 'ready' && !user) {
-      router.push('/login');
-      return;
-    }
-    if (status === 'ready' && user && !hasPermission('manage_workflows')) {
-      router.push('/dashboard');
-      return;
-    }
-    if (token) {
-      fetchData();
-    }
-  }, [hasPermission, status, token, router, user]);
-
-  async function fetchData() {
-    setLoading(true);
+  const fetchData = useCallback(async () => {
+    if (!token) { setLoading(false); return; }
+    setLoading(true); setError('');
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const [wfRes, formRes] = await Promise.all([
-        fetch(`${API_BASE}/workflow/templates`, { headers }),
-        fetch(`${API_BASE}/workflow/forms`, { headers })
-      ]);
+      const [workflowResponse, formResponse] = await Promise.all([apiFetch(`${API_BASE}/workflow/templates`, { headers }), apiFetch(`${API_BASE}/workflow/forms`, { headers })]);
+      if (!workflowResponse.ok || !formResponse.ok) throw new Error('Failed to load workflow data');
+      setWorkflows(await workflowResponse.json()); setForms(await formResponse.json());
+    } catch (err) { setError(err instanceof Error ? err.message : 'Failed to load workflow data'); }
+    finally { setLoading(false); }
+  }, [token]);
+  useEffect(() => {
+    if (status === 'ready' && !user) { router.push('/login'); return; }
+    if (status === 'ready' && user && !canManage) { router.push('/dashboard'); return; }
+    if (token) void fetchData();
+    else if (status === 'ready') setLoading(false);
+  }, [canManage, status, token, router, user, fetchData]);
 
-      if (wfRes.ok) setWorkflows(await wfRes.json());
-      if (formRes.ok) setForms(await formRes.json());
-    } catch  {
-      setError('Failed to load workflow data');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const tabs = [{ key: 'workflows' as const, label: 'Workflow templates', icon: 'workflow' as const }, { key: 'forms' as const, label: 'Form builder', icon: 'docs' as const }];
+  const rows = activeTab === 'workflows' ? workflows : forms;
 
-  return (
-    <Box sx={{ p: { xs: 2, md: 4 } }}>
-      <Breadcrumbs />
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <ExtensionIcon color="primary" />
-          Dynamic Workflows & Forms
-        </Typography>
-        <Stack direction="row" spacing={2}>
-          <Button variant="contained" startIcon={<AddIcon />} sx={{ bgcolor: '#465fff', textTransform: 'none' }}>
-            New Template
-          </Button>
-        </Stack>
-      </Stack>
-
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-      <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: '1px solid #e0e7e3' }}>
-        <Tab label="Workflow Templates" icon={<ExtensionIcon fontSize="small" />} iconPosition="start" />
-        <Tab label="Form Builder" icon={<WebAssetIcon fontSize="small" />} iconPosition="start" />
-      </Tabs>
-
-      {activeTab === 0 && (
-        <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
-          <Table>
-            <TableHead sx={{ bgcolor: '#f8faf9' }}>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>Workflow Name</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Trigger Event</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Created At</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {loading ? (
-                <TableRow><TableCell colSpan={4} align="center"><CircularProgress /></TableCell></TableRow>
-              ) : workflows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                    No workflow templates found.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                workflows.map((wf) => (
-                  <TableRow key={wf.id}>
-                    <TableCell sx={{ fontWeight: 600 }}>{wf.name}</TableCell>
-                    <TableCell><Chip label={wf.trigger_event} size="small" sx={{ bgcolor: '#e0f2fe', color: '#0369a1', fontWeight: 600 }} /></TableCell>
-                    <TableCell><Chip label={wf.is_active ? 'Active' : 'Inactive'} size="small" color={wf.is_active ? 'success' : 'default'} /></TableCell>
-                    <TableCell>{new Date(wf.created_at).toLocaleDateString()}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </Card>
-      )}
-
-      {activeTab === 1 && (
-        <Card sx={{ borderRadius: 2, border: '1px solid #e0e7e3', boxShadow: 'none' }}>
-          <Table>
-            <TableHead sx={{ bgcolor: '#f8faf9' }}>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>Form Name</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Description</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Created At</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {loading ? (
-                <TableRow><TableCell colSpan={4} align="center"><CircularProgress /></TableCell></TableRow>
-              ) : forms.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                    No dynamic forms found.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                forms.map((f) => (
-                  <TableRow key={f.id}>
-                    <TableCell sx={{ fontWeight: 600 }}>{f.name}</TableCell>
-                    <TableCell>{f.description || '-'}</TableCell>
-                    <TableCell><Chip label={f.is_active ? 'Active' : 'Inactive'} size="small" color={f.is_active ? 'success' : 'default'} /></TableCell>
-                    <TableCell>{new Date(f.created_at).toLocaleDateString()}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </Card>
-      )}
-    </Box>
-  );
+  return <div className="p-4 md:p-6"><Breadcrumbs />
+    <header className="mb-5"><h1 className="text-2xl font-semibold tracking-tight text-secondary">Dynamic Workflows &amp; Forms</h1><p className="mt-1 text-sm text-muted">Review the workflow templates and forms configured for your organization.</p></header>
+    {error && <ErrorState error={error} onRetry={() => void fetchData()} />}
+    <div role="tablist" aria-label="Workflow content" className="mb-4 flex flex-wrap gap-2 border-b border-line pb-3">{tabs.map(tab => <button key={tab.key} type="button" role="tab" id={`tab-${tab.key}`} aria-selected={activeTab === tab.key} aria-controls={`panel-${tab.key}`} onClick={() => setActiveTab(tab.key)} className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${activeTab === tab.key ? 'bg-brand-50 text-brand-700' : 'text-muted hover:bg-canvas hover:text-secondary'}`}><TailAdminIcon name={tab.icon} className="size-4" />{tab.label}</button>)}</div>
+    <section role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
+      {loading ? <LoadingState label={activeTab === 'workflows' ? 'Loading workflows' : 'Loading forms'} /> : rows.length === 0 ? <TailAdminCard className="p-6"><EmptyState title={activeTab === 'workflows' ? 'No workflow templates found' : 'No dynamic forms found'} /></TailAdminCard> : <TailAdminCard className="overflow-hidden"><div className="overflow-x-auto"><TailAdminTable className="min-w-[720px]"><TailAdminTableHead><TailAdminTableRow>{(activeTab === 'workflows' ? ['Workflow name', 'Trigger event', 'Status', 'Created at'] : ['Form name', 'Description', 'Status', 'Created at']).map(label => <TailAdminTableCell key={label} isHeader>{label}</TailAdminTableCell>)}</TailAdminTableRow></TailAdminTableHead><TailAdminTableBody>{activeTab === 'workflows' ? workflows.map(workflow => <TailAdminTableRow key={workflow.id} className="hover:bg-canvas"><TailAdminTableCell className="font-medium text-secondary">{workflow.name}</TailAdminTableCell><TailAdminTableCell><TailAdminBadge color="info">{workflow.trigger_event}</TailAdminBadge></TailAdminTableCell><TailAdminTableCell><TailAdminBadge color={workflow.is_active ? 'success' : 'light'}>{workflow.is_active ? 'Active' : 'Inactive'}</TailAdminBadge></TailAdminTableCell><TailAdminTableCell>{new Date(workflow.created_at).toLocaleDateString()}</TailAdminTableCell></TailAdminTableRow>) : forms.map(form => <TailAdminTableRow key={form.id} className="hover:bg-canvas"><TailAdminTableCell className="font-medium text-secondary">{form.name}</TailAdminTableCell><TailAdminTableCell>{form.description || '—'}</TailAdminTableCell><TailAdminTableCell><TailAdminBadge color={form.is_active ? 'success' : 'light'}>{form.is_active ? 'Active' : 'Inactive'}</TailAdminBadge></TailAdminTableCell><TailAdminTableCell>{new Date(form.created_at).toLocaleDateString()}</TailAdminTableCell></TailAdminTableRow>)}</TailAdminTableBody></TailAdminTable></div></TailAdminCard>}
+    </section>
+  </div>;
 }

@@ -1,38 +1,30 @@
 'use client';
+
 import { PageHeader } from '@/components/common/PageHeader';
+import { EmptyState, LoadingState } from '@/components/common/States';
 
 import { apiFetch as fetch } from '@/lib/apiBase';
+import { getErrorMessage } from '@/lib/api';
 
 import { useEffect, useState } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Chip from '@mui/material/Chip';
-
-import Alert from '@mui/material/Alert';
-import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Typography from '@mui/material/Typography';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
-import Skeleton from '@mui/material/Skeleton';
-import PaymentIcon from '@mui/icons-material/Payment';
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import ReceiptIcon from '@mui/icons-material/Receipt';
-
-import { useAuth } from '../../components/auth/AuthContext';
-import { usePermissions } from '../../components/auth/usePermissions';
+import { useAuth } from '@/components/auth/AuthContext';
+import { usePermissions } from '@/components/auth/usePermissions';
 import { useRouter } from 'next/navigation';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { getApiBaseUrl } from '@/lib/apiBase';
+import {
+  TailAdminCard,
+  TailAdminButton,
+  TailAdminBadge,
+  TailAdminTable,
+  TailAdminTableHead,
+  TailAdminTableBody,
+  TailAdminTableRow,
+  TailAdminTableCell,
+  TailAdminModal,
+  TailAdminIcon,
+  TailAdminAlert,
+} from '@/components/tailadmin';
 
 const API_BASE = getApiBaseUrl();
 
@@ -70,6 +62,20 @@ type PayslipDetail = Payslip & {
   components: PayslipComponent[];
 };
 
+const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const getStatusColor = (status: string): 'primary' | 'success' | 'warning' | 'error' | 'info' | 'light' | 'dark' => {
+  switch (status) {
+    case 'paid':
+    case 'approved':
+      return 'success';
+    case 'draft':
+      return 'warning';
+    default:
+      return 'light';
+  }
+};
+
 export default function PayrollPage() {
   const auth = useAuth();
   const { hasPermission } = usePermissions();
@@ -81,11 +87,6 @@ export default function PayrollPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const canProcessPayroll = hasPermission('process_payroll');
-  const payrollHighlights = [
-    { label: 'Payroll cycle', value: 'Monthly', accent: '#465fff' },
-    { label: 'Payslips', value: `${payslips.length}`, accent: '#465fff' },
-    { label: 'Status', value: loading ? 'Syncing' : 'Ready', accent: '#465fff' },
-  ];
 
   useEffect(() => {
     if (auth.status === 'ready' && !auth.user) {
@@ -154,7 +155,8 @@ export default function PayrollPage() {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Payslip_${payslips.find(p => p.id === payslipId)?.month || 'unknown'}_${payslips.find(p => p.id === payslipId)?.year || 'unknown'}.pdf`;
+        const payslip = payslips.find(p => p.id === payslipId);
+        a.download = `Payslip_${payslip?.month || 'unknown'}_${payslip?.year || 'unknown'}.pdf`;
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
@@ -190,374 +192,248 @@ export default function PayrollPage() {
     }
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'paid':
-        return '#465fff';
-      case 'approved':
-        return '#465fff';
-      case 'draft':
-        return '#f79009';
-      default:
-        return '#6b7280';
-    }
-  };
-
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+  const formatCurrency = (amount: number, currency = 'INR') => {
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
+  };
+
+  if (auth.status === 'loading' || loading) {
+    return (
+      <div className="min-h-screen bg-canvas p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <LoadingState label="Loading payroll dashboard" />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <LoadingState key={i} label="Loading metric card" />
+            ))}
+          </div>
+          <LoadingState label="Loading payslips table" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <Box className="w-full">
+    <div className="min-h-screen bg-canvas">
       <Breadcrumbs />
-      <Stack spacing={4}>
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader title="Pay & compensation" description="Salary details, published payslips and compensation records, together." />
 
-        <Grid container spacing={2.5}>
-          {payrollHighlights.map((item) => (
-            <Grid item xs={12} sm={4} key={item.label}>
-              <Card sx={{ borderRadius: 4, border: '1px solid #dce5e0', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
-                <CardContent>
-                  <Typography sx={{ color: 'text.secondary', fontSize: 13, fontWeight: 700 }}>{item.label}</Typography>
-                  <Typography variant="h5" sx={{ mt: 1, fontWeight: 700, color: item.accent }}>{item.value}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-
         {/* Alerts */}
-        {success && <Alert severity="success" onClose={() => setSuccess(null)}>{success}</Alert>}
-        {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
+        {success && <TailAdminAlert variant="success" onClose={() => setSuccess(null)} className="mb-4">{success}</TailAdminAlert>}
+        {error && <TailAdminAlert variant="error" onClose={() => setError(null)} className="mb-4">{error}</TailAdminAlert>}
 
-        {loading ? (
-          <Box sx={{ display: 'grid', gap: 2.5 }}>
-            <Skeleton variant="rounded" height={180} sx={{ borderRadius: 4 }} />
-            <Skeleton variant="rounded" height={64} sx={{ borderRadius: 4 }} />
-            <Skeleton variant="rounded" height={320} sx={{ borderRadius: 4 }} />
-          </Box>
-        ) : (
-          <>
-            {/* Salary Summary */}
-            {salary && (
-              <Card sx={{ borderRadius: 3, border: '1px solid #dce5e0', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
-                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
-                  <Stack spacing={3}>
-                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                      <PaymentIcon sx={{ fontSize: 28, color: '#465fff' }} />
-                      <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                        Current Salary Structure
-                      </Typography>
-                    </Stack>
-                    <Grid container spacing={3}>
-                      <Grid item xs={12} sm={6} md={3}>
-                        <Box>
-                          <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600, mb: 0.5 }}>
-                            Base Salary
-                          </Typography>
-                          <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                            {salary.currency} {salary.base_salary.toLocaleString()}
-                          </Typography>
-                          <Typography sx={{ color: '#9ca3af', fontSize: '0.75rem', mt: 0.5 }}>
-                            Monthly
-                          </Typography>
-                        </Box>
-                      </Grid>
-                      <Grid item xs={12} sm={6} md={3}>
-                        <Box>
-                          <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600, mb: 0.5 }}>
-                            Grade
-                          </Typography>
-                          <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                            {salary.grade || 'N/A'}
-                          </Typography>
-                        </Box>
-                      </Grid>
-                    </Grid>
-                  </Stack>
-                </CardContent>
-              </Card>
-            )}
+        {/* Payroll Highlights */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
+          {[
+            { label: 'Payroll cycle', value: 'Monthly', icon: 'calendar' },
+            { label: 'Payslips', value: payslips.length.toString(), icon: 'receipt' },
+            { label: 'Status', value: loading ? 'Syncing' : 'Ready', icon: 'info' },
+          ].map((item) => (
+            <TailAdminCard key={item.label} className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-muted">{item.label}</p>
+                  <p className="mt-2 text-2xl font-semibold leading-none tracking-tight text-secondary tabular-nums">{item.value}</p>
+                </div>
+                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                  <TailAdminIcon name={item.icon as any} className="size-5" />
+                </span>
+              </div>
+            </TailAdminCard>
+          ))}
+        </div>
 
-            {/* Payslips Table */}
-            <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary', mb: 2 }}>
-                Your Payslips
-              </Typography>
-              {payslips.length > 0 ? (
-                <Card sx={{ borderRadius: 3, border: '1px solid #dce5e0', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)', overflow: 'hidden' }}>
-                  <Table>
-                    <TableHead>
-                      <TableRow sx={{ bgcolor: '#f8faf9', borderBottom: '2px solid #dce5e0' }}>
-                        <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2 }}>Month</TableCell>
-                        <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2, textAlign: 'right' }}>Gross Salary</TableCell>
-                        <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2, textAlign: 'right' }}>Deductions</TableCell>
-                        <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2, textAlign: 'right' }}>Net Salary</TableCell>
-                        <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2 }}>Status</TableCell>
-                        <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2 }}>Action</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {payslips.map((p) => (
-                        <TableRow key={p.id} sx={{ borderBottom: '1px solid #dce5e0', '&:hover': { bgcolor: '#f8faf9' } }}>
-                          <TableCell sx={{ color: 'text.primary', fontWeight: 500, py: 2 }}>
-                            {monthNames[p.month - 1]} {p.year}
-                          </TableCell>
-                          <TableCell sx={{ color: 'text.primary', fontWeight: 600, textAlign: 'right', py: 2 }}>
-                            ₹{p.gross_salary.toLocaleString()}
-                          </TableCell>
-                          <TableCell sx={{ color: '#f04438', fontWeight: 500, textAlign: 'right', py: 2 }}>
-                            ₹{p.total_deductions.toLocaleString()}
-                          </TableCell>
-                          <TableCell sx={{ color: '#465fff', fontWeight: 700, textAlign: 'right', py: 2 }}>
-                            ₹{p.net_salary.toLocaleString()}
-                          </TableCell>
-                          <TableCell sx={{ py: 2 }}>
-                            <Chip
-                              label={p.status.charAt(0).toUpperCase() + p.status.slice(1)}
-                              sx={{
-                                bgcolor: `${getStatusColor(p.status)}15`,
-                                color: getStatusColor(p.status),
-                                fontWeight: 600,
-                                fontSize: '0.8rem',
-                                textTransform: 'capitalize',
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell sx={{ py: 2 }}>
-                            <Stack direction="row" spacing={1}>
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={() => viewPayslipDetails(p.id)}
-                                sx={{
-                                  color: '#465fff',
-                                  borderColor: '#465fff',
-                                  fontWeight: 600,
-                                  textTransform: 'none',
-                                  fontSize: '0.8rem',
-                                  py: 0.5,
-                                  px: 1.5,
-                                  borderRadius: 1.5,
-                                  '&:hover': { bgcolor: '#f3f0ff', borderColor: '#465fff' },
-                                }}
-                              >
-                                <ReceiptIcon sx={{ fontSize: 16, mr: 0.5 }} />
-                                View
-                              </Button>
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={() => downloadPayslipPDF(p.id)}
-                                sx={{
-                                  color: 'text.secondary',
-                                  borderColor: '#d1d5db',
-                                  fontWeight: 600,
-                                  textTransform: 'none',
-                                  fontSize: '0.8rem',
-                                  py: 0.5,
-                                  px: 1.5,
-                                  borderRadius: 1.5,
-                                  '&:hover': { bgcolor: '#f3f4f6' },
-                                }}
-                              >
-                                <FileDownloadIcon sx={{ fontSize: 16, mr: 0.5 }} />
-                                PDF
-                              </Button>
-                              {canProcessPayroll && (
-                                <Button
-                                  size="small"
-                                  variant="outlined"
-                                  onClick={() => sendPayslipEmail(p.id)}
-                                  sx={{
-                                    color: 'text.secondary',
-                                    borderColor: '#d1d5db',
-                                    fontWeight: 600,
-                                    textTransform: 'none',
-                                    fontSize: '0.8rem',
-                                    py: 0.5,
-                                    px: 1.5,
-                                    borderRadius: 1.5,
-                                    '&:hover': { bgcolor: '#f3f4f6' },
-                                  }}
-                                >
-                                  📧 Email
-                                </Button>
-                              )}
-                            </Stack>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </Card>
-              ) : (
-                <Card sx={{ borderRadius: 3, border: '1px solid #dce5e0', boxShadow: '0 14px 32px rgba(17, 24, 39, 0.06)' }}>
-                  <CardContent sx={{ py: 4, textAlign: 'center' }}>
-                    <ReceiptIcon sx={{ fontSize: 48, color: '#d1d5db', mb: 2 }} />
-                    <Typography sx={{ color: 'text.primary', fontWeight: 700, mb: 0.5 }}>No payslips available yet</Typography>
-                    <Typography sx={{ color: 'text.secondary' }}>Once payroll is processed, your latest slips will appear here.</Typography>
-                  </CardContent>
-                </Card>
-              )}
-            </Box>
-          </>
+        {/* Salary Summary */}
+        {salary && (
+          <TailAdminCard className="mb-6 p-5 sm:p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+                <TailAdminIcon name="payment" className="size-5" />
+              </span>
+              <div>
+                <h3 className="text-lg font-semibold text-secondary">Current Salary Structure</h3>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="p-4 bg-gray-25 dark:bg-gray-900/50 rounded-lg border border-line">
+                <p className="text-sm font-medium text-muted">Base Salary</p>
+                <p className="mt-1 text-xl font-semibold text-secondary">{salary.currency} {salary.base_salary.toLocaleString()}</p>
+                <p className="mt-1 text-xs text-muted">Monthly</p>
+              </div>
+              <div className="p-4 bg-gray-25 dark:bg-gray-900/50 rounded-lg border border-line">
+                <p className="text-sm font-medium text-muted">Grade</p>
+                <p className="mt-1 text-xl font-semibold text-secondary">{salary.grade || 'N/A'}</p>
+              </div>
+              <div className="p-4 bg-gray-25 dark:bg-gray-900/50 rounded-lg border border-line">
+                <p className="text-sm font-medium text-muted">Currency</p>
+                <p className="mt-1 text-xl font-semibold text-secondary">{salary.currency}</p>
+              </div>
+              <div className="p-4 bg-gray-25 dark:bg-gray-900/50 rounded-lg border border-line">
+                <p className="text-sm font-medium text-muted">Employee ID</p>
+                <p className="mt-1 text-xl font-semibold text-secondary">{salary.employee_id}</p>
+              </div>
+            </div>
+          </TailAdminCard>
         )}
 
-        {/* Payslip Detail Dialog */}
-        <Dialog open={!!selectedPayslip} onClose={() => setSelectedPayslip(null)} maxWidth="md" fullWidth>
-          <DialogTitle sx={{ fontWeight: 700, color: 'text.primary', pb: 1 }}>
-            {selectedPayslip && `Payslip - ${monthNames[selectedPayslip.month - 1]} ${selectedPayslip.year}`}
-          </DialogTitle>
-          <DialogContent sx={{ pt: 2 }}>
-            {selectedPayslip && (
-              <Stack spacing={3}>
-                {/* Summary Section */}
-                <Box sx={{ bgcolor: '#f8faf9', p: 2, borderRadius: 2 }}>
-                  <Grid container spacing={2}>
-                    <Grid item xs={6} sm={3}>
-                      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
-                        Gross Salary
-                      </Typography>
-                      <Typography sx={{ color: 'text.primary', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
-                        ₹{selectedPayslip.gross_salary.toLocaleString()}
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={6} sm={3}>
-                      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
-                        Deductions
-                      </Typography>
-                      <Typography sx={{ color: '#f04438', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
-                        ₹{selectedPayslip.total_deductions.toLocaleString()}
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={6} sm={3}>
-                      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
-                        Tax
-                      </Typography>
-                      <Typography sx={{ color: '#f79009', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
-                        ₹{selectedPayslip.total_tax.toLocaleString()}
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={6} sm={3}>
-                      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
-                        Net Salary
-                      </Typography>
-                      <Typography sx={{ color: '#465fff', fontWeight: 700, fontSize: '1.1rem', mt: 0.5 }}>
-                        ₹{selectedPayslip.net_salary.toLocaleString()}
-                      </Typography>
-                    </Grid>
-                  </Grid>
-                </Box>
+        {/* Payslips Table */}
+        <TailAdminCard className="overflow-hidden">
+          <div className="px-5 py-4 border-b border-line">
+            <h3 className="text-lg font-semibold text-secondary">Your Payslips</h3>
+          </div>
 
-                {/* Attendance */}
-                <Box sx={{ bgcolor: '#f8faf9', p: 2, borderRadius: 2 }}>
-                  <Grid container spacing={2}>
-                    <Grid item xs={6}>
-                      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
-                        Days Worked
-                      </Typography>
-                      <Typography sx={{ color: 'text.primary', fontWeight: 700, mt: 0.5 }}>
-                        {selectedPayslip.days_worked}
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', fontWeight: 600 }}>
-                        Days Absent
-                      </Typography>
-                      <Typography sx={{ color: 'text.primary', fontWeight: 700, mt: 0.5 }}>
-                        {selectedPayslip.days_absent}
-                      </Typography>
-                    </Grid>
-                  </Grid>
-                </Box>
+          {payslips.length > 0 ? (
+            <div className="overflow-x-auto">
+              <TailAdminTable aria-label="Your payslips">
+                <TailAdminTableHead>
+                  <TailAdminTableRow>
+                    <TailAdminTableCell isHeader>Month</TailAdminTableCell>
+                    <TailAdminTableCell isHeader className="text-right">Gross Salary</TailAdminTableCell>
+                    <TailAdminTableCell isHeader className="text-right">Deductions</TailAdminTableCell>
+                    <TailAdminTableCell isHeader className="text-right">Net Salary</TailAdminTableCell>
+                    <TailAdminTableCell isHeader>Status</TailAdminTableCell>
+                    <TailAdminTableCell isHeader>Actions</TailAdminTableCell>
+                  </TailAdminTableRow>
+                </TailAdminTableHead>
+                <TailAdminTableBody>
+                  {payslips.map((p) => (
+                    <TailAdminTableRow key={p.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
+                      <TailAdminTableCell className="font-medium text-secondary">{monthNames[p.month - 1]} {p.year}</TailAdminTableCell>
+                      <TailAdminTableCell className="font-semibold text-right text-secondary">₹{p.gross_salary.toLocaleString()}</TailAdminTableCell>
+                      <TailAdminTableCell className="font-medium text-right text-error">₹{p.total_deductions.toLocaleString()}</TailAdminTableCell>
+                      <TailAdminTableCell className="font-bold text-right text-brand-600">₹{p.net_salary.toLocaleString()}</TailAdminTableCell>
+                      <TailAdminTableCell>
+                        <TailAdminBadge color={getStatusColor(p.status)} variant="light">
+                          {p.status.charAt(0).toUpperCase() + p.status.slice(1)}
+                        </TailAdminBadge>
+                      </TailAdminTableCell>
+                      <TailAdminTableCell>
+                        <div className="flex items-center gap-2">
+                          <TailAdminButton
+                            variant="outline"
+                            size="sm"
+                            onClick={() => viewPayslipDetails(p.id)}
+                          >
+                            <TailAdminIcon name="receipt" className="size-4 mr-1" />
+                            View
+                          </TailAdminButton>
+                          <TailAdminButton
+                            variant="outline"
+                            size="sm"
+                            onClick={() => downloadPayslipPDF(p.id)}
+                          >
+                            <TailAdminIcon name="download" className="size-4 mr-1" />
+                            PDF
+                          </TailAdminButton>
+                          {canProcessPayroll && (
+                            <TailAdminButton
+                              variant="outline"
+                              size="sm"
+                              onClick={() => sendPayslipEmail(p.id)}
+                            >
+                              <TailAdminIcon name="mail" className="size-4 mr-1" />
+                              Email
+                            </TailAdminButton>
+                          )}
+                        </div>
+                      </TailAdminTableCell>
+                    </TailAdminTableRow>
+                  ))}
+                </TailAdminTableBody>
+              </TailAdminTable>
+            </div>
+          ) : (
+            <div className="px-5 py-12 text-center">
+              <TailAdminIcon name="receipt" className="mx-auto mb-3 size-12 text-gray-300 dark:text-gray-600" />
+              <p className="font-semibold text-secondary mb-1">No payslips available yet</p>
+              <p className="text-muted">Once payroll is processed, your latest slips will appear here.</p>
+            </div>
+          )}
+        </TailAdminCard>
 
-                {/* Components Breakdown */}
-                <Box>
-                  <Typography sx={{ color: 'text.primary', fontWeight: 700, mb: 2 }}>
-                    Components Breakdown
-                  </Typography>
-                  {selectedPayslip.components && selectedPayslip.components.length > 0 ? (
-                    <Stack spacing={1}>
-                      {selectedPayslip.components.map((comp) => (
-                        <Box
-                          key={comp.id}
-                          sx={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            p: 1.5,
-                            bgcolor: '#f8faf9',
-                            borderRadius: 1,
+        {/* Payslip Detail Modal */}
+        <TailAdminModal
+          open={!!selectedPayslip}
+          onClose={() => setSelectedPayslip(null)}
+          title={selectedPayslip ? `Payslip - ${monthNames[selectedPayslip.month - 1]} ${selectedPayslip.year}` : 'Payslip Details'}
+          size="lg"
+        >
+          {selectedPayslip && (
+            <div className="space-y-5">
+              {/* Summary Section */}
+              <div className="p-4 bg-gray-25 dark:bg-gray-900/50 rounded-lg border border-line">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <div>
+                    <p className="text-sm font-medium text-muted">Gross Salary</p>
+                    <p className="mt-1 text-lg font-bold text-secondary">₹{selectedPayslip.gross_salary.toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-muted">Deductions</p>
+                    <p className="mt-1 text-lg font-bold text-error">₹{selectedPayslip.total_deductions.toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-muted">Tax</p>
+                    <p className="mt-1 text-lg font-bold text-warning">₹{selectedPayslip.total_tax.toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-muted">Net Salary</p>
+                    <p className="mt-1 text-lg font-bold text-brand-600">₹{selectedPayslip.net_salary.toLocaleString()}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Attendance */}
+              <div className="p-4 bg-gray-25 dark:bg-gray-900/50 rounded-lg border border-line">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm font-medium text-muted">Days Worked</p>
+                    <p className="mt-1 text-lg font-bold text-secondary">{selectedPayslip.days_worked}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-muted">Days Absent</p>
+                    <p className="mt-1 text-lg font-bold text-secondary">{selectedPayslip.days_absent}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Components Breakdown */}
+              <div>
+                <h3 className="text-lg font-semibold text-secondary mb-3">Components Breakdown</h3>
+                {selectedPayslip.components && selectedPayslip.components.length > 0 ? (
+                  <div className="space-y-2">
+                    {selectedPayslip.components.map((comp) => (
+                      <TailAdminCard key={comp.id} className="p-4 flex items-center justify-between">
+                        <div className="flex-1">
+                          <p className="font-medium text-secondary">{comp.component_name}</p>
+                          <TailAdminBadge
+                            color={comp.component_type === 'earning' ? 'success' : comp.component_type === 'deduction' ? 'error' : 'warning'}
+                            variant="light"
+                            className="mt-1"
+                          >
+                            {comp.component_type}
+                          </TailAdminBadge>
+                        </div>
+                        <p className="text-lg font-bold ml-4"
+                          style={{
+                            color: comp.component_type === 'earning' ? '#12b76a' :
+                              comp.component_type === 'deduction' ? '#f04438' : '#f79009'
                           }}
                         >
-                          <Stack>
-                            <Typography sx={{ color: 'text.primary', fontWeight: 500, fontSize: '0.9rem' }}>
-                              {comp.component_name}
-                            </Typography>
-                            <Chip
-                              label={comp.component_type}
-                              size="small"
-                              sx={{
-                                width: 'fit-content',
-                                mt: 0.5,
-                                bgcolor:
-                                  comp.component_type === 'earning'
-                                    ? '#dcfce7'
-                                    : comp.component_type === 'deduction'
-                                      ? '#fee2e2'
-                                      : '#fef3c7',
-                                color:
-                                  comp.component_type === 'earning'
-                                    ? '#166534'
-                                    : comp.component_type === 'deduction'
-                                      ? '#991b1b'
-                                      : '#92400e',
-                                fontWeight: 600,
-                                fontSize: '0.7rem',
-                              }}
-                            />
-                          </Stack>
-                          <Typography
-                            sx={{
-                              color:
-                                comp.component_type === 'earning'
-                                  ? '#465fff'
-                                  : comp.component_type === 'deduction'
-                                    ? '#f04438'
-                                    : '#f79009',
-                              fontWeight: 700,
-                            }}
-                          >
-                            ₹{comp.amount.toLocaleString()}
-                          </Typography>
-                        </Box>
-                      ))}
-                    </Stack>
-                  ) : (
-                    <Typography sx={{ color: '#9ca3af', fontSize: '0.9rem' }}>
-                      No component details available
-                    </Typography>
-                  )}
-                </Box>
-              </Stack>
-            )}
-          </DialogContent>
-          <DialogActions sx={{ p: 2, borderTop: '1px solid #dce5e0' }}>
-            <Button onClick={() => setSelectedPayslip(null)}>Close</Button>
-            <Button
-              variant="contained"
-              sx={{
-                bgcolor: '#465fff',
-                color: '#fff',
-                fontWeight: 600,
-                textTransform: 'none',
-                '&:hover': { bgcolor: '#3f3a7c' },
-              }}
-            >
-              <FileDownloadIcon sx={{ mr: 1 }} />
-              Download PDF
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </Stack>
-    </Box>
+                          ₹{comp.amount.toLocaleString()}
+                        </p>
+                      </TailAdminCard>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-center text-muted py-4">No component details available</p>
+                )}
+              </div>
+            </div>
+          )}
+        </TailAdminModal>
+      </div>
+    </div>
   );
 }

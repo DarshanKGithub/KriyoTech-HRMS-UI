@@ -1,58 +1,42 @@
 'use client';
+
 import { PageHeader } from '@/components/common/PageHeader';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/States';
+import { StatusChip } from '@/components/common/StatusChip';
 import dayjs from 'dayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Chip from '@mui/material/Chip';
-import CircularProgress from '@mui/material/CircularProgress';
-import Skeleton from '@mui/material/Skeleton';
-import Alert from '@mui/material/Alert';
-import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
-import Tabs from '@mui/material/Tabs';
-import Tab from '@mui/material/Tab';
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemText from '@mui/material/ListItemText';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
-import Avatar from '@mui/material/Avatar';
-import IconButton from '@mui/material/IconButton';
-import Checkbox from '@mui/material/Checkbox';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CloseIcon from '@mui/icons-material/Close';
-import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import HourglassTopIcon from '@mui/icons-material/HourglassTop';
-import AddIcon from '@mui/icons-material/Add';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { useAuth } from '../../components/auth/AuthContext';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { useAuth } from '@/components/auth/AuthContext';
 import { useEmployeeId } from '@/components/auth/useEmployeeId';
-import { usePermissions } from '../../components/auth/usePermissions';
+import { usePermissions } from '@/components/auth/usePermissions';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import { apiFetch, buildApiUrl, getApiBaseUrl, isNetworkFetchError } from '@/lib/apiBase';
 import { useToast } from '@/components/providers/ToastProvider';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import { getErrorMessage } from '@/lib/api';
+import {
+  TailAdminCard,
+  TailAdminButton,
+  TailAdminBadge,
+  TailAdminTable,
+  TailAdminTableHead,
+  TailAdminTableBody,
+  TailAdminTableRow,
+  TailAdminTableCell,
+  TailAdminInput,
+  TailAdminSelect,
+  TailAdminModal,
+  TailAdminTabs,
+  TailAdminTabPanel,
+  TailAdminAvatar,
+  TailAdminTooltip,
+  TailAdminIcon,
+  TailAdminAlert,
+  LinearProgress,
+} from '@/components/tailadmin';
 
 const leaveRequestSchema = z.object({
   leave_type_id: z.string().min(1, 'Please select a leave type.'),
@@ -82,17 +66,7 @@ const leaveRequestSchema = z.object({
   }
 });
 
-const commonCardStyles = {
-  borderRadius: '20px',
-  boxShadow: '0 4px 24px -12px rgba(16, 24, 40, 0.12)',
-  bgcolor: '#ffffff',
-  height: '100%',
-
-
-};
-
 type LeaveRequestFormValues = z.infer<typeof leaveRequestSchema>;
-
 
 type LeaveBalance = {
   id: string;
@@ -146,20 +120,8 @@ type LeaveType = {
   default_days_per_year: number;
 };
 
-interface TabPanelProps {
-  children?: React.ReactNode;
-  index: number;
-  value: number;
-}
-
-function TabPanel(props: TabPanelProps) {
-  const { children, value, index, ...other } = props;
-  return (
-    <div role="tabpanel" hidden={value !== index} {...other}>
-      {value === index && <Box>{children}</Box>}
-    </div>
-  );
-}
+const SESSION_OPTIONS = ['Session 1', 'Session 2'] as const;
+const STATUS_OPTIONS = ['pending', 'pending_manager', 'pending_hr', 'approved', 'rejected'] as const;
 
 export default function LeavesPage() {
   const auth = useAuth();
@@ -210,7 +172,7 @@ export default function LeavesPage() {
   const formLeaveTypeId = watch('leave_type_id');
   const formStartDate = watch('start_date');
   const formEndDate = watch('end_date');
-
+  const selectAllRef = useRef<HTMLInputElement>(null);
 
   const canRequestLeave = hasPermission('request_leave');
   const canApproveLeave = hasPermission('approve_leave');
@@ -222,7 +184,6 @@ export default function LeavesPage() {
     () => new Map(leaveTypes.map((type) => [type.name.toLowerCase(), type.id])),
     [leaveTypes]
   );
-  const leaveOptions = useMemo(() => leaveTypes.map((type) => type.name), [leaveTypes]);
 
   useEffect(() => {
     if (auth.status === 'ready' && !auth.user) {
@@ -412,8 +373,6 @@ export default function LeavesPage() {
       return;
     }
 
-
-
     setSubmitting(true);
     setError(null);
     setSuccess(null);
@@ -557,33 +516,18 @@ export default function LeavesPage() {
 
   const normalizeStatus = (status: string) => status.toLowerCase();
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string): 'primary' | 'success' | 'error' | 'warning' | 'info' | 'light' | 'dark' => {
     switch (normalizeStatus(status)) {
       case 'approved':
-        return '#465fff';
+        return 'success';
       case 'rejected':
-        return '#f04438';
+        return 'error';
       case 'pending':
       case 'pending_manager':
       case 'pending_hr':
-        return '#f79009';
+        return 'warning';
       default:
-        return '#6b7280';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (normalizeStatus(status)) {
-      case 'approved':
-        return <CheckCircleIcon sx={{ fontSize: 16 }} />;
-      case 'rejected':
-        return <CloseIcon sx={{ fontSize: 16 }} />;
-      case 'pending':
-      case 'pending_manager':
-      case 'pending_hr':
-        return <HourglassTopIcon sx={{ fontSize: 16 }} />;
-      default:
-        return undefined;
+        return 'light';
     }
   };
 
@@ -663,728 +607,635 @@ export default function LeavesPage() {
     filteredPendingRequests.length > 0 &&
     filteredPendingRequests.every((request) => selectedPendingRequestIds.includes(request.id));
 
+  // Handle indeterminate state for select all checkbox
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = !allVisiblePendingSelected && selectedPendingRequestIds.length > 0;
+    }
+  }, [allVisiblePendingSelected, selectedPendingRequestIds]);
+
   const selectedCount = selectedPendingRequestIds.length;
 
+  const tabs = [
+    { label: 'Apply', key: 'apply' },
+    { label: 'Pending', key: 'pending' },
+    { label: 'History', key: 'history' },
+  ];
+
+  if (auth.status === 'loading' || loading) {
+    return (
+      <div className="min-h-screen bg-canvas p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <LoadingState label="Loading leave dashboard" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <LoadingState key={i} label="Loading metric card" />
+            ))}
+          </div>
+          <LoadingState label="Loading leave form" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <Box>
-      <Box className="mx-auto max-w-7xl">
-        <Breadcrumbs sx={{ mb: 2 }} /><PageHeader title="A little time for you" eyebrow="Leave & approvals" description="Plan time away, submit requests and keep approvals moving." />
+    <div className="min-h-screen bg-canvas">
+      <Breadcrumbs />
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageHeader
+          title="A little time for you"
+          eyebrow="Leave & approvals"
+          description="Plan time away, submit requests and keep approvals moving."
+        />
+
         {/* Alerts */}
         {apiUnreachable && (
-          <Alert severity="warning" onClose={() => setApiUnreachable(null)} sx={{ mb: 2 }}>
+          <TailAdminAlert variant="warning" onClose={() => setApiUnreachable(null)} className="mb-4">
             {apiUnreachable}
-          </Alert>
+          </TailAdminAlert>
         )}
-        {success && <Alert severity="success" onClose={() => setSuccess(null)} sx={{ mb: 2 }}>{success}</Alert>}
-        {error && <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>{error}</Alert>}
+        {success && <TailAdminAlert variant="success" onClose={() => setSuccess(null)} className="mb-4">{success}</TailAdminAlert>}
+        {error && <TailAdminAlert variant="error" onClose={() => setError(null)} className="mb-4">{error}</TailAdminAlert>}
 
-        <Box sx={{ maxWidth: 1000, mx: 'auto' }}>
+        <TailAdminCard className="border border-line overflow-hidden">
+          {/* Analytics Header */}
+          <div className="p-4 border-b border-line bg-gray-25 dark:bg-gray-900/50">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+              {[
+                { label: 'Total Requests', value: leaveAnalytics.totalRequests, color: 'text-primary' },
+                { label: 'Pending', value: leaveAnalytics.pending, color: '#d97706' },
+                { label: 'Approved', value: leaveAnalytics.approved, color: '#465fff' },
+                { label: 'Rejected', value: leaveAnalytics.rejected, color: '#dc2626' },
+                { label: 'Requested Days', value: leaveAnalytics.totalDaysRequested, color: '#3641f5' },
+              ].map((metric) => (
+                <TailAdminCard key={metric.label} className="p-4 border border-line">
+                  <p className="text-xs font-semibold text-muted uppercase tracking-wide">{metric.label}</p>
+                  <p className="mt-1 text-xl font-bold text-secondary tabular-nums" style={{ color: metric.color }}>{metric.value}</p>
+                </TailAdminCard>
+              ))}
+            </div>
+          </div>
 
-          {loading ? (
-            <Box sx={{ py: 2 }}>
-              <Skeleton variant="rounded" height={120} sx={{ borderRadius: 3, mb: 2 }} />
-              <Grid container spacing={2.5}>
-                {[1, 2, 3, 4].map((i) => (
-                  <Grid item xs={12} sm={6} key={i}>
-                    <Skeleton variant="rounded" height={110} sx={{ borderRadius: 2 }} />
-                  </Grid>
-                ))}
-              </Grid>
-            </Box>
-          ) : (
-            <Card ref={formRef} sx={{ ...commonCardStyles, border: '1px solid #dce5e0', overflow: 'hidden' }}>
-              <Box sx={{ p: 2, borderBottom: '1px solid #eef2f7', bgcolor: '#fcfdff' }}>
-                <Grid container spacing={1.5}>
-                  {[
-                    { label: 'Total Requests', value: leaveAnalytics.totalRequests, color: 'text.primary' },
-                    { label: 'Pending', value: leaveAnalytics.pending, color: '#d97706' },
-                    { label: 'Approved', value: leaveAnalytics.approved, color: '#465fff' },
-                    { label: 'Rejected', value: leaveAnalytics.rejected, color: '#dc2626' },
-                    { label: 'Requested Days', value: leaveAnalytics.totalDaysRequested, color: '#3641f5' },
-                  ].map((metric) => (
-                    <Grid key={metric.label} item xs={6} sm={4} md={3} lg={2}>
-                      <Card sx={{ ...commonCardStyles, border: '1px solid #eef2f7' }}>
-                        <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 } }}>
-                          <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 600 }}>{metric.label}</Typography>
-                          <Typography sx={{ fontSize: '1.1rem', color: metric.color, fontWeight: 700 }}>{metric.value}</Typography>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  ))}
-                </Grid>
-              </Box>
+          {/* Tab Navigation */}
+          <div className="border-b border-line bg-gray-25 dark:bg-gray-900/50">
+            <TailAdminTabs
+              tabs={tabs.map(t => ({ label: t.label }))}
+              activeTab={tabValue}
+              onChange={(index) => setTabValue(index)}
+              variant="line"
+              ariaLabel="Leave management tabs"
+            />
+          </div>
 
-              {/* Tab Navigation */}
-              <Box sx={{ borderBottom: '1px solid #dce5e0', bgcolor: '#f8faf9' }}>
-                <Tabs
-                  value={tabValue}
-                  onChange={handleTabChange}
-                  sx={{
-                    '& .MuiTabs-indicator': {
-                      bgcolor: '#465fff',
-                      height: 3,
-                      borderRadius: 3
-                    },
-                    '& .MuiTab-root': {
-                      textTransform: 'none',
-                      fontWeight: 700,
-                      fontSize: '0.95rem',
-                      color: '#667085',
-                      py: 1.5,
-                      '&.Mui-selected': {
-                        color: '#465fff',
-                      },
-                    },
-                  }}
-                >
-                  <Tab label="Apply" />
-                  <Tab label="Pending" />
-                  <Tab label="History" />
-                </Tabs>
-              </Box>
-
-              {/* Tab Panel: Apply */}
-              <TabPanel value={tabValue} index={0}>
-                <CardContent sx={{ p: 3.5 }}>
-                  <Typography sx={{ fontWeight: 700, color: 'text.primary', mb: 3.5, fontSize: '1.1rem' }}>
-                    Applying for Leave
-                  </Typography>
-                  {!canRequestLeave && (
-                    <Alert severity="warning" sx={{ mb: 2 }}>
-                      You do not have permission to submit leave requests.
-                    </Alert>
+          {/* Tab Panel: Apply */}
+          <TailAdminTabPanel value={tabValue} index={0}>
+            <div className="p-5">
+              <h3 className="text-lg font-semibold text-secondary mb-5">Applying for Leave</h3>
+              {!canRequestLeave && (
+                <TailAdminAlert variant="warning" className="mb-4">
+                  You do not have permission to submit leave requests.
+                </TailAdminAlert>
+              )}
+              <form onSubmit={handleSubmit(submitRequest)} className="space-y-5">
+                {/* Leave Type */}
+                <Controller
+                  name="leave_type_id"
+                  control={control}
+                  render={({ field }) => (
+                    <TailAdminSelect
+                      label="Leave type *"
+                      placeholder="Select type"
+                      options={leaveTypes.map((type) => ({ value: type.id, label: type.name }))}
+                      value={field.value}
+                      onChange={(value: string) => field.onChange(value)}
+                      error={errors.leave_type_id?.message}
+                      required
+                    />
                   )}
-                  <form onSubmit={handleSubmit(submitRequest)}>
-                    <Stack spacing={3}>
-                      {/* Leave Type */}
-                      <Box>
-                        <FormControl fullWidth size="small">
-                          <InputLabel sx={{ color: 'text.secondary' }}>Leave type *</InputLabel>
-                          <Controller
-                            name="leave_type_id"
-                            control={control}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                label="Leave type *"
-                                error={!!errors.leave_type_id}
-                                MenuProps={{ PaperProps: { sx: { bgcolor: '#ffffff' } } }}
-                                sx={{
-                                  bgcolor: '#f8faf9',
-                                  borderRadius: 1.5,
-                                  '& .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#dce5e0',
-                                  },
-                                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#cbd8d0',
-                                  },
-                                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#7592ff',
-                                  },
-                                }}
-                              >
-                                <MenuItem value="">Select type</MenuItem>
-                                {leaveTypes.map((type) => (
-                                  <MenuItem key={type.id} value={type.id}>
-                                    {type.name}
-                                  </MenuItem>
-                                ))}
-                              </Select>
-                            )}
-                          />
-                        </FormControl>
-                      </Box>
+                />
 
-                      {/* Date Range Row */}
-                      {/* Dates Row */}
-                      <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6}>
-                          <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary', mb: 1 }}>
-                            From date *
-                          </Typography>
-                          <Controller
-                            name="start_date"
-                            control={control}
-                            render={({ field }) => (
-                              <DatePicker label="From date" value={field.value ? dayjs(field.value) : null} onChange={value => field.onChange(value?.isValid() ? value.format('YYYY-MM-DD') : '')} inputRef={field.ref} slotProps={{ textField: { fullWidth: true, required: true, name: field.name, onBlur: field.onBlur, error: Boolean(errors.start_date), helperText: errors.start_date?.message } }} />
-                            )}
-                          />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary', mb: 1 }}>
-                            To date *
-                          </Typography>
-                          <Controller
-                            name="end_date"
-                            control={control}
-                            render={({ field }) => (
-                              <DatePicker label="To date" value={field.value ? dayjs(field.value) : null} onChange={value => field.onChange(value?.isValid() ? value.format('YYYY-MM-DD') : '')} inputRef={field.ref} slotProps={{ textField: { fullWidth: true, required: true, name: field.name, onBlur: field.onBlur, error: Boolean(errors.end_date), helperText: errors.end_date?.message } }} />
-                            )}
-                          />
-                        </Grid>
-                      </Grid>
+                {/* Date Range Row */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Controller
+                    name="start_date"
+                    control={control}
+                    render={({ field }) => (
+                      <TailAdminInput
+                        label="From date *"
+                        type="date"
+                        value={field.value}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        required
+                        error={errors.start_date?.message}
+                      />
+                    )}
+                  />
+                  <Controller
+                    name="end_date"
+                    control={control}
+                    render={({ field }) => (
+                      <TailAdminInput
+                        label="To date *"
+                        type="date"
+                        value={field.value}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        required
+                        error={errors.end_date?.message}
+                      />
+                    )}
+                  />
+                </div>
 
+                {/* Session Selection */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Controller
+                    name="session_from"
+                    control={control}
+                    render={({ field }) => (
+                      <TailAdminSelect
+                        label="From session"
+                        value={field.value}
+                        onChange={(value: string) => field.onChange(value)}
+                        options={SESSION_OPTIONS.map(s => ({ value: s, label: s }))}
+                      />
+                    )}
+                  />
+                  <Controller
+                    name="session_to"
+                    control={control}
+                    render={({ field }) => (
+                      <TailAdminSelect
+                        label="To session"
+                        value={field.value}
+                        onChange={(value: string) => field.onChange(value)}
+                        options={SESSION_OPTIONS.map(s => ({ value: s, label: s }))}
+                      />
+                    )}
+                  />
+                </div>
 
+                {/* Applying To */}
+                <div className="p-4 bg-gray-25 dark:bg-gray-900/50 rounded-lg border border-line flex items-center gap-3">
+                  <TailAdminAvatar
+                    name={auth.user?.full_name}
+                    size="md"
+                  />
+                  <div className="flex-1">
+                    <p className="text-xs font-medium text-muted">Applying to</p>
+                    <p className="font-semibold text-secondary">{auth.user?.full_name}</p>
+                  </div>
+                </div>
 
-                      {/* Applying To */}
-                      <Box sx={{ p: 2.5, bgcolor: '#f8faf9', borderRadius: 1.5, border: '1px solid #dce5e0', display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Avatar sx={{ bgcolor: '#7592ff', width: 40, height: 40, fontSize: '0.9rem' }}>
-                          {auth.user?.full_name?.charAt(0).toUpperCase()}
-                        </Avatar>
-                        <Box sx={{ flex: 1 }}>
-                          <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af', fontWeight: 500 }}>
-                            Applying to
-                          </Typography>
-                          <Typography sx={{ fontSize: '0.95rem', color: 'text.primary', fontWeight: 600 }}>
-                            {auth.user?.full_name}
-                          </Typography>
-                        </Box>
-                      </Box>
+                {/* CC To */}
+                <div className="space-y-3">
+                  <label className="text-sm font-semibold text-muted">CC to</label>
+                  {ccEmails.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {ccEmails.map((email, idx) => (
+                        <TailAdminButton
+                          key={idx}
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5"
+                          onClick={() => setCcEmails(ccEmails.filter((_, i) => i !== idx))}
+                        >
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+                            {email}
+                          </span>
+                          <TailAdminIcon name="x" className="size-3" />
+                        </TailAdminButton>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex gap-1.5">
+                    <TailAdminInput
+                      value={ccInput}
+                      onChange={(e) => setCcInput(e.target.value)}
+                      placeholder="Enter email"
+                      className="flex-1"
+                    />
+                    <TailAdminButton
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const sanitizedEmail = ccInput.trim().toLowerCase();
+                        if (
+                          sanitizedEmail &&
+                          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sanitizedEmail) &&
+                          !ccEmails.includes(sanitizedEmail)
+                        ) {
+                          setCcEmails([...ccEmails, sanitizedEmail]);
+                          setCcInput('');
+                        }
+                      }}
+                      startIcon={<TailAdminIcon name="plus" className="size-4" />}
+                    >
+                      Add
+                    </TailAdminButton>
+                  </div>
 
-                      {/* CC To */}
-                      <Box>
-                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary', mb: 1.5 }}>
-                          CC to
-                        </Typography>
-                        <Stack spacing={1.5}>
-                          {ccEmails.length > 0 && (
-                            <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-                              {ccEmails.map((email, idx) => (
-                                <Chip
-                                  key={idx}
-                                  label={email}
-                                  onDelete={() => setCcEmails(ccEmails.filter((_, i) => i !== idx))}
-                                  sx={{
-                                    bgcolor: 'rgba(71, 135, 110, 0.1)',
-                                    color: '#7592ff',
-                                    fontWeight: 500,
-                                    fontSize: '0.85rem',
-                                    mb: 1,
-                                  }}
-                                />
-                              ))}
-                            </Stack>
-                          )}
-                          <Stack direction="row" spacing={1}>
-                            <TextField
-                              value={ccInput}
-                              onChange={(e) => setCcInput(e.target.value)}
-                              placeholder="Enter email"
-                              fullWidth
-                              size="small"
-                              sx={{
-                                '& .MuiOutlinedInput-root': {
-                                  bgcolor: '#f8faf9',
-                                  borderRadius: 1.5,
-                                  '& fieldset': { borderColor: '#dce5e0' },
-                                  '&:hover fieldset': { borderColor: '#cbd8d0' },
-                                  '&.Mui-focused fieldset': { borderColor: '#7592ff' },
-                                },
-                              }}
-                            />
-                            <IconButton
-                              onClick={() => {
-                                const sanitizedEmail = ccInput.trim().toLowerCase();
-                                if (
-                                  sanitizedEmail &&
-                                  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sanitizedEmail) &&
-                                  !ccEmails.includes(sanitizedEmail)
-                                ) {
-                                  setCcEmails([...ccEmails, sanitizedEmail]);
-                                  setCcInput('');
+                  <div className="flex flex-wrap gap-1.5">
+                    {ccOptions?.manager && !ccEmails.includes(ccOptions.manager.email.toLowerCase()) && (
+                      <TailAdminButton
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 cursor-pointer"
+                        onClick={() => setCcEmails([...ccEmails, ccOptions.manager!.email.toLowerCase()])}
+                      >
+                        <TailAdminBadge variant="light" color="info">+ Manager: {ccOptions.manager.name}</TailAdminBadge>
+                      </TailAdminButton>
+                    )}
+                    {auth.user?.role === 'Employee' && ccOptions?.hr?.map((hr) =>
+                      !ccEmails.includes(hr.email.toLowerCase()) && (
+                        <TailAdminButton
+                          key={hr.id}
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5 cursor-pointer"
+                          onClick={() => setCcEmails([...ccEmails, hr.email.toLowerCase()])}
+                        >
+                          <TailAdminBadge variant="light" color="primary">+ HR: {hr.name}</TailAdminBadge>
+                        </TailAdminButton>
+                      )
+                    )}
+                    {auth.user?.role === 'Employee' && ccOptions?.ceo?.map((ceo) =>
+                      !ccEmails.includes(ceo.email.toLowerCase()) && (
+                        <TailAdminButton
+                          key={ceo.id}
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5 cursor-pointer"
+                          onClick={() => setCcEmails([...ccEmails, ceo.email.toLowerCase()])}
+                        >
+                          <TailAdminBadge variant="light" color="warning">+ CEO: {ceo.name}</TailAdminBadge>
+                        </TailAdminButton>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                {/* Contact Details */}
+                <Controller
+                  name="contact_details"
+                  control={control}
+                  render={({ field }) => (
+                    <div className="w-full">
+                      <label htmlFor="contact_details" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Contact details
+                      </label>
+                      <div className="relative">
+                        <textarea
+                          id="contact_details"
+                          {...field}
+                          placeholder="Enter your contact details"
+                          rows={2}
+                          className="h-20 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs outline-none transition placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                        />
+                      </div>
+                      {errors.contact_details && (
+                        <p className="mt-1.5 text-xs text-error-600 dark:text-error-400">{errors.contact_details.message}</p>
+                      )}
+                    </div>
+                  )}
+                />
+
+                {/* Reason */}
+                <Controller
+                  name="reason"
+                  control={control}
+                  render={({ field }) => (
+                    <div className="w-full">
+                      <label htmlFor="reason" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Reason
+                      </label>
+                      <div className="relative">
+                        <textarea
+                          id="reason"
+                          {...field}
+                          placeholder="Enter a reason"
+                          rows={3}
+                          className="h-24 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs outline-none transition placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                        />
+                      </div>
+                      {errors.reason && (
+                        <p className="mt-1.5 text-xs text-error-600 dark:text-error-400">{errors.reason.message}</p>
+                      )}
+                    </div>
+                  )}
+                />
+
+                {/* File Upload */}
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-muted">Attach File (PDF only, max 5MB)</label>
+                  <TailAdminButton
+                    variant="outline"
+                    startIcon={<TailAdminIcon name="upload" className="size-4" />}
+                    className="w-full sm:w-auto"
+                  >
+                    Upload
+                    <input
+                      hidden
+                      type="file"
+                      accept=".pdf"
+                      multiple
+                      onChange={(e) => {
+                        if (e.target.files) {
+                          const validFiles = Array.from(e.target.files).filter(file => {
+                            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                              showToast(`File ${file.name} is not a PDF.`, 'error');
+                              return false;
+                            }
+                            if (file.size > 5 * 1024 * 1024) {
+                              showToast(`File ${file.name} exceeds the 5MB limit.`, 'error');
+                              return false;
+                            }
+                            return true;
+                          });
+                          setAttachments([...attachments, ...validFiles]);
+                        }
+                        e.target.value = '';
+                      }}
+                    />
+                  </TailAdminButton>
+                  {attachments.length > 0 && (
+                    <div className="space-y-1.5">
+                      {attachments.map((file, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between p-2 bg-gray-25 dark:bg-gray-900/50 rounded-lg text-sm text-secondary"
+                        >
+                          <span>{file.name}</span>
+                          <TailAdminButton
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setAttachments(attachments.filter((_, i) => i !== idx))}
+                          >
+                            <TailAdminIcon name="x" className="size-4" />
+                          </TailAdminButton>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Submit Buttons */}
+                <div className="flex flex-wrap gap-2 pt-4 border-t border-line">
+                  <TailAdminButton
+                    type="submit"
+                    disabled={submitting || !formLeaveTypeId || !formStartDate || !formEndDate || !canRequestLeave}
+                  >
+                    {submitting && <LinearProgress size="sm" className="mr-2" />}
+                    Submit
+                  </TailAdminButton>
+                  <TailAdminButton
+                    variant="outline"
+                    onClick={() => {
+                      reset();
+                      setCcEmails([]);
+                      setCcInput('');
+                      setAttachments([]);
+                    }}
+                  >
+                    Cancel
+                  </TailAdminButton>
+                </div>
+              </form>
+            </div>
+          </TailAdminTabPanel>
+
+          {/* Tab Panel: Pending */}
+          <TailAdminTabPanel value={tabValue} index={1}>
+            <div className="p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
+                <TailAdminSelect
+                  placeholder="Type"
+                  value={pendingTypeFilter}
+                  onChange={(value: string) => setPendingTypeFilter(value)}
+                  options={[
+                    { value: 'all', label: 'All types' },
+                    ...leaveTypes.map((type) => ({ value: type.id, label: type.name })),
+                  ]}
+                  className="max-w-xs"
+                />
+                {canApproveLeave && (
+                  <div className="flex gap-2">
+                    <TailAdminButton
+                      variant="primary"
+                      
+                      disabled={bulkActionLoading || selectedCount === 0}
+                      onClick={() => void bulkApprove(true)}
+                    >
+                      Bulk Approve ({selectedCount})
+                    </TailAdminButton>
+                    <TailAdminButton
+                      variant="outline"
+                      
+                      disabled={bulkActionLoading || selectedCount === 0}
+                      onClick={() => void bulkApprove(false)}
+                    >
+                      Bulk Reject ({selectedCount})
+                    </TailAdminButton>
+                  </div>
+                )}
+              </div>
+
+              {filteredPendingRequests.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <TailAdminTable aria-label="Pending leave requests">
+                    <TailAdminTableHead>
+                      <TailAdminTableRow>
+                        {canApproveLeave && (
+                          <TailAdminTableCell className="w-12 text-center">
+                            <input
+                              ref={selectAllRef}
+                              type="checkbox"
+                              checked={allVisiblePendingSelected}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedPendingRequestIds(filteredPendingRequests.map((request) => request.id));
+                                } else {
+                                  setSelectedPendingRequestIds([]);
                                 }
                               }}
-                              sx={{
-                                bgcolor: 'rgba(71, 135, 110, 0.1)',
-                                color: '#7592ff',
-                                '&:hover': { bgcolor: 'rgba(71, 135, 110, 0.2)' },
-                              }}
-                            >
-                              <AddIcon />
-                            </IconButton>
-                          </Stack>
-
-                          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', mt: 1 }}>
-                            {ccOptions?.manager && !ccEmails.includes(ccOptions.manager.email.toLowerCase()) && (
-                              <Chip
-                                label={`+ Manager: ${ccOptions.manager.name}`}
-                                onClick={() => setCcEmails([...ccEmails, ccOptions.manager!.email.toLowerCase()])}
-                                sx={{ bgcolor: '#f0f9ff', color: '#0369a1', fontSize: '0.75rem', cursor: 'pointer', mb: 1, fontWeight: 500 }}
-                              />
-                            )}
-                            {auth.user?.role === 'Employee' && ccOptions?.hr?.map((hr) => !ccEmails.includes(hr.email.toLowerCase()) && (
-                              <Chip
-                                key={hr.id}
-                                label={`+ HR: ${hr.name}`}
-                                onClick={() => setCcEmails([...ccEmails, hr.email.toLowerCase()])}
-                                sx={{ bgcolor: '#fdf4ff', color: '#86198f', fontSize: '0.75rem', cursor: 'pointer', mb: 1, fontWeight: 500 }}
-                              />
-                            ))}
-                            {auth.user?.role === 'Employee' && ccOptions?.ceo?.map((ceo) => !ccEmails.includes(ceo.email.toLowerCase()) && (
-                              <Chip
-                                key={ceo.id}
-                                label={`+ CEO: ${ceo.name}`}
-                                onClick={() => setCcEmails([...ccEmails, ceo.email.toLowerCase()])}
-                                sx={{ bgcolor: '#fefce8', color: '#a16207', fontSize: '0.75rem', cursor: 'pointer', mb: 1, fontWeight: 500 }}
-                              />
-                            ))}
-                          </Stack>
-                        </Stack>
-                      </Box>
-
-                      {/* Contact Details */}
-                      <Box>
-                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary', mb: 1 }}>
-                          Contact details
-                        </Typography>
-                        <Controller
-                          name="contact_details"
-                          control={control}
-                          render={({ field }) => (
-                            <TextField
-                              {...field}
-                              placeholder="Enter your contact details"
-                              fullWidth
-                              multiline
-                              rows={2}
-                              error={!!errors.contact_details}
-                              helperText={errors.contact_details?.message}
-                              sx={{
-                                '& .MuiOutlinedInput-root': {
-                                  bgcolor: '#f8faf9',
-                                  borderRadius: 1.5,
-                                  '& fieldset': { borderColor: '#dce5e0' },
-                                  '&:hover fieldset': { borderColor: '#cbd8d0' },
-                                  '&.Mui-focused fieldset': { borderColor: '#7592ff' },
-                                },
-                              }}
+                              aria-label="Select all pending requests"
+                              className="rounded border-line text-brand-600 focus:ring-brand-500"
                             />
-                          )}
-                        />
-                      </Box>
-
-                      {/* Reason */}
-                      <Box>
-                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary', mb: 1 }}>
-                          Reason
-                        </Typography>
-                        <Controller
-                          name="reason"
-                          control={control}
-                          render={({ field }) => (
-                            <TextField
-                              {...field}
-                              placeholder="Enter a reason"
-                              fullWidth
-                              multiline
-                              rows={3}
-                              error={!!errors.reason}
-                              helperText={errors.reason?.message}
-                              sx={{
-                                '& .MuiOutlinedInput-root': {
-                                  bgcolor: '#f8faf9',
-                                  borderRadius: 1.5,
-                                  '& fieldset': { borderColor: '#dce5e0' },
-                                  '&:hover fieldset': { borderColor: '#cbd8d0' },
-                                  '&.Mui-focused fieldset': { borderColor: '#7592ff' },
-                                },
-                              }}
-                            />
-                          )}
-                        />
-                      </Box>
-
-                      {/* File Upload */}
-                      <Box>
-                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary', mb: 1.5 }}>
-                          Attach File (PDF only, max 5MB)
-                        </Typography>
-                        <Button
-                          component="label"
-                          variant="outlined"
-                          startIcon={<CloudUploadIcon />}
-                          sx={{
-                            borderColor: '#dce5e0',
-                            color: 'text.secondary',
-                            textTransform: 'none',
-                            fontWeight: 500,
-                            borderRadius: 1.5,
-                            py: 1,
-                            '&:hover': {
-                              borderColor: '#7592ff',
-                              bgcolor: 'rgba(71, 135, 110, 0.04)',
-                            },
-                          }}
-                        >
-                          Upload
-                          <input
-                            hidden
-                            type="file"
-                            accept=".pdf"
-                            multiple
-                            onChange={(e) => {
-                              if (e.target.files) {
-                                const validFiles = Array.from(e.target.files).filter(file => {
-                                  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-                                    showToast(`File ${file.name} is not a PDF.`, 'error');
-                                    return false;
-                                  }
-                                  if (file.size > 5 * 1024 * 1024) {
-                                    showToast(`File ${file.name} exceeds the 5MB limit.`, 'error');
-                                    return false;
-                                  }
-                                  return true;
-                                });
-                                setAttachments([...attachments, ...validFiles]);
-                              }
-                              e.target.value = '';
-                            }}
-                          />
-                        </Button>
-                        {attachments.length > 0 && (
-                          <Stack spacing={1} sx={{ mt: 1.5 }}>
-                            {attachments.map((file, idx) => (
-                              <Typography
-                                key={idx}
-                                sx={{
-                                  fontSize: '0.85rem',
-                                  color: 'text.secondary',
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  p: 1,
-                                  bgcolor: '#f8faf9',
-                                  borderRadius: 1,
-                                }}
-                              >
-                                {file.name}
-                                <IconButton
-                                  size="small"
-                                  onClick={() =>
-                                    setAttachments(attachments.filter((_, i) => i !== idx))
-                                  }
-                                >
-                                  <CloseIcon sx={{ fontSize: 16 }} />
-                                </IconButton>
-                              </Typography>
-                            ))}
-                          </Stack>
+                          </TailAdminTableCell>
                         )}
-                      </Box>
-
-                      {/* Submit Buttons */}
-                      <Stack direction="row" spacing={2} sx={{ pt: 2, borderTop: '1px solid #dce5e0' }}>
-                        <Button
-                          type="submit"
-                          variant="contained"
-                          disabled={submitting || !formLeaveTypeId || !formStartDate || !formEndDate || !canRequestLeave}
-                          sx={{
-                            bgcolor: '#7592ff',
-                            color: '#fff',
-                            fontWeight: 600,
-                            px: 3,
-                            py: 1,
-                            borderRadius: 1.5,
-                            textTransform: 'none',
-                            fontSize: '0.95rem',
-                            '&:hover': { bgcolor: '#7a76c4' },
-                            '&:disabled': { bgcolor: '#d1d5db', color: '#9ca3af' },
-                          }}
-                        >
-                          {submitting ? <CircularProgress size={20} sx={{ mr: 1, color: 'inherit' }} /> : null}
-                          Submit
-                        </Button>
-                        <Button
-                          variant="outlined"
-                          onClick={() => {
-                            reset();
-                            setCcEmails([]);
-                            setCcInput('');
-                            setAttachments([]);
-                          }}
-                          sx={{
-                            color: 'text.secondary',
-                            borderColor: '#dce5e0',
-                            fontWeight: 600,
-                            px: 3,
-                            py: 1,
-                            borderRadius: 1.5,
-                            textTransform: 'none',
-                            fontSize: '0.95rem',
-                            '&:hover': {
-                              bgcolor: '#f8faf9',
-                              borderColor: '#cbd8d0',
-                            },
-                          }}
-                        >
-                          Cancel
-                        </Button>
-                      </Stack>
-                    </Stack>
-                  </form>
-                </CardContent>
-              </TabPanel>
-
-              {/* Tab Panel: Pending */}
-              <TabPanel value={tabValue} index={1}>
-                <CardContent sx={{ p: 3.5 }}>
-                  <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ mb: 2 }}>
-                    <FormControl size="small" sx={{ minWidth: 220 }}>
-                      <InputLabel>Type</InputLabel>
-                      <Select
-                        value={pendingTypeFilter}
-                        label="Type"
-                        onChange={(e) => setPendingTypeFilter(e.target.value)}
-                        MenuProps={{ PaperProps: { sx: { bgcolor: '#ffffff' } } }}
-                      >
-                        <MenuItem value="all">All types</MenuItem>
-                        {leaveTypes.map((type) => (
-                          <MenuItem key={type.id} value={type.id}>{type.name}</MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                    {canApproveLeave && (
-                      <Stack direction="row" spacing={1}>
-                        <Button
-                          variant="contained"
-                          color="success"
-                          disabled={bulkActionLoading || selectedCount === 0}
-                          onClick={() => void bulkApprove(true)}
-                          sx={{ textTransform: 'none' }}
-                        >
-                          Bulk Approve ({selectedCount})
-                        </Button>
-                        <Button
-                          variant="outlined"
-                          color="error"
-                          disabled={bulkActionLoading || selectedCount === 0}
-                          onClick={() => void bulkApprove(false)}
-                          sx={{ textTransform: 'none' }}
-                        >
-                          Bulk Reject ({selectedCount})
-                        </Button>
-                      </Stack>
-                    )}
-                  </Stack>
-
-                  {filteredPendingRequests.length > 0 ? (
-                    <Box sx={{ overflowX: 'auto' }}>
-                      <Table sx={{ minWidth: 700 }}>
-                        <TableHead>
-                          <TableRow sx={{ borderBottom: '2px solid #dce5e0' }}>
-                            {canApproveLeave && (
-                              <TableCell padding="checkbox">
-                                <Checkbox
-                                  checked={allVisiblePendingSelected}
-                                  indeterminate={!allVisiblePendingSelected && selectedPendingRequestIds.length > 0}
-                                  onChange={(event) => {
-                                    if (event.target.checked) {
-                                      setSelectedPendingRequestIds(filteredPendingRequests.map((request) => request.id));
-                                    } else {
-                                      setSelectedPendingRequestIds([]);
-                                    }
-                                  }}
-                                />
-                              </TableCell>
-                            )}
-                            {canApproveLeave && <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2 }}>Employee</TableCell>}
-                            <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2 }}>Leave Type</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2 }}>Date Range</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2, textAlign: 'center' }}>Days</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2 }}>Status</TableCell>
-                            {canApproveLeave && <TableCell sx={{ fontWeight: 700, color: 'text.primary', py: 2 }}>Actions</TableCell>}
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {filteredPendingRequests.map((r) => (
-                            <TableRow key={r.id} sx={{ borderBottom: '1px solid #dce5e0', '&:hover': { bgcolor: '#f8faf9' } }}>
-                              {canApproveLeave && (
-                                <TableCell padding="checkbox">
-                                  <Checkbox
-                                    checked={selectedPendingRequestIds.includes(r.id)}
-                                    onChange={(event) => {
-                                      if (event.target.checked) {
-                                        setSelectedPendingRequestIds((current) => [...current, r.id]);
-                                      } else {
-                                        setSelectedPendingRequestIds((current) => current.filter((id) => id !== r.id));
-                                      }
-                                    }}
-                                  />
-                                </TableCell>
-                              )}
-                              {canApproveLeave && <TableCell sx={{ py: 2 }}>{r.employee_name || 'Unknown'}</TableCell>}
-                              <TableCell sx={{ color: 'text.primary', fontWeight: 500, py: 2 }}>{resolveLeaveTypeLabel(r.leave_type_id)}</TableCell>
-                              <TableCell sx={{ color: 'text.secondary', py: 2 }}>
-                                {new Date(r.start_date).toLocaleDateString()} → {new Date(r.end_date).toLocaleDateString()}
-                              </TableCell>
-                              <TableCell sx={{ color: 'text.primary', fontWeight: 500, textAlign: 'center', py: 2 }}>{r.days_requested}</TableCell>
-                              <TableCell sx={{ py: 2 }}>
-                                <Chip
-                                  icon={getStatusIcon(r.status)}
-                                  label={formatStatusLabel(r.status)}
-                                  sx={{
-                                    bgcolor: `${getStatusColor(r.status)}15`,
-                                    color: getStatusColor(r.status),
-                                    fontWeight: 600,
-                                    fontSize: '0.8rem',
-                                  }}
-                                />
-                                {(r.employee_id===auth.user?.employee_id || ['HR','Admin','CEO'].includes(auth.user?.role ?? '')) && normalizeStatus(r.status).startsWith('pending') && <Button size="small" onClick={()=>void cancelLeave(r.id)}>Cancel request</Button>}
-                              </TableCell>
-                              {canApproveLeave && (
-                                <TableCell sx={{ py: 2 }}>
-                                  {normalizeStatus(r.status).startsWith('pending') ? (
-                                    <Stack direction="row" spacing={1}>
-                                      <Button
-                                        size="small"
-                                        variant="contained"
-                                        onClick={() => approve(r.id, true)}
-                                        sx={{
-                                          bgcolor: '#465fff',
-                                          color: '#fff',
-                                          fontWeight: 600,
-                                          textTransform: 'none',
-                                          fontSize: '0.8rem',
-                                          py: 0.5,
-                                          px: 1.5,
-                                          borderRadius: 1.5,
-                                          '&:hover': { bgcolor: '#465fff' },
-                                        }}
-                                      >
-                                        Approve
-                                      </Button>
-                                      <Button
-                                        size="small"
-                                        variant="outlined"
-                                        onClick={() => approve(r.id, false)}
-                                        sx={{
-                                          color: '#f04438',
-                                          borderColor: '#f04438',
-                                          fontWeight: 600,
-                                          textTransform: 'none',
-                                          fontSize: '0.8rem',
-                                          py: 0.5,
-                                          px: 1.5,
-                                          borderRadius: 1.5,
-                                          '&:hover': { bgcolor: '#fef2f2', borderColor: '#f04438' },
-                                        }}
-                                      >
-                                        Reject
-                                      </Button>
-                                    </Stack>
-                                  ) : (
-                                    <Typography sx={{ color: '#9ca3af', fontSize: '0.8rem' }}>-</Typography>
-                                  )}
-                                </TableCell>
-                              )}
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </Box>
-                  ) : (
-                    <Box sx={{ py: 4, textAlign: 'center' }}>
-                      <HourglassTopIcon sx={{ fontSize: 48, color: '#d1d5db', mb: 2 }} />
-                      <Typography sx={{ color: '#9ca3af', fontWeight: 500 }}>No pending requests</Typography>
-                    </Box>
-                  )}
-                </CardContent>
-              </TabPanel>
-
-              {/* Tab Panel: History */}
-              <TabPanel value={tabValue} index={2}>
-                <CardContent sx={{ p: 3.5 }}>
-                  {historyRequests.length > 0 ? (
-                    <Stack spacing={1.5}>
-                      {historyRequests.map((r) => (
-                        <Box
-                          key={r.id}
-                          sx={{
-                            border: '1px solid #dce5e0',
-                            borderLeft: `4px solid ${getStatusColor(r.status)}`,
-                            borderRadius: 1.5,
-                            p: 2,
-                            bgcolor: 'background.paper',
-                          }}
-                        >
-                          <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={1.5}>
-                            <Box>
-                              <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>
-                                {resolveLeaveTypeLabel(r.leave_type_id)}
-                                {r.employee_name && ` • ${r.employee_name}`}
-                              </Typography>
-                              <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem' }}>
-                                {new Date(r.start_date).toLocaleDateString()} → {new Date(r.end_date).toLocaleDateString()} ({r.days_requested} day(s))
-                              </Typography>
-                            </Box>
-                            <Stack direction="row" spacing={1.5} alignItems="center">
-                              <Button size="small" variant="outlined" onClick={() => openHistory(r)} sx={{ textTransform: 'none', borderRadius: 1.5 }}>
-                                View History
-                              </Button>
-                              {normalizeStatus(r.status)==='approved' && (r.employee_id===auth.user?.employee_id || ['HR','Admin','CEO'].includes(auth.user?.role ?? '')) && <Button onClick={()=>void cancelLeave(r.id)}>Cancel approved leave</Button>}
-                              <Chip
-                                icon={getStatusIcon(r.status)}
-                                label={formatStatusLabel(r.status)}
-                                sx={{
-                                  alignSelf: 'center',
-                                  bgcolor: `${getStatusColor(r.status)}15`,
-                                  color: getStatusColor(r.status),
-                                  fontWeight: 700,
+                        {canApproveLeave && <TailAdminTableCell isHeader>Employee</TailAdminTableCell>}
+                        <TailAdminTableCell isHeader>Leave Type</TailAdminTableCell>
+                        <TailAdminTableCell isHeader>Date Range</TailAdminTableCell>
+                        <TailAdminTableCell isHeader className="text-center">Days</TailAdminTableCell>
+                        <TailAdminTableCell isHeader>Status</TailAdminTableCell>
+                        {canApproveLeave && <TailAdminTableCell isHeader>Actions</TailAdminTableCell>}
+                      </TailAdminTableRow>
+                    </TailAdminTableHead>
+                    <TailAdminTableBody>
+                      {filteredPendingRequests.map((r) => (
+                        <TailAdminTableRow key={r.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
+                          {canApproveLeave && (
+                            <TailAdminTableCell className="w-12 text-center">
+                              <input
+                                type="checkbox"
+                                checked={selectedPendingRequestIds.includes(r.id)}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedPendingRequestIds((current) => [...current, r.id]);
+                                  } else {
+                                    setSelectedPendingRequestIds((current) => current.filter((id) => id !== r.id));
+                                  }
                                 }}
+                                aria-label={`Select ${r.employee_name || 'Unknown'}`}
+                                className="rounded border-line text-brand-600 focus:ring-brand-500"
                               />
-                            </Stack>
-                          </Stack>
-                        </Box>
+                            </TailAdminTableCell>
+                          )}
+                          {canApproveLeave && <TailAdminTableCell>{r.employee_name || 'Unknown'}</TailAdminTableCell>}
+                          <TailAdminTableCell className="font-medium text-secondary">{resolveLeaveTypeLabel(r.leave_type_id)}</TailAdminTableCell>
+                          <TailAdminTableCell>{r.start_date} to {r.end_date}</TailAdminTableCell>
+                          <TailAdminTableCell className="text-center font-semibold tabular-nums">{r.days_requested}</TailAdminTableCell>
+                          <TailAdminTableCell>
+                            <TailAdminBadge
+                              color={getStatusColor(r.status)}
+                              variant="light"
+                            >
+                              {formatStatusLabel(r.status)}
+                            </TailAdminBadge>
+                          </TailAdminTableCell>
+                          {canApproveLeave && (
+                            <TailAdminTableCell>
+                              <div className="flex gap-1.5 justify-center">
+                                <TailAdminButton
+                                  size="sm"
+                                  variant="primary"
+                                  
+                                  onClick={() => approve(r.id, true)}
+                                  disabled={bulkActionLoading}
+                                >
+                                  Approve
+                                </TailAdminButton>
+                                <TailAdminButton
+                                  size="sm"
+                                  variant="outline"
+                                  
+                                  onClick={() => approve(r.id, false)}
+                                  disabled={bulkActionLoading}
+                                >
+                                  Reject
+                                </TailAdminButton>
+                              </div>
+                            </TailAdminTableCell>
+                          )}
+                        </TailAdminTableRow>
                       ))}
-                    </Stack>
-                  ) : (
-                    <Box sx={{ py: 4, textAlign: 'center' }}>
-                      <EventAvailableIcon sx={{ fontSize: 48, color: '#d1d5db', mb: 2 }} />
-                      <Typography sx={{ color: '#9ca3af', fontWeight: 500 }}>No history available</Typography>
-                    </Box>
-                  )}
-                </CardContent>
-              </TabPanel>
-            </Card>
-          )}
-        </Box>
-      </Box>
+                    </TailAdminTableBody>
+                  </TailAdminTable>
+                </div>
+              ) : (
+                <EmptyState
+                  title="No pending leave requests"
+                  description="When team members submit requests, they'll appear here for your review."
+                />
+              )}
+            </div>
+          </TailAdminTabPanel>
 
-      {/* History Dialog */}
-      <Dialog open={!!historyDialogRequest} onClose={() => setHistoryDialogRequest(null)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700, pb: 1 }}>Leave Approval History</DialogTitle>
-        <DialogContent dividers sx={{ bgcolor: '#f8faf9' }}>
-          {historyLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-              <CircularProgress />
-            </Box>
-          ) : historyItems.length > 0 ? (
-            <List sx={{ pt: 0 }}>
-              {historyItems.map((item, idx) => (
-                <ListItem key={item.id} sx={{ bgcolor: '#fff', mb: 1, borderRadius: 1.5, border: '1px solid #dce5e0' }}>
-                  <ListItemText
-                    primary={
-                      <Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>
-                        {item.action === 'create' ? 'Requested' : item.action === 'approve' ? 'Approved' : item.action === 'cancel' ? 'Cancelled' : 'Rejected'}
-                        {item.actor_name ? ` by ${item.actor_name}` : ''}
-                      </Typography>
-                    }
-                    secondary={new Date(item.created_at).toLocaleString()}
-                    secondaryTypographyProps={{ fontSize: '0.8rem' }}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          ) : (
-            <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 3 }}>No history found.</Typography>
+          {/* Tab Panel: History */}
+          <TailAdminTabPanel value={tabValue} index={2}>
+            <div className="p-5">
+              {historyRequests.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <TailAdminTable aria-label="Leave request history">
+                    <TailAdminTableHead>
+                      <TailAdminTableRow>
+                        <TailAdminTableCell isHeader>Employee</TailAdminTableCell>
+                        <TailAdminTableCell isHeader>Leave Type</TailAdminTableCell>
+                        <TailAdminTableCell isHeader>Date Range</TailAdminTableCell>
+                        <TailAdminTableCell isHeader className="text-center">Days</TailAdminTableCell>
+                        <TailAdminTableCell isHeader>Status</TailAdminTableCell>
+                        <TailAdminTableCell isHeader>Actions</TailAdminTableCell>
+                      </TailAdminTableRow>
+                    </TailAdminTableHead>
+                    <TailAdminTableBody>
+                      {historyRequests.map((r) => (
+                        <TailAdminTableRow key={r.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
+                          <TailAdminTableCell>{r.employee_name || 'Unknown'}</TailAdminTableCell>
+                          <TailAdminTableCell className="font-medium text-secondary">{resolveLeaveTypeLabel(r.leave_type_id)}</TailAdminTableCell>
+                          <TailAdminTableCell>{r.start_date} to {r.end_date}</TailAdminTableCell>
+                          <TailAdminTableCell className="text-center font-semibold tabular-nums">{r.days_requested}</TailAdminTableCell>
+                          <TailAdminTableCell>
+                            <TailAdminBadge
+                              color={getStatusColor(r.status)}
+                              variant="light"
+                            >
+                              {formatStatusLabel(r.status)}
+                            </TailAdminBadge>
+                          </TailAdminTableCell>
+                          <TailAdminTableCell>
+                            <TailAdminButton
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openHistory(r)}
+                            >
+                              <TailAdminIcon name="clock" className="size-4" />
+                            </TailAdminButton>
+                          </TailAdminTableCell>
+                        </TailAdminTableRow>
+                      ))}
+                    </TailAdminTableBody>
+                  </TailAdminTable>
+                </div>
+              ) : (
+                <EmptyState
+                  title="No leave history"
+                  description="Your past leave requests will appear here once submitted."
+                />
+              )}
+            </div>
+          </TailAdminTabPanel>
+        </TailAdminCard>
+
+        {/* History Modal */}
+        <TailAdminModal
+          open={!!historyDialogRequest}
+          onClose={() => setHistoryDialogRequest(null)}
+          title="Leave Request History"
+          size="md"
+        >
+          {historyDialogRequest && (
+            <div className="space-y-3">
+              <p className="font-medium text-secondary">{resolveLeaveTypeLabel(historyDialogRequest.leave_type_id)}</p>
+              <p className="text-sm text-muted">{historyDialogRequest.start_date} to {historyDialogRequest.end_date} ({historyDialogRequest.days_requested} days)</p>
+              <TailAdminBadge
+                color={getStatusColor(historyDialogRequest.status)}
+                variant="light"
+              >
+                {formatStatusLabel(historyDialogRequest.status)}
+              </TailAdminBadge>
+              <hr className="border-line" />
+              <h4 className="font-semibold text-secondary">History</h4>
+              {historyLoading ? (
+                <div className="space-y-2">
+                  {[1, 2, 3].map((i) => (
+                    <LoadingState key={i} label="Loading history item" />
+                  ))}
+                </div>
+              ) : historyItems.length > 0 ? (
+                <ul className="divide-y divide-line">
+                  {historyItems.map((item) => (
+                    <li key={item.id} className="py-3">
+                      <p className="font-medium text-secondary">{item.action}</p>
+                      <p className="text-sm text-muted">{item.actor_name ?? 'System'} · {new Date(item.created_at).toLocaleString()}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-center text-muted py-6">No history available for this request.</p>
+              )}
+            </div>
           )}
-        </DialogContent>
-        <DialogActions sx={{ p: 2, bgcolor: '#fcfdff' }}>
-          <Button onClick={() => setHistoryDialogRequest(null)} variant="outlined" sx={{ borderRadius: 1.5, textTransform: 'none' }}>
-            Close
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+        </TailAdminModal>
+      </div>
+    </div>
   );
 }
